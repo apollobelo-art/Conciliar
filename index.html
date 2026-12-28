@@ -4981,7 +4981,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v348-2026-12-28";
+  var APOLLIS_VERSAO = "v349-2026-12-28";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -12400,6 +12400,24 @@ var ConciliacaoExcel = (function () {
     return sheetDetalhado(rec, Object.keys(dateSet).sort(), notes, "DETALHADO");
   }
 
+  /* DETALHADO da ContaMax com TODOS os dias (v349, Baixar da
+     empresa): lançamento com lançamento do extrato próprio do
+     ACESS ContaMax contra as aplicações/resgates do Santander,
+     o mesmo pareamento da exportação da Conciliação ContaMax
+     (onlyContaMax), agora com o ano inteiro. Dia só com
+     rendimento, sem lançamento dos dois lados, não entra aqui
+     (ele está na seção Conciliação CM). */
+  function sheetDetalhadoContaMaxAll(rec, notes) {
+    var dateSet = {};
+    (rec.entries || []).forEach(function (e) {
+      if (e.side === "acess-contamax" ||
+          (e.side === "santander" && isContaMax(e.description)))
+        dateSet[e.date] = true;
+    });
+    return sheetDetalhado(rec, Object.keys(dateSet).sort(), notes,
+      "DETALHADO", null, true);
+  }
+
   function sheetsFor(rec, notes) {
     return [
       sheetContaCorrente(rec),
@@ -12418,12 +12436,23 @@ var ConciliacaoExcel = (function () {
      ficava feio uma sequência de abas por área de cada conta
      (ADM 81 CONTA CORRENTE, ADM 81 SANTANDER, ADM 81 ACESS...,
      depois tudo de novo na ADM 76). Agora cada conta é UMA aba,
-     com o nome só da conta, e dentro dela as mesmas áreas de
-     sempre, na mesma ordem, uma embaixo da outra: título da
-     conta, índice com link para cada seção, faixa colorida com
-     o nome da seção (e "voltar ao topo") e a tabela igualzinha
-     à da aba antiga — mesmas colunas, linhas, totais e fórmulas
-     vivas, só com a linha deslocada para onde a seção começa.
+     com o nome só da conta, e dentro dela as áreas uma embaixo
+     da outra. Topo igual ao aplicativo (v349, pedido dele com
+     print: a linha 3 branca e vazia saiu): linha 1 título da
+     conta, linha 2 as duas faixas principais CONTA CORRENTE e
+     CONTAMAX preenchidas sobre os seus grupos, linha 3 o índice
+     com link para as 8 seções nesta ordem — Santander CC, Acess
+     CC, Conciliação CC, Detalhado CC, Santander CM, Acess CM,
+     Conciliação CM, Detalhado CM (CC/CM só para diferenciar
+     dentro do Excel/Imprimir da empresa; no aplicativo nada
+     muda de nome) — e logo depois a primeira seção, sem linha
+     vazia. Cada seção tem faixa colorida com o mesmo nome do
+     índice (e "voltar ao topo") e a tabela igualzinha à da aba
+     antiga — mesmas colunas, linhas, totais e fórmulas vivas,
+     só com a linha deslocada para onde a seção começa. O
+     DETALHADO único de antes virou Detalhado CC (o mesmo
+     conteúdo, lançamento com lançamento da Conta Corrente) e
+     o grupo ContaMax ganhou o Detalhado CM dele.
      Vale SÓ para o Baixar da empresa (Excel e Imprimir): baixar
      uma conta sozinha e baixar sub-aba continuam uma aba por
      área. A seção do ACESS ContaMax se chama ACESS CONTAMAX
@@ -12472,34 +12501,77 @@ var ConciliacaoExcel = (function () {
           (Number(numero) + desloc);
       });
   }
+  /* As 8 seções do Baixar da empresa (v349), na ordem do
+     aplicativo: grupo Conta Corrente (Santander, Acess,
+     Conciliação e Detalhado) e grupo ContaMax (Santander,
+     Acess, Conciliação e Detalhado). "mapa" é a chave da grade
+     de colunas da área de origem; a cor é a da área de sempre.
+     Excel e Imprimir da empresa usam esta mesma lista. */
+  function secoesEmpresa(rec, notes) {
+    var defs = [
+      ["Santander CC", "CONTA CORRENTE", "16324F",
+        sheetExtrato(rec, "santander", "SANTANDER", "D90429")],
+      ["Acess CC", "CONTA CORRENTE", "16324F",
+        sheetExtrato(rec, "acess", "ACESS", "1D6FB8")],
+      ["Conciliação CC", "CONTA CORRENTE", "16324F",
+        sheetContaCorrente(rec)],
+      ["Detalhado CC", "CONTA CORRENTE", "16324F",
+        sheetDetalhadoAll(rec, notes)],
+      ["Santander CM", "CONTAMAX", "6D4FC2",
+        sheetExtratoInvest(rec)],
+      ["Acess CM", "CONTAMAX", "6D4FC2",
+        sheetAcessInvest(rec)],
+      ["Conciliação CM", "CONTAMAX", "6D4FC2",
+        sheetInvestimento(rec)],
+      ["Detalhado CM", "CONTAMAX", "6D4FC2",
+        sheetDetalhadoContaMaxAll(rec, notes)]
+    ];
+    return defs.map(function (d) {
+      return { nome: d[0], grupo: d[1], grupoCor: d[2],
+        mapa: d[3].name, cor: d[3].tab, sheet: d[3] };
+    });
+  }
   function sheetEmpresaConta(rec, notes, empresa, ano, nomeConta) {
-    var secoes = sheetsFor(rec, notes);
+    var secoes = secoesEmpresa(rec, notes);
     var rows = [], merges = [], breaks = [];
     var titulo = nomeConta + (empresa ? " · " + empresa : "") +
       (ano ? " · " + ano : "");
     var faixaTitulo = [S(titulo,
       { font: "titulo-conta", fill: "16324F", align: "left" })];
-    for (var t = 1; t <= 13; t++)
+    for (var t = 1; t <= 15; t++)
       faixaTitulo.push(S("", { fill: "16324F" }));
     rows.push({ height: 30, cells: faixaTitulo });
-    merges.push("A1:N1");
+    merges.push("A1:P1");
+    /* Linha 2: as faixas principais do aplicativo, cada uma
+       sobre as suas 4 seções do índice (2 colunas por seção). */
+    var faixaGrupos = [];
+    [["CONTA CORRENTE", "16324F", 0], ["CONTAMAX", "6D4FC2", 8]]
+      .forEach(function (gr) {
+        faixaGrupos[gr[2]] = S(gr[0],
+          { font: "grupo", fill: gr[1], align: "center" });
+        for (var gg = 1; gg < 8; gg++)
+          faixaGrupos[gr[2] + gg] = S("", { fill: gr[1] });
+        merges.push(colName(gr[2]) + "2:" +
+          colName(gr[2] + 7) + "2");
+      });
+    rows.push({ height: 22, cells: faixaGrupos });
     rows.push({ height: 24, cells: [] }); /* índice, preenchido abaixo */
-    rows.push({ height: 6, cells: [] });
     var indice = [];
-    secoes.forEach(function (sh, si) {
-      var mapa = EMPRESA_MAPAS[sh.name];
+    secoes.forEach(function (sec, si) {
+      var sh = sec.sheet;
+      var mapa = EMPRESA_MAPAS[sec.mapa];
       var fim = mapa.cols[mapa.cols.length - 1] +
         mapa.spans[mapa.spans.length - 1] - 1;
       if (si > 0) rows.push({ height: 8, cells: [] });
       var tituloLinha = rows.length + 1;
       if (si > 0) breaks.push(tituloLinha);
-      indice.push({ nome: sh.name, cor: sh.tab,
+      indice.push({ nome: sec.nome, cor: sec.cor,
         linha: tituloLinha });
-      var banda = [S(sh.name,
-        { font: "titulo-secao", fill: sh.tab, align: "left" })];
-      for (var g = 1; g < fim; g++) banda.push(S("", { fill: sh.tab }));
+      var banda = [S(sec.nome,
+        { font: "titulo-secao", fill: sec.cor, align: "left" })];
+      for (var g = 1; g < fim; g++) banda.push(S("", { fill: sec.cor }));
       banda.push(S("↑ topo",
-        { font: "voltar", fill: sh.tab, align: "center",
+        { font: "voltar", fill: sec.cor, align: "center",
           link: 1 }));
       rows.push({ height: 24, cells: banda });
       merges.push("A" + tituloLinha + ":" + colName(fim - 1) +
@@ -12540,10 +12612,10 @@ var ConciliacaoExcel = (function () {
       idxCells[pos] = S(sec.nome, { font: "indice", fill: sec.cor,
         align: "center", wrap: true, link: sec.linha });
       idxCells[pos + 1] = S("", { fill: sec.cor });
-      merges.push(colName(pos) + "2:" + colName(pos + 1) + "2");
+      merges.push(colName(pos) + "3:" + colName(pos + 1) + "3");
       pos += 2;
     });
-    rows[1].cells = idxCells;
+    rows[2].cells = idxCells;
     return { name: nomeConta, tab: "16324F",
       widths: EMPRESA_LARGURAS.slice(), rows: rows, dataRows: 0,
       freezeRows: 3, merges: merges,
@@ -12564,6 +12636,7 @@ var ConciliacaoExcel = (function () {
        branco sobre a cor da seção. */
     "titulo-conta": '<font><b/><sz val="16"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>',
     indice: '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>',
+    grupo: '<font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>',
     "titulo-secao": '<font><b/><sz val="13"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>',
     voltar: '<font><u/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>',
     vazio: '<font><i/><sz val="11"/><color rgb="FF595959"/><name val="Calibri"/></font>'
@@ -13047,6 +13120,8 @@ var ConciliacaoExcel = (function () {
     ".apollis-print .secao.primeira{page-break-before:auto}" +
     ".apollis-print .secao-titulo{font-size:12px;color:#fff;" +
     "padding:5px 8px;margin:0 0 6px}" +
+    ".apollis-print .grupo-titulo{font-size:14px;color:#fff;" +
+    "padding:6px 8px;margin:0 0 6px;text-align:center}" +
     ".apollis-print .sem-lancamentos{font-size:10px;color:#555;" +
     "font-style:italic;margin:2px 0 8px}" +
     ".apollis-print table.empresa{table-layout:fixed}" +
@@ -13118,11 +13193,15 @@ var ConciliacaoExcel = (function () {
     });
     mostrarPrint(html);
   }
-  /* Imprimir da empresa (v344): mesma organização do Excel da
-     empresa — uma conta depois da outra, título da conta uma
-     vez só, seções na mesma ordem com a faixa colorida de cada
-     uma, quebra de página entre contas e entre seções. Seção
-     sem lançamento mostra só a faixa e "Sem lançamentos". */
+  /* Imprimir da empresa (v344, topo v349): mesma organização
+     do Excel da empresa — uma conta depois da outra, título da
+     conta uma vez só, as 8 seções na mesma ordem (Santander
+     CC, Acess CC, Conciliação CC, Detalhado CC, Santander CM,
+     Acess CM, Conciliação CM, Detalhado CM) com a faixa do
+     grupo (CONTA CORRENTE/CONTAMAX) no topo da primeira seção
+     de cada grupo e a faixa colorida de cada seção, quebra de
+     página entre contas e entre seções. Seção sem lançamento
+     mostra só a faixa e "Sem lançamentos". */
   function printEmpresaHtml(contas, titulo) {
     var html = "<style>" + PRINT_CSS + "</style><h1>" +
       escHtml(titulo) + "</h1>";
@@ -13130,9 +13209,18 @@ var ConciliacaoExcel = (function () {
       html += '<div class="conta' + (ci === 0 ? " primeira" : "") +
         '"><h2 class="conta-titulo">' + escHtml(conta.titulo) +
         "</h2>";
+      var grupoAtual = null;
       conta.sheets.forEach(function (sh, si) {
+        var faixaGrupo = "";
+        if (sh.grupo && sh.grupo !== grupoAtual) {
+          grupoAtual = sh.grupo;
+          faixaGrupo = '<h3 class="grupo-titulo" ' +
+            'style="background:#' + sh.grupoCor + '">' +
+            escHtml(sh.grupo) + "</h3>";
+        }
         html += '<div class="secao' + (si === 0 ? " primeira" : "") +
-          '"><h3 class="secao-titulo" style="background:#' + sh.tab +
+          '">' + faixaGrupo +
+          '<h3 class="secao-titulo" style="background:#' + sh.tab +
           '">' + escHtml(sh.name) + "</h3>" +
           (sh.rows.length <= 1
             ? '<p class="sem-lancamentos">Sem lançamentos</p>'
@@ -13166,6 +13254,7 @@ var ConciliacaoExcel = (function () {
   return { buildXlsx: buildXlsx, sheetsFor: sheetsFor,
     nomeAbaExcel: nomeAbaExcel,
     sheetEmpresaConta: sheetEmpresaConta,
+    secoesEmpresa: secoesEmpresa,
     printEmpresa: printEmpresa, printEmpresaHtml: printEmpresaHtml,
     buildDayXlsx: buildDayXlsx, sheetDetalhadoDia: sheetDetalhadoDia,
     sheetDetalhadoAll: sheetDetalhadoAll, detailedLines: detailedLines,
@@ -14468,8 +14557,12 @@ var ConciliacaoExcel = (function () {
       if (formato === "imprimir") {
         ConciliacaoExcel.printEmpresa(contas.map(function (c) {
           return { titulo: c.nome + " · " + nome + " · " + ano,
-            sheets: ConciliacaoExcel.sheetsFor(
-              c.rec, loadNotes(c.rec)) };
+            sheets: ConciliacaoExcel.secoesEmpresa(
+              c.rec, loadNotes(c.rec)).map(function (sec) {
+              return { name: sec.nome, tab: sec.cor,
+                grupo: sec.grupo, grupoCor: sec.grupoCor,
+                rows: sec.sheet.rows, widths: sec.sheet.widths };
+            }) };
         }), nome + " — " + ano);
       } else {
         var sheets = contas.map(function (c) {
@@ -27569,6 +27662,24 @@ main .ext-table tbody td [class~="h-9"],
      de confirmação que só existiam para ela: nada dela
      ficou escondido no código e nenhum comportamento da
      tela mudou;
+   - v349 (pedido dele com print do Excel da empresa): a
+     linha 3 branca e vazia do topo da aba da conta saiu e o
+     topo ficou igual ao aplicativo — linha 1 título da
+     conta, linha 2 as faixas CONTA CORRENTE e CONTAMAX
+     preenchidas sobre os seus grupos, linha 3 o índice
+     clicável das 8 seções (Santander CC, Acess CC,
+     Conciliação CC, Detalhado CC, Santander CM, Acess CM,
+     Conciliação CM, Detalhado CM) e a primeira seção logo
+     depois, sem linha vazia. As seções empilhadas são essas
+     8, na mesma ordem, com o mesmo nome do índice, voltar ao
+     topo, recolhível +/- e quebra de página: o DETALHADO
+     único de antes é o Detalhado CC, com o mesmo conteúdo, e
+     a ContaMax ganhou o Detalhado CM dela, lançamento com
+     lançamento do ACESS ContaMax contra as aplicações e
+     resgates do Santander. As siglas CC/CM só diferenciam
+     dentro do Excel e do Imprimir da empresa; baixar conta
+     sozinha ou sub-aba não mudou e nada no aplicativo mudou
+     de nome;
    - menu de baixar das empresas igual aos outros baixar:
      ícone antes de cada opção (Excel, Imprimir, Relatório),
      no quadradinho colorido do formato;
