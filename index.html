@@ -4988,7 +4988,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v356-2026-12-28";
+  var APOLLIS_VERSAO = "v357-2026-12-28";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -8623,7 +8623,7 @@ if(M.entrarGrupo&&M.grupoId&&res.entry&&window.__apollisLoadGroups&&window.__apo
   let g=todos.find((x)=>x&&x.id===M.grupoId&&x.reconciliationId===e);
   if(g&&!g.entryIds.includes(res.entry.id)){g.entryIds.push(res.entry.id);window.__apollisSaveGroups(todos)}
 }
-return res},onSuccess:()=>{setConfirmDup(null),v(""),w("Lançamento duplicado."),n(e)},onError:(M)=>v(Ua(M))}),transfer=nn({mutationFn:(M)=>an.transferEntries(M),onSuccess:(M)=>{setConfirmTransfer(null),setTransferDate(""),v(""),h(new Set),w(`${M.moved} lançamento(s) transferido(s) para ${vt(M.date)}.`),n(e)},onError:(M)=>v(Ua(M))}),bal=De.useMemo(()=>rne(allE,anch),[allE,anch]),balMap=De.useMemo(()=>{let mp=new Map;for(let dy of bal.days)for(let ln of dy[t].lines)mp.set(ln.entry.id,ln);return mp},[bal,t]),mapaSaldoDia=De.useMemo(()=>{let mp=new Map;for(let dy of bal.days)mp.set(dy.date,dy[t].finalBalance);return mp},[bal,t]),dayAdj=De.useMemo(()=>{let mp=new Map;for(let dy of bal.days){let sd=dy[t];if(sd.anchor!==null&&sd.lines.length>0)mp.set(sd.lines[sd.lines.length-1].entry.id,sd)}return mp},[bal,t]),orphanAdj=bal.days.filter((dy)=>dy[t].anchor!==null&&dy[t].lines.length===0),otherSide=t==="santander"?"acess":"santander",saldoDif=bal.final.santander-bal.final.acess,lastDay=bal.days[bal.days.length-1];useFiltroGuardado("filtro:lista-cc:"+t+":"+e,{busca:r,dataIni:dataIni,dataFim:dataFim,valorTxt:valorTxt,valorCent:valorCent,valorTxtFim:valorTxtFim,valorCentFim:valorCentFim});let filtroAtivo=!!(r||dataIni||dataFim||(valorCent!==null||valorCentFim!==null));let semCartoes=buscaSemCartao(r);let modoFiltro=modoBuscaCartao(r,valorCent!==null||valorCentFim!==null,!!(dataIni||dataFim));let assinaturaFiltro=[r,dataIni,dataFim,valorCent,valorCentFim].join("|");
+return res},onSuccess:()=>{setConfirmDup(null),v(""),w("Lançamento duplicado."),n(e)},onError:(M)=>v(Ua(M))}),transfer=nn({mutationFn:(M)=>an.transferEntries(M),onSuccess:(M)=>{setConfirmTransfer(null),setTransferDate(""),v(""),h(new Set),w(`${M.moved} lançamento(s) transferido(s) para ${vt(M.date)}.`),n(e)},onError:(M)=>v(Ua(M))}),bal=De.useMemo(()=>rne(allE,anch),[allE,anch]),balMap=De.useMemo(()=>{let mp=new Map;for(let dy of bal.days)for(let ln of dy[t].lines)mp.set(ln.entry.id,ln);return mp},[bal,t]),mapaSaldoDia=De.useMemo(()=>{let mp=new Map;for(let dy of bal.days)mp.set(dy.date,dy[t].finalBalance);return mp},[bal,t]),mapaSaldoDiaSantander=De.useMemo(()=>{let mp=new Map;for(let dy of bal.days)mp.set(dy.date,dy.santander.finalBalance);return mp},[bal]),temSantander=bal.initial.santander!==null||allE.some((en)=>en.side==="santander"),dayAdj=De.useMemo(()=>{let mp=new Map;for(let dy of bal.days){let sd=dy[t];if(sd.anchor!==null&&sd.lines.length>0)mp.set(sd.lines[sd.lines.length-1].entry.id,sd)}return mp},[bal,t]),orphanAdj=bal.days.filter((dy)=>dy[t].anchor!==null&&dy[t].lines.length===0),otherSide=t==="santander"?"acess":"santander",saldoDif=bal.final.santander-bal.final.acess,lastDay=bal.days[bal.days.length-1];useFiltroGuardado("filtro:lista-cc:"+t+":"+e,{busca:r,dataIni:dataIni,dataFim:dataFim,valorTxt:valorTxt,valorCent:valorCent,valorTxtFim:valorTxtFim,valorCentFim:valorCentFim});let filtroAtivo=!!(r||dataIni||dataFim||(valorCent!==null||valorCentFim!==null));let semCartoes=buscaSemCartao(r);let modoFiltro=modoBuscaCartao(r,valorCent!==null||valorCentFim!==null,!!(dataIni||dataFim));let assinaturaFiltro=[r,dataIni,dataFim,valorCent,valorCentFim].join("|");
 De.useEffect(()=>{if(window.__apollisAbaSet)window.__apollisAbaSet("dias:lista-cc:"+t+":"+e,diasAbertos)},[diasAbertos]);
 let ultimoItem=I.length?I[I.length-1]:null;
 let filtroMeses=usarFiltroAbreMeses({ativo:filtroAtivo,modo:modoFiltro,assinatura:assinaturaFiltro,mesesResultado:[...new Set(I.map((M)=>M.date.slice(0,7)))],diasResultado:[...new Set(I.map((M)=>M.date))],mesesAbertos:mesesAbertos,setMesesAbertos:setMesesAbertos,diasAbertos:diasAbertos,setDiasAbertos:setDiasAbertos,tipo:"set",chave:"meses:lista-cc:"+t+":"+e});
@@ -8650,7 +8650,7 @@ let cabDia=(di)=>{let diaAberto=!!diasAbertos[di.date];let diaSel=di.itens.lengt
     y.jsx("span",{className:"dia-grupo-info",children:di.itens.length.toLocaleString("pt-BR")+" lançamento(s)"}),
     y.jsxs("span",{className:"dia-grupo-info",children:["Créditos ",y.jsx("strong",{className:"text-[var(--ok)]",children:zt(di.cred)})," \u00b7 "+di.qCred.toLocaleString("pt-BR")]}),
     y.jsxs("span",{className:"dia-grupo-info",children:["Débitos ",y.jsx("strong",{className:"text-[var(--faltante)]",children:zt(di.deb)})," \u00b7 "+di.qDeb.toLocaleString("pt-BR")]}),
-    y.jsxs("span",{className:"dia-grupo-info",children:["Saldo final ",y.jsx("strong",{children:zt(mapaSaldoDia.get(di.date)??0)})]})
+    y.jsxs("span",{className:"dia-grupo-info",children:["Saldo final ",y.jsx("strong",{className:t==="acess"&&temSantander&&mapaSaldoDia.get(di.date)!==mapaSaldoDiaSantander.get(di.date)?"text-[var(--faltante)]":void 0,children:zt(mapaSaldoDia.get(di.date)??0)})]})
   ]})
 ]})})},"dia-"+di.date)};let cab=linhaMes({mes:grupo.mes,anoBase:grupo.anoBase,aberto:aberto,aoAlternar:()=>alternarMes(grupo.mes),quantidade:grupo.itens.length,creditos:cred,debitos:deb,dias:new Set(grupo.itens.map((M)=>M.date)).size,qtdCred:qCred,qtdDeb:qDeb,saldoFinal:saldoFinalMes(grupo.mes),saldoDivergente:t==="acess"&&saldoFinalMes(grupo.mes)!==saldoSantanderMes(grupo.mes),cor:k,colSpan:6,mesSelecionado:grupo.itens.length>0&&grupo.itens.every((M)=>u.has(M.id)),mesParcial:grupo.itens.some((M)=>u.has(M.id))&&!grupo.itens.every((M)=>u.has(M.id)),chaveSelecao:"lista-cc:"+t+":"+e});let linhasItens=(itens)=>itens.flatMap((M)=>{
 let di=diasInfo.get(M.date),primeiroDoDia=di.itens[0]===M;
@@ -26635,6 +26635,15 @@ main .ext-table tbody td [class~="h-9"],
      agrupado por quadro; seleção manual, Somar,
      Ocultar, Baixar, Limpar, busca e rolagem
      conferidos com os dados reais;
+   - v357 (pedido dele, com print de novembro): na
+     lista ACESS da Conta Corrente, o "Saldo final" de
+     cada cartão de dia fica vermelho quando difere do
+     saldo final do Santander no mesmo dia (saldo
+     carregado até o dia, sem filtro mudando a
+     comparação), igual ao cartão de mês; igual fica
+     na cor de hoje e, sem Santander alimentado, nada
+     pinta por falta do outro lado. ContaMax sem
+     mexer nesta rodada;
    - menu de baixar das empresas igual aos outros baixar:
      ícone antes de cada opção (Excel, Imprimir, Relatório),
      no quadradinho colorido do formato;
