@@ -2210,11 +2210,16 @@ main div:has(> .tbl-scroll){border:0!important;border-radius:0!important;backgro
    No celular continua o botão "Conciliações" de sempre. */
 /* Largura do painel numa medida só (v300): o painel e os
    3 pontinhos abertos (canto superior direito do painel)
-   leem --apollis-painel-w. Painel mais largo (empresas) ou
-   mais estreito (celular) muda a medida e os pontinhos
-   acompanham — nunca ficam por cima do caminho do topo. */
-:root{--apollis-painel-w:288px}body:has(.menu-empresas-lista){
-  --apollis-painel-w:364px}.menu-dots-btn{position:fixed;top:12px;left:16px;z-index:45;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;min-height:0;padding:0;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);cursor:pointer;box-shadow:0 2px 10px color-mix(in srgb,var(--sombra,#000) 18%,transparent)}.menu-dots-btn:hover{background:var(--surface-alt);border-color:var(--dim)}.menu-dots-btn:focus-visible{outline:2px solid var(--acess);outline-offset:2px}.menu-dots-btn[aria-expanded="true"]{background:var(--surface-alt)}.menu-dots-glyph{font-size:24px;font-weight:700;line-height:1;transform:translateY(-1px)}main header .rec-top-name{margin-left:54px}.menu-drawer-panel{padding-top:62px;border-right:1px solid var(--border)}
+   leem --apollis-painel-w, e os pontinhos acompanham —
+   nunca ficam por cima do caminho do topo. v352 (pedido
+   dele: "pode ir aumentando a largura do menu conforme
+   vai aumentando o caminho do topo"): quem escreve a
+   medida é o script do menu, na tela aberta — a largura
+   de sempre da tela (288px; 364px nas empresas) ou a que
+   o caminho inteiro precisa numa linha só, a maior das
+   duas, sem passar da largura da tela. Ao voltar para
+   caminho curto, volta à largura de sempre. */
+:root{--apollis-painel-w:288px}.menu-dots-btn{position:fixed;top:12px;left:16px;z-index:45;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;min-height:0;padding:0;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);cursor:pointer;box-shadow:0 2px 10px color-mix(in srgb,var(--sombra,#000) 18%,transparent)}.menu-dots-btn:hover{background:var(--surface-alt);border-color:var(--dim)}.menu-dots-btn:focus-visible{outline:2px solid var(--acess);outline-offset:2px}.menu-dots-btn[aria-expanded="true"]{background:var(--surface-alt)}.menu-dots-glyph{font-size:24px;font-weight:700;line-height:1;transform:translateY(-1px)}main header .rec-top-name{margin-left:54px}.menu-drawer-panel{padding-top:62px;border-right:1px solid var(--border)}
 .menu-drawer-panel{animation:menu-drawer-in .18s ease}
 @keyframes menu-drawer-in{from{transform:translateX(-16px);opacity:.6}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.menu-drawer-panel{animation:none}}
 /* Extrato de investimento (SANTANDER): cabeçalho de duas linhas claro e
@@ -2246,7 +2251,7 @@ main{padding-top:4px!important}main h1{font-size:20px!important;line-height:1.2!
 /* Menu: 3 pontinhos menores e, com o menu aberto, no lugar do X
    (canto superior direito do painel); conteúdo sobe, sem o espaço
    vazio de cima; Exportar/Importar menores. */
-.menu-dots-btn{top:8px;left:12px;width:32px;height:32px;border-radius:9px}.menu-dots-glyph{font-size:18px}.menu-dots-btn[aria-expanded="true"]{left:calc(var(--apollis-painel-w) - 40px);top:8px}.menu-drawer-panel{padding-top:6px}main header .rec-top-name{margin-left:44px}.menu-drawer-panel>div>div:first-child{padding-top:6px!important;padding-bottom:4px!important}.menu-drawer-panel>div>div:last-child{padding-top:6px!important;padding-bottom:6px!important}.menu-drawer-panel>div>div:last-child>div>button{padding:4px 6px!important;font-size:11.5px!important;min-height:27px!important;white-space:nowrap}.menu-drawer-panel>div>div:last-child>div>button svg{width:14px!important;height:14px!important}.menu-drawer-panel>div>div:last-child>p:last-child{margin-top:6px!important;padding-top:5px!important}
+.menu-dots-btn{top:8px;left:12px;width:32px;height:32px;border-radius:9px}.menu-dots-glyph{font-size:18px}.menu-dots-btn[aria-expanded="true"]{left:calc(var(--apollis-painel-w) - 40px);top:8px}.menu-drawer-panel{padding-top:6px}main header .rec-top-name{margin-left:44px}.menu-drawer-panel>div>div:first-child{padding-top:6px!important;padding-bottom:4px!important}.menu-drawer-panel .apollis-levar{padding-top:6px!important;padding-bottom:6px!important}.menu-drawer-panel .apollis-levar>div>button{padding:4px 6px!important;font-size:11.5px!important;min-height:27px!important;white-space:nowrap}.menu-drawer-panel .apollis-levar>div>button svg{width:14px!important;height:14px!important}.menu-drawer-panel .apollis-levar>p:last-child{margin-top:6px!important;padding-top:5px!important}
 /* Caixas e botões menores em geral (pedido do Apollo): abas,
    filtros, busca, barra de seleção e o restante do menu. */
 main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bottom:3px!important;font-size:13px!important}main section button[aria-pressed]{min-height:24px!important;padding:2px 9px!important;font-size:12px!important}main section input,main section select{min-height:28px!important;padding-top:3px!important;padding-bottom:3px!important;font-size:13px!important}.caixa-data{height:28px!important}.caixa-data-texto{padding-top:3px!important;padding-bottom:3px!important}.export-toolbar button{min-height:26px!important;padding:3px 9px!important;font-size:12px!important}.download-btn{min-height:28px!important;padding:4px 10px!important;font-size:13px!important}main section button{min-height:26px!important}.menu-drawer-panel input{min-height:30px!important;padding-top:4px!important;padding-bottom:4px!important;font-size:13px!important}.menu-drawer-panel nav button{padding-top:5px!important;padding-bottom:5px!important}.menu-drawer-panel button{min-height:24px!important}.menu-drawer-panel form button{min-height:24px!important;padding:2px 8px!important;font-size:12px!important}.ext-table thead th{padding-top:3px!important;padding-bottom:3px!important;font-size:11px!important}main section div[class*="flex-wrap"]{gap:5px!important}
@@ -4984,7 +4989,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v351-2026-12-28";
+  var APOLLIS_VERSAO = "v352-2026-12-28";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -6918,8 +6923,13 @@ return a}function nne(e){let t={days:e.length,deuCerto:0,faltante:0,excedente:0,
    lupa sobre numeros no centro; a conta abre ao escolher no
    Menu. Se a pagina apenas atualiza/recarrega na mesma aba,
    volta para a conta onde ele estava (ver __apollisAbaGet). */
-function pne(){let[e,t]=De.useState(()=>window.__apollisAbaGet?window.__apollisAbaGet("recId",null):null),[a,n]=De.useState(!1),r=dg({queryKey:["reconciliations"],queryFn:()=>an.listReconciliations({})}),s=r.data?.reconciliations??[];De.useEffect(()=>{if(e!==null&&s.length>0&&!s.some((o)=>o.id===e))t(null)},[e,s]);De.useEffect(()=>{if(window.__apollisAbaSet)window.__apollisAbaSet("recId",e);if(e!==null&&window.__apollisUiSet)window.__apollisUiSet("recId",e)},[e]);De.useEffect(()=>{if(!a)return;let f=(ev)=>{if(ev.key==="Escape")n(!1)};window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f)},[a]);let i=s.find((o)=>o.id===e)??null,l=(o)=>{t(o);/* Grava o id já no clique (não só no efeito): baixar pelo menu abre a conta e exporta em seguida, e a exportação identifica a aberta por este id. */if(window.__apollisAbaSet)window.__apollisAbaSet("recId",o);n(!1)};return y.jsx("div",{className:"min-h-screen bg-[var(--bg)] text-[var(--text)]",children:y.jsxs("div",{className:"mx-auto flex w-full items-start",children:[a&&y.jsxs("div",{className:"menu-drawer fixed inset-0 z-40",role:"dialog","aria-modal":"true","aria-label":"Opções",children:[y.jsx("button",{type:"button","aria-label":"Fechar opções",className:"absolute inset-0 h-full w-full bg-black/45",onClick:()=>n(!1)}),y.jsx("aside",{className:"menu-drawer-panel absolute inset-y-0 left-0 flex w-80 max-w-[86vw] flex-col bg-[var(--surface)] pt-safe shadow-xl",children:y.jsx(cne,{reconciliations:s,years:r.data?.years,loading:r.isPending,error:r.error?Ua(r.error):null,selectedId:e,onSelect:l,onCreated:l})})]}),y.jsx("button",{type:"button",className:"menu-dots-btn","aria-label":a?"Fechar opções":"Abrir opções","aria-expanded":a,"aria-haspopup":"dialog",onClick:()=>n(!a),children:y.jsx("span",{"aria-hidden":!0,className:"menu-dots-glyph",children:"⋮"})}),y.jsxs("main",{className:"min-w-0 flex-1 px-3 pb-10 pt-safe sm:px-5",children:[r.isPending?y.jsx("div",{className:"apollis-inicio","aria-hidden":!0,children:y.jsxs("svg",{viewBox:"0 0 240 240",fill:"none","aria-hidden":!0,children:[y.jsx("text",{x:105,y:46,textAnchor:"middle",fontSize:22,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"8.126,40"}),y.jsx("line",{x1:30,x2:180,y1:60,y2:60,stroke:"currentColor",strokeWidth:2,opacity:.18}),y.jsx("text",{x:105,y:126,textAnchor:"middle",fontSize:24,letterSpacing:2,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"1.250,00"}),y.jsx("text",{x:92,y:204,textAnchor:"middle",fontSize:22,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"3.480,75"}),y.jsx("line",{x1:30,x2:154,y1:218,y2:218,stroke:"currentColor",strokeWidth:2,opacity:.18}),y.jsx("line",{x1:152,y1:164,x2:204,y2:216,stroke:"currentColor",strokeWidth:19,strokeLinecap:"round"}),y.jsx("circle",{cx:104,cy:116,r:66,fill:"var(--surface)",stroke:"currentColor",strokeWidth:10}),y.jsx("text",{x:104,y:131,textAnchor:"middle",fontSize:40,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:700,fill:"currentColor",children:"1.250"}),y.jsx("path",{d:"M66 84a48 48 0 0 1 28-24",stroke:"currentColor",strokeWidth:7,strokeLinecap:"round",opacity:.3})]})}):r.error?y.jsxs("div",{className:"mx-auto max-w-md py-16 text-center",children:[y.jsxs("p",{className:"text-sm text-[var(--faltante)]",children:["Não foi possível carregar: ",Ua(r.error)]}),y.jsx("button",{type:"button",onClick:()=>void r.refetch(),className:"mt-4 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)]",children:"Tentar de novo"})]}):e===null?y.jsx("div",{className:"apollis-inicio","aria-hidden":!0,children:y.jsxs("svg",{viewBox:"0 0 240 240",fill:"none","aria-hidden":!0,children:[y.jsx("text",{x:105,y:46,textAnchor:"middle",fontSize:22,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"8.126,40"}),y.jsx("line",{x1:30,x2:180,y1:60,y2:60,stroke:"currentColor",strokeWidth:2,opacity:.18}),y.jsx("text",{x:105,y:126,textAnchor:"middle",fontSize:24,letterSpacing:2,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"1.250,00"}),y.jsx("text",{x:92,y:204,textAnchor:"middle",fontSize:22,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"3.480,75"}),y.jsx("line",{x1:30,x2:154,y1:218,y2:218,stroke:"currentColor",strokeWidth:2,opacity:.18}),y.jsx("line",{x1:152,y1:164,x2:204,y2:216,stroke:"currentColor",strokeWidth:19,strokeLinecap:"round"}),y.jsx("circle",{cx:104,cy:116,r:66,fill:"var(--surface)",stroke:"currentColor",strokeWidth:10}),y.jsx("text",{x:104,y:131,textAnchor:"middle",fontSize:40,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:700,fill:"currentColor",children:"1.250"}),y.jsx("path",{d:"M66 84a48 48 0 0 1 28-24",stroke:"currentColor",strokeWidth:7,strokeLinecap:"round",opacity:.3})]})}):y.jsx(Gve,{id:e},e)]})]})})}function mne({onCreated:e,autoFocus:t=!1,year:ano=2026,empresaId:empresaId=null}){
-  let a=ps(),n=De.useId(),[r,s]=De.useState(""),[i,l]=De.useState(""),
+function pne(){let[e,t]=De.useState(()=>window.__apollisAbaGet?window.__apollisAbaGet("recId",null):null),[a,n]=De.useState(!1),r=dg({queryKey:["reconciliations"],queryFn:()=>an.listReconciliations({})}),s=r.data?.reconciliations??[];De.useEffect(()=>{if(e!==null&&s.length>0&&!s.some((o)=>o.id===e))t(null)},[e,s]);De.useEffect(()=>{if(window.__apollisAbaSet)window.__apollisAbaSet("recId",e);if(e!==null&&window.__apollisUiSet)window.__apollisUiSet("recId",e)},[e]);De.useEffect(()=>{if(!a)return;let f=(ev)=>{if(ev.key==="Escape")n(!1)};window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f)},[a]);let i=s.find((o)=>o.id===e)??null,l=(o)=>{t(o);/* Grava o id já no clique (não só no efeito): baixar pelo menu abre a conta e exporta em seguida, e a exportação identifica a aberta por este id. */if(window.__apollisAbaSet)window.__apollisAbaSet("recId",o);n(!1)};return y.jsx("div",{className:"min-h-screen bg-[var(--bg)] text-[var(--text)]",children:y.jsxs("div",{className:"mx-auto flex w-full items-start",children:[a&&y.jsxs("div",{className:"menu-drawer fixed inset-0 z-40",role:"dialog","aria-modal":"true","aria-label":"Opções",children:[y.jsx("button",{type:"button","aria-label":"Fechar opções",className:"absolute inset-0 h-full w-full bg-black/45",onClick:()=>n(!1)}),y.jsx("aside",{className:"menu-drawer-panel absolute inset-y-0 left-0 flex w-80 max-w-[86vw] flex-col bg-[var(--surface)] pt-safe shadow-xl",children:y.jsx(cne,{reconciliations:s,years:r.data?.years,loading:r.isPending,error:r.error?Ua(r.error):null,selectedId:e,onSelect:l,onCreated:l})})]}),y.jsx("button",{type:"button",className:"menu-dots-btn","aria-label":a?"Fechar opções":"Abrir opções","aria-expanded":a,"aria-haspopup":"dialog",onClick:()=>n(!a),children:y.jsx("span",{"aria-hidden":!0,className:"menu-dots-glyph",children:"⋮"})}),y.jsxs("main",{className:"min-w-0 flex-1 px-3 pb-10 pt-safe sm:px-5",children:[r.isPending?y.jsx("div",{className:"apollis-inicio","aria-hidden":!0,children:y.jsxs("svg",{viewBox:"0 0 240 240",fill:"none","aria-hidden":!0,children:[y.jsx("text",{x:105,y:46,textAnchor:"middle",fontSize:22,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"8.126,40"}),y.jsx("line",{x1:30,x2:180,y1:60,y2:60,stroke:"currentColor",strokeWidth:2,opacity:.18}),y.jsx("text",{x:105,y:126,textAnchor:"middle",fontSize:24,letterSpacing:2,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"1.250,00"}),y.jsx("text",{x:92,y:204,textAnchor:"middle",fontSize:22,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"3.480,75"}),y.jsx("line",{x1:30,x2:154,y1:218,y2:218,stroke:"currentColor",strokeWidth:2,opacity:.18}),y.jsx("line",{x1:152,y1:164,x2:204,y2:216,stroke:"currentColor",strokeWidth:19,strokeLinecap:"round"}),y.jsx("circle",{cx:104,cy:116,r:66,fill:"var(--surface)",stroke:"currentColor",strokeWidth:10}),y.jsx("text",{x:104,y:131,textAnchor:"middle",fontSize:40,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:700,fill:"currentColor",children:"1.250"}),y.jsx("path",{d:"M66 84a48 48 0 0 1 28-24",stroke:"currentColor",strokeWidth:7,strokeLinecap:"round",opacity:.3})]})}):r.error?y.jsxs("div",{className:"mx-auto max-w-md py-16 text-center",children:[y.jsxs("p",{className:"text-sm text-[var(--faltante)]",children:["Não foi possível carregar: ",Ua(r.error)]}),y.jsx("button",{type:"button",onClick:()=>void r.refetch(),className:"mt-4 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)]",children:"Tentar de novo"})]}):e===null?y.jsx("div",{className:"apollis-inicio","aria-hidden":!0,children:y.jsxs("svg",{viewBox:"0 0 240 240",fill:"none","aria-hidden":!0,children:[y.jsx("text",{x:105,y:46,textAnchor:"middle",fontSize:22,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"8.126,40"}),y.jsx("line",{x1:30,x2:180,y1:60,y2:60,stroke:"currentColor",strokeWidth:2,opacity:.18}),y.jsx("text",{x:105,y:126,textAnchor:"middle",fontSize:24,letterSpacing:2,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"1.250,00"}),y.jsx("text",{x:92,y:204,textAnchor:"middle",fontSize:22,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"3.480,75"}),y.jsx("line",{x1:30,x2:154,y1:218,y2:218,stroke:"currentColor",strokeWidth:2,opacity:.18}),y.jsx("line",{x1:152,y1:164,x2:204,y2:216,stroke:"currentColor",strokeWidth:19,strokeLinecap:"round"}),y.jsx("circle",{cx:104,cy:116,r:66,fill:"var(--surface)",stroke:"currentColor",strokeWidth:10}),y.jsx("text",{x:104,y:131,textAnchor:"middle",fontSize:40,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:700,fill:"currentColor",children:"1.250"}),y.jsx("path",{d:"M66 84a48 48 0 0 1 28-24",stroke:"currentColor",strokeWidth:7,strokeLinecap:"round",opacity:.3})]})}):y.jsx(Gve,{id:e},e)]})]})})}/* v352: o nome digitado e o erro da conta nova moram no
+   componente do menu, não neste formulário — trocar de
+   tela desmonta o formulário (ele só existe dentro da
+   empresa aberta) e voltar encontra o texto como estava. */
+function mne({onCreated:e,autoFocus:t=!1,year:ano=2026,empresaId:empresaId=null,
+    nome:r,setNome:s,erro:i,setErro:l}){
+  let a=ps(),n=De.useId(),
   o=nn({mutationFn:(f)=>an.createReconciliation({name:f,year:ano,empresaId:empresaId}),
         onSuccess:(f)=>{s(""),l(""),a(),e(f.id,f)},
         onError:(f)=>l(Ua(f))});
@@ -7009,6 +7019,65 @@ function cne({reconciliations:e,loading:t,error:a,selectedId:n,onSelect:r,onCrea
   let [confirmApagarEmpresa,setConfirmApagarEmpresa]=
     De.useState(null);
   let [baixarEmpresa,setBaixarEmpresa]=De.useState(null);
+  /* v352 (ordem dele: "quero que você faça... pode ir
+     aumentando a largura do menu conforme vai aumentando
+     o caminho do topo, e tira o ícone escondido, QUERO
+     NADA ESCONDIDO"): o painel remontado sem mostrar/
+     esconder peça já desenhada. A tela aberta mora no
+     script das áreas de Opções (ele avisa cada troca) e
+     este componente desenha só as peças da tela aberta:
+     lista de Opções só na lista, anos só em Anos,
+     empresas só em Empresas, nova conta/busca/contas só
+     dentro da empresa, área (Aparência, Segurança e
+     Login, Atalhos, Downloads) só na área dela, Levar
+     só em Downloads, espaçador e assinatura onde sempre
+     estiveram. Caminho do topo, Voltar, lista de Opções,
+     espaçador e assinatura nascem aqui, com a tela —
+     nenhum script insere, move ou esconde depois. */
+  let [viewMenu,setViewMenu]=De.useState(
+    ()=>window.__apollisMenuViewAtual
+      ?window.__apollisMenuViewAtual():"menu");
+  De.useEffect(()=>{
+    let aoTrocar=(ev)=>setViewMenu(ev.detail);
+    window.addEventListener("apollis-menu-view",aoTrocar);
+    if(window.__apollisMenuViewAtual)
+      setViewMenu(window.__apollisMenuViewAtual());
+    return ()=>window.removeEventListener(
+      "apollis-menu-view",aoTrocar);
+  },[]);
+  /* Depois de desenhar a tela, o script das áreas
+     desenha o conteúdo da área aberta (quando a tela é
+     uma área) e escreve a largura do painel para o
+     caminho caber — antes de pintar, sem piscar. */
+  De.useLayoutEffect(()=>{
+    if(window.__apollisMenuAplicar)
+      window.__apollisMenuAplicar();
+  });
+  let [nomeNovaConta,setNomeNovaConta]=De.useState("");
+  let [erroNovaConta,setErroNovaConta]=De.useState("");
+  /* Estado do Levar (Exportar/Importar) também mora
+     aqui: a peça só nasce em Downloads, e sair e voltar
+     encontra arquivo escolhido e mensagens como estavam,
+     igual a quando ela ficava escondida no painel. */
+  let [levarArquivo,setLevarArquivo]=De.useState(null);
+  let [levarMsg,setLevarMsg]=De.useState("");
+  let [levarErro,setLevarErro]=De.useState("");
+  let [levarCopia,setLevarCopia]=De.useState(null);
+  let [levarDesfazendo,setLevarDesfazendo]=
+    De.useState(!1);
+  let [levarImportando,setLevarImportando]=
+    De.useState(!1);
+  let levarEstado={arquivo:levarArquivo,
+    setArquivo:setLevarArquivo,msg:levarMsg,
+    setMsg:setLevarMsg,erro:levarErro,
+    setErro:setLevarErro,copia:levarCopia,
+    setCopia:setLevarCopia,desfazendo:levarDesfazendo,
+    setDesfazendo:setLevarDesfazendo,
+    importando:levarImportando,
+    setImportando:setLevarImportando};
+  /* Rolagem da lista de empresas/contas guardada por
+     tela: sair e voltar devolve onde ele estava. */
+  let rolagemNavMenuRef=De.useRef({});
   /* v351 (ordem dele: "Não quero nada escondido"): os
      ícones da linha da conta nascem aqui, no componente
      que desenha o menu — baixar, canetinha, duplicar e
@@ -7450,12 +7519,142 @@ function cne({reconciliations:e,loading:t,error:a,selectedId:n,onSelect:r,onCrea
           children:"🗑️"})
       ]})},f.id);
   };
+  /* Caminho do topo de cada tela, inteiro sempre —
+     inclusive "Conciliações" nas contas da empresa, que
+     antes caía para caber. Quem alarga o painel para o
+     caminho caber numa linha é o script das áreas. */
+  let CAMINHOS_MENU={
+    menu:[["Opções","menu"]],
+    contas:[["Opções","menu"],["Conciliações","contas"],
+      ["Anos","contas"]],
+    ano:[["Opções","menu"],["Conciliações","contas"],
+      ["Anos","ano"]],
+    "contas-ano":[["Opções","menu"],
+      ["Conciliações","contas"],["Anos","contas"],
+      ["Empresas","contas-ano"]],
+    "contas-empresa":[["Opções","menu"],
+      ["Conciliações","contas"],["Anos","contas"],
+      ["Empresas","contas-ano"],
+      ["Contas","contas-empresa"]],
+    aparencia:[["Opções","menu"],
+      ["Aparência","aparencia"]],
+    "alterar-senha":[["Opções","menu"],
+      ["Segurança e Login","conta"],
+      ["Alterar senha","alterar-senha"]],
+    "recuperar-senha":[["Opções","menu"],
+      ["Segurança e Login","conta"],
+      ["Recuperar senha","recuperar-senha"]],
+    atalhos:[["Opções","menu"],["Atalhos","atalhos"]],
+    aplicativo:[["Opções","menu"],
+      ["Downloads","aplicativo"]],
+    conta:[["Opções","menu"],
+      ["Segurança e Login","conta"]]};
+  let VOLTAR_MENU={contas:"menu",ano:"contas",
+    "contas-ano":"contas","contas-empresa":"contas-ano",
+    aparencia:"menu","alterar-senha":"conta",
+    "recuperar-senha":"conta",atalhos:"menu",
+    aplicativo:"menu",conta:"menu"};
+  let caminhoPartes=CAMINHOS_MENU[viewMenu]||
+    CAMINHOS_MENU.menu;
+  let telaAnos=viewMenu==="contas"||viewMenu==="ano";
+  let telaEmpresas=viewMenu==="contas-ano";
+  let telaContas=viewMenu==="contas-empresa";
+  let telaArea=viewMenu!=="menu"&&!telaAnos&&
+    !telaEmpresas&&!telaContas;
+  let irMenu=(destino)=>{
+    if(window.__apollisMenuIr)
+      window.__apollisMenuIr(destino);
+  };
+  let iconeMenu=(desenho,tamanho)=>y.jsx("svg",{
+    width:tamanho,height:tamanho,viewBox:"0 0 24 24",
+    fill:"none",stroke:"currentColor",strokeWidth:2,
+    strokeLinecap:"round",strokeLinejoin:"round",
+    "aria-hidden":!0,children:desenho});
+  let iconeMenuChev=iconeMenu(y.jsx("polyline",{
+    points:"9 6 15 12 9 18"}),18);
+  let iconeMenuVoltar=iconeMenu(y.jsx("polyline",{
+    points:"15 6 9 12 15 18"}),20);
+  let itemOpcao=(acao,icone,nome)=>y.jsxs("button",{
+    type:"button",className:"apollis-menu-item",
+    onClick:()=>irMenu(acao),children:[
+      y.jsx("span",{className:"apollis-menu-ico",
+        children:icone}),
+      y.jsx("span",{className:"apollis-menu-txt",
+        children:nome}),
+      y.jsx("span",{className:"apollis-menu-chev",
+        children:iconeMenuChev})]},acao);
+  let chaveRolagemNav=viewMenu+"|"+(empresaAberta??"");
+  let navMenuRef=(el)=>{
+    if(!el||el.__apollisRolagemChave===chaveRolagemNav)
+      return;
+    el.__apollisRolagemChave=chaveRolagemNav;
+    el.scrollTop=
+      rolagemNavMenuRef.current[chaveRolagemNav]||0;
+  };
+  let aoRolarNavMenu=(ev)=>{
+    rolagemNavMenuRef.current[chaveRolagemNav]=
+      ev.currentTarget.scrollTop;
+  };
   return y.jsxs("div",{className:"flex min-h-0 flex-1 flex-col",children:[
     y.jsxs("div",{className:"apollis-menu-header flex items-center justify-between px-4 pb-2 pt-4",children:[
-      y.jsx("h2",{className:"flex items-center gap-2 text-base font-bold",children:
-        y.jsx(Ro,{size:19,"aria-hidden":!0,className:"text-[var(--acess)]"})})
+      viewMenu!=="menu"&&y.jsx("button",{type:"button",
+        className:"apollis-menu-back","aria-label":"Voltar",
+        onClick:()=>irMenu(VOLTAR_MENU[viewMenu]||"menu"),
+        children:iconeMenuVoltar}),
+      y.jsxs("h2",{className:"flex items-center gap-2 text-base font-bold",children:[
+        y.jsx(Ro,{size:19,"aria-hidden":!0,className:"text-[var(--acess)]"}),
+        y.jsx("nav",{className:"apollis-menu-caminho",
+          "aria-label":"Caminho do menu",children:
+          caminhoPartes.map((parte,idx)=>
+            y.jsxs(De.Fragment,{children:[
+              idx>0&&y.jsx("span",{
+                className:"caminho-seta","aria-hidden":!0,
+                children:iconeMenuChev}),
+              idx===caminhoPartes.length-1
+                ?y.jsx("span",{className:"caminho-atual",
+                  "aria-current":"page",
+                  children:parte[0]})
+                :y.jsx("button",{type:"button",
+                  className:"caminho-parte",
+                  onClick:()=>irMenu(parte[1]),
+                  children:parte[0]})
+            ]},parte[0]+"-"+idx))})
+      ]})
     ]}),
-    y.jsx("div",{className:"year-bar",role:"group","aria-label":"Ano das contas",children:
+    viewMenu==="menu"&&y.jsxs("div",{
+      className:"apollis-menu-nav",children:[
+        itemOpcao("contas",iconeMenu(y.jsxs(De.Fragment,{
+          children:[
+            y.jsx("rect",{x:2,y:6,width:20,height:12,rx:2}),
+            y.jsx("circle",{cx:12,cy:12,r:2}),
+            y.jsx("path",{d:"M6 12h.01M18 12h.01"})]}),20),
+          "Conciliações"),
+        itemOpcao("aparencia",iconeMenu(
+          y.jsxs(De.Fragment,{children:[
+            y.jsx("circle",{cx:12,cy:12,r:9}),
+            y.jsx("path",{d:"M12 3a9 9 0 0 1 0 18Z",
+              fill:"currentColor",stroke:"none"})]}),20),
+          "Aparência"),
+        itemOpcao("conta",iconeMenu(
+          y.jsxs(De.Fragment,{children:[
+            y.jsx("path",{d:"M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"}),
+            y.jsx("polyline",{points:"9 12 11 14 15 10"})]}),20),
+          "Segurança e Login"),
+        itemOpcao("atalhos",iconeMenu(
+          y.jsxs(De.Fragment,{children:[
+            y.jsx("rect",{x:2,y:6,width:20,height:12,rx:2}),
+            y.jsx("path",{d:"M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"})]}),20),
+          "Atalhos"),
+        itemOpcao("aplicativo",iconeMenu(
+          y.jsxs(De.Fragment,{children:[
+            y.jsx("path",{d:"M12 3v11"}),
+            y.jsx("polyline",{points:"6.5 10 12 15.5 17.5 10"}),
+            y.jsx("path",{d:"M4 20h16"})]}),20),
+          "Downloads")
+      ]},"menu-opcoes"),
+    telaArea&&y.jsx("div",{className:"apollis-menu-nav"},
+      "menu-area-"+viewMenu),
+    telaAnos&&y.jsx("div",{className:"year-bar",role:"group","aria-label":"Ano das contas",children:
       anos.map((valor)=>{
         let qtd=e.filter((f)=>f.year===valor).length;
         return y.jsxs("button",{type:"button","aria-pressed":valor===anoAtual&&!termo,
@@ -7468,14 +7667,14 @@ function cne({reconciliations:e,loading:t,error:a,selectedId:n,onSelect:r,onCrea
             className:"year-count",
             children:qtd===1?"1 conta":qtd+" contas"})]},valor);
       })}),
-    empresaAtual&&y.jsx("div",{className:"menu-nova-conta px-4 pb-3",children:y.jsx(mne,{onCreated:aoCriarConta,year:anoAtual,empresaId:empresaAberta})}),
-    empresaAtual&&e.length>6&&y.jsx("div",{className:"px-4 pb-2",children:y.jsxs("div",{className:"relative",children:[
+    telaContas&&empresaAtual&&y.jsx("div",{className:"menu-nova-conta px-4 pb-3",children:y.jsx(mne,{onCreated:aoCriarConta,year:anoAtual,empresaId:empresaAberta,nome:nomeNovaConta,setNome:setNomeNovaConta,erro:erroNovaConta,setErro:setErroNovaConta})}),
+    telaContas&&empresaAtual&&e.length>6&&y.jsx("div",{className:"px-4 pb-2",children:y.jsxs("div",{className:"relative",children:[
       y.jsx(Li,{size:15,"aria-hidden":!0,className:"pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--dim)]"}),
       y.jsx("input",{"aria-label":"Buscar conta no menu",value:busca,
         onChange:(ev)=>setBusca(ev.target.value),placeholder:"Buscar conta…",
         className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--acess)]"})
     ]})}),
-    y.jsx("nav",{"aria-label":empresaAtual?"Contas da empresa":"Empresas",className:"menu-empresas-nav min-h-0 flex-1 overflow-y-auto px-2 pb-4",
+    (telaEmpresas||telaContas)&&y.jsx("nav",{ref:navMenuRef,onScroll:aoRolarNavMenu,"aria-label":empresaAtual?"Contas da empresa":"Empresas",className:"menu-empresas-nav min-h-0 flex-1 overflow-y-auto px-2 pb-4",
       children:t?y.jsx("p",{className:"px-2 py-4 text-sm text-[var(--dim)]",children:"Carregando…"})
       :a?y.jsx("p",{className:"px-2 py-4 text-sm text-[var(--faltante)]",children:a})
       :empresaAtual?y.jsxs("div",{children:[
@@ -7528,29 +7727,45 @@ function cne({reconciliations:e,loading:t,error:a,selectedId:n,onSelect:r,onCrea
             onConfirm:()=>apagarEmpresa(emp.id)}):null;
         })()
       ]})}),
-    erroConta&&y.jsx("p",{role:"alert",
+    telaContas&&erroConta&&y.jsx("p",{role:"alert",
       className:"px-4 pb-2 text-sm text-[var(--faltante)]",
       children:erroConta}),
-    confirmDupConta&&y.jsx(B3,{
+    telaContas&&confirmDupConta&&y.jsx(B3,{
       message:`Duplicar conta ${confirmDupConta.name}?`,
       confirmLabel:"Duplicar",tom:"normal",
       pending:duplicarConta.isPending,
       onCancel:()=>setConfirmDupConta(null),
       onConfirm:()=>duplicarConta.mutate(confirmDupConta)}),
-    confirmExcluirConta&&y.jsx(B3,{
+    telaContas&&confirmExcluirConta&&y.jsx(B3,{
       message:`Excluir conta "${confirmExcluirConta.name}" de todos os anos?`,
       confirmLabel:"Excluir",
       pending:excluirConta.isPending,
       onCancel:()=>setConfirmExcluirConta(null),
       onConfirm:()=>excluirConta.mutate(confirmExcluirConta)}),
-    y.jsx(zve,{})
+    viewMenu==="aplicativo"&&
+      y.jsx(zve,{estado:levarEstado}),
+    viewMenu!=="contas-ano"&&
+      viewMenu!=="contas-empresa"&&
+      viewMenu!=="aplicativo"&&
+      y.jsx("div",{className:"apollis-menu-spacer"}),
+    viewMenu==="menu"&&y.jsx("p",{
+      className:"apollis-assinatura",
+      children:"Apollis Conciliação"})
   ]});
 }
-function zve(){
-  let [e,t]=De.useState(null),[a,n]=De.useState(""),[r,s]=De.useState(""),i=De.useRef(null);
-  let [copiaAnterior,setCopiaAnterior]=De.useState(null),
-      [desfazendo,setDesfazendo]=De.useState(!1),
-      [importando,setImportando]=De.useState(!1);
+/* v352: o estado mora no componente do menu (ver
+   levarEstado lá) — esta peça só nasce em Downloads e
+   sair e voltar encontra tudo como estava. */
+function zve({estado}){
+  let e=estado.arquivo,t=estado.setArquivo,
+      a=estado.msg,n=estado.setMsg,
+      r=estado.erro,s=estado.setErro,i=De.useRef(null);
+  let copiaAnterior=estado.copia,
+      setCopiaAnterior=estado.setCopia,
+      desfazendo=estado.desfazendo,
+      setDesfazendo=estado.setDesfazendo,
+      importando=estado.importando,
+      setImportando=estado.setImportando;
   /* Cópia automática de antes de importar dados (v170): antes de
      substituir, os dados atuais ficam guardados neste aparelho
      (IndexedDB, que aguenta o tamanho; se ele falhar, tenta o
@@ -20832,11 +21047,14 @@ main section[aria-label="Área CONTA CORRENTE"]
    sem rolar — itens, textos, caixas, botões, anos, contas e a
    grade de ícones (que rola só dentro dela). Só apresentação:
    nenhuma função, dado ou texto muda. */
-/* Menu em áreas: Opções > Conciliações > anos > contas do ano (com
-   criar nova conta) e Opções > Aparência > Claro/Escuro. Ao entrar
-   numa área, o resto some; no topo fica o caminho estilo
-   explorador de arquivos (Conciliações > Anos > Contas) e o
-   voltar ao lado dele. Vale no celular e no computador. */
+/* Menu em áreas: Opções > Conciliações > Anos > Empresas >
+   Contas e Opções > Aparência > Claro/Escuro. v352: cada
+   tela do painel nasce só com as peças dela — as peças das
+   outras telas não existem no painel enquanto ela está
+   aberta, nada é mostrado/escondido depois de desenhar.
+   No topo fica o caminho estilo explorador de arquivos e
+   o voltar ao lado dele, nascidos com a tela. Vale no
+   celular e no computador. */
 .apollis-menu-nav{display:flex;flex-direction:column;gap:4px;
   padding:2px 12px 8px}
 /* v232 (pedido dele): todas as caixas do menu Opções na
@@ -20857,9 +21075,7 @@ main section[aria-label="Área CONTA CORRENTE"]
 .apollis-menu-item .apollis-menu-check svg{width:13px;height:13px}.apollis-menu-item .apollis-menu-txt{flex:1;min-width:0}.apollis-menu-item .apollis-menu-sub{display:block;font-size:10.5px;
   font-weight:500;color:var(--dim)}.apollis-menu-item .apollis-menu-chev{flex:none;color:var(--dim);
   display:inline-flex}.apollis-menu-item[aria-checked="true"]{border-color:var(--accent);
-  background:var(--surface-alt)}.apollis-menu-item .apollis-menu-check{flex:none;color:var(--ok);
-  display:inline-flex;visibility:hidden}.apollis-menu-item[aria-checked="true"] .apollis-menu-check{
-  visibility:visible}.apollis-menu-vazio{margin:0;padding:4px 9px;font-size:12px;
+  background:var(--surface-alt)}.apollis-menu-vazio{margin:0;padding:4px 9px;font-size:12px;
   font-weight:500;color:var(--dim)}.apollis-menu-vazio strong{color:var(--text)}.apollis-menu-aviso{margin:0;padding:5px 9px;border-radius:8px;
   background:var(--ok-soft);color:var(--ok);font-size:12px;
   font-weight:600}.apollis-menu-aviso.erro{background:var(--faltante-soft);
@@ -20882,7 +21098,7 @@ main section[aria-label="Área CONTA CORRENTE"]
   font-size:12.5px!important;font-weight:700;border:0;
   border-radius:8px;
   background:var(--accent);color:var(--on-accent);cursor:pointer}.apollis-menu-senha-erro{margin:0;font-size:12px;font-weight:600;
-  color:var(--faltante)}.apollis-menu-senha-erro:empty{display:none}.menu-drawer-panel .apollis-menu-email-form input{font-size:13px!important;
+  color:var(--faltante)}.menu-drawer-panel .apollis-menu-email-form input{font-size:13px!important;
   text-align:left;letter-spacing:normal;text-indent:0}.menu-drawer-panel .apollis-menu-senha-form button:disabled,
 .menu-drawer-panel .apollis-menu-senha-form input:disabled{
   opacity:.45;cursor:not-allowed}.menu-drawer-panel .apollis-menu-senha-form
@@ -21233,55 +21449,66 @@ main section[aria-label="Área CONTA CORRENTE"]
   color:var(--text)}.apollis-menu-back:focus-visible{outline:2px solid var(--acess);
   outline-offset:2px}.apollis-menu-spacer{flex:1;min-height:0}.apollis-menu-header{justify-content:flex-start!important}
 /* Caminho no topo do menu, estilo explorador de arquivos:
-   Conciliações > Anos > Contas, Opções > Segurança > Senha...
-   Nomes anteriores clicáveis para voltar àquela área; o último
-   é a área atual. Uma linha só: a fonte encolhe para caber em
-   tela menor, sem quebrar nem cortar. */
-.apollis-menu-header h2{flex:1;min-width:0}.apollis-menu-header h2>svg{flex:none}.apollis-menu-header h2.sem-icone>svg{display:none}.apollis-menu-caminho{display:flex;align-items:center;gap:1px;
-  flex:1;min-width:0;white-space:nowrap;overflow:hidden;
-  font-size:13.5px;line-height:1.25}.apollis-menu-caminho .caminho-parte{flex:none;display:inline-flex;
+   Opções > Conciliações > Anos > Empresas > Contas.
+   Nomes anteriores clicáveis para voltar àquela área; o
+   último é a área atual. v352: o caminho nasce inteiro no
+   componente que desenha o menu, com o ícone do título
+   sempre ao lado; a fonte é fixa (15px, o tamanho que o
+   caminho curto já tinha) e não encolhe para caber — quem
+   cresce é a largura do painel. Só se a tela for tão
+   estreita que o caminho inteiro não caiba nem com o
+   painel na largura toda é que ele quebra em duas linhas,
+   sem sumir ícone, sem encolher letra e sem cortar nome. */
+.apollis-menu-header h2{flex:1;min-width:0}.apollis-menu-header h2>svg{flex:none}.apollis-menu-caminho{display:flex;align-items:center;gap:0;
+  row-gap:0;flex-wrap:wrap;flex:1;min-width:0;
+  font-size:15px;line-height:1.25}.apollis-menu-caminho .caminho-parte{flex:none;display:inline-flex;
   align-items:center;padding:4px;border:none;border-radius:7px;
   background:none;font:inherit;font-weight:600;color:var(--dim);
-  cursor:pointer}.apollis-menu-caminho button.caminho-parte:hover{
+  white-space:nowrap;cursor:pointer}.apollis-menu-caminho button.caminho-parte:hover{
   background:var(--surface-alt);color:var(--text)}.apollis-menu-caminho button.caminho-parte:focus-visible{
   outline:2px solid var(--acess);outline-offset:1px}.apollis-menu-caminho .caminho-atual{flex:none;padding:4px;
-  font-weight:700;color:var(--text);cursor:default}.apollis-menu-caminho .caminho-seta{flex:none;display:inline-flex;
+  font-weight:700;color:var(--text);white-space:nowrap;
+  cursor:default}.apollis-menu-caminho .caminho-seta{flex:none;display:inline-flex;
   color:var(--dim)}.apollis-menu-caminho .caminho-seta svg{width:.85em;height:.85em}
   /* No computador os 3 pontinhos ficam sobre o canto do painel
      aberto: o caminho para antes deles. */
   .apollis-menu-header{padding-right:44px!important}
-/* Caminho bem longo (Opções > Segurança > Senha > Alterar
-   senha) em tela menor: aperta os espaços para continuar
-   cabendo numa linha só, sem cortar nome nenhum. */
-.apollis-menu-caminho.apertado{gap:0}.apollis-menu-caminho.apertado .caminho-parte,
-.apollis-menu-caminho.apertado .caminho-atual{
-  padding-left:2px;padding-right:2px}.apollis-menu-header.caminho-apertado{
-  padding-left:8px!important;padding-right:8px!important}.apollis-menu-header.caminho-apertado .apollis-menu-back{
-  width:28px;margin-right:0}.apollis-menu-header.caminho-apertado{
-    padding-right:40px!important}
 /* Anos como lista de opções, um embaixo do outro. */
-.menu-drawer-panel.apollis-ano-lista .year-bar{flex-direction:column;
-  flex-wrap:nowrap;gap:4px;padding:2px 12px 8px}.menu-drawer-panel.apollis-ano-lista .year-chip{display:flex;
+.menu-drawer-panel .year-bar{flex-direction:column;
+  flex-wrap:nowrap;gap:4px;padding:2px 12px 8px}.menu-drawer-panel .year-chip{display:flex;
   align-items:center;justify-content:space-between;width:100%;
   text-align:left;padding:4px 9px;border-radius:8px;
   background:var(--surface);color:var(--text);font-size:12.5px;
-  font-weight:600;min-height:32px}.menu-drawer-panel.apollis-ano-lista .year-chip:hover{
-  background:var(--surface-alt)}.menu-drawer-panel.apollis-ano-lista .year-chip.ativo{
+  font-weight:600;min-height:32px}.menu-drawer-panel .year-chip:hover{
+  background:var(--surface-alt)}.menu-drawer-panel .year-chip.ativo{
   background:var(--surface);border-color:var(--border);
-  color:var(--text)}.menu-drawer-panel.apollis-ano-lista .year-chip .year-count{
+  color:var(--text)}.menu-drawer-panel .year-chip .year-count{
   color:var(--dim);font-size:10.5px;font-weight:500;margin-left:8px}
 </style>
 <script>
-/* v351 (ordem dele em 28/12: "Não quero nada
-   escondido"): no menu, nenhum remendo escondendo,
-   renomeando ou movendo elemento depois de desenhar,
-   nenhum procurar elemento por texto de exemplo ou
-   placeholder, nenhuma função morta. Nome certo nasce
-   no código que desenha a tela; o que não deve
-   aparecer não nasce. Este script só desenha as áreas
-   de Opções e o caminho do topo, e mostra a peça da
-   área aberta. Se algo novo precisar sumir da tela,
-   tira-se na origem, nunca por cima.
+/* v352 (ordem dele em 28/12, depois da v351: "quero
+   que você faça, mas com todo o cuidado possível, sem
+   chance de quebrar nada no caminho ou mudar qualquer
+   outra coisa... pode ir aumentando a largura do menu
+   conforme vai aumentando o caminho do topo, e tira o
+   ícone escondido, QUERO NADA ESCONDIDO"): o painel de
+   Opções remontado sem mostrar/esconder peça já
+   desenhada. Cada tela nasce só com as peças dela no
+   componente que desenha o menu (lista de Opções, anos,
+   empresas, contas, caminho do topo, Voltar, espaçador
+   e assinatura incluídos); as peças das outras telas
+   não existem no painel enquanto ela está aberta. Este
+   script guarda qual tela está aberta, desenha o
+   conteúdo da área aberta (Aparência, Segurança e
+   Login e sub-telas, Atalhos, Downloads) na peça que
+   já nasceu para ela e escreve a largura do painel
+   para o caminho inteiro caber numa linha — ícone do
+   título nunca some, fonte do caminho nunca encolhe.
+   Nenhum mostrar/esconder, renomear ou mover depois de
+   desenhar, nenhum procurar elemento por texto de
+   exemplo ou placeholder, nenhuma função morta. Se
+   algo novo precisar sumir da tela, tira-se na origem,
+   nunca por cima.
    Opções em áreas + tema (celular e computador) (v221).
    O antigo Menu virou Opções e a antiga área Opções acabou:
    tudo que estava dentro dela (Aparência, Segurança, Conta,
@@ -21294,12 +21521,12 @@ main section[aria-label="Área CONTA CORRENTE"]
    senha / Ativar / Desativar (também salvo neste aparelho),
    Informações pessoais (e-mail de recuperação) e Atalhos.
    Ao entrar numa
-   área o resto some; no topo fica o caminho estilo explorador
-   de arquivos (Conciliações > Anos > Contas), com os nomes
-   anteriores clicáveis para voltar, e o voltar ao lado. É só
-   mostrar/esconder o que
-   o menu já tinha — contas, baixar, duplicar, excluir, canetinha,
-   exportar/importar e a exportação Excel/PDF não mudam.
+   área só as peças dela existem; no topo fica o caminho
+   estilo explorador de arquivos (Opções > Conciliações >
+   Anos > Empresas > Contas), com os nomes anteriores
+   clicáveis para voltar, e o voltar ao lado. Contas,
+   baixar, duplicar, excluir, canetinha, exportar/importar
+   e a exportação Excel/Imprimir não mudam.
    v242 (pedido dele): a área Conta virou Segurança e Login
    e o e-mail de recuperação saiu de Informações pessoais
    (área apagada) para dentro dela, junto do entrar/sair —
@@ -21399,11 +21626,8 @@ main section[aria-label="Área CONTA CORRENTE"]
     "contas-ano": [["Opções", "menu"],
       ["Conciliações", "contas"], ["Anos", "contas"],
       ["Empresas", "contas-ano"]],
-    /* Nas contas da empresa o caminho perde o
-       "Conciliações" para caber numa linha só no
-       celular: Opções > Anos > Empresas > Contas. */
     "contas-empresa": [["Opções", "menu"],
-      ["Anos", "contas"],
+      ["Conciliações", "contas"], ["Anos", "contas"],
       ["Empresas", "contas-ano"],
       ["Contas", "contas-empresa"]],
     aparencia: [["Opções", "menu"], ["Aparência", "aparencia"]],
@@ -21425,6 +21649,35 @@ main section[aria-label="Área CONTA CORRENTE"]
     "alterar-senha": "conta",
     "recuperar-senha": "conta", atalhos: "menu",
     aplicativo: "menu", conta: "menu" };
+
+  /* Troca de tela num caminho só: guarda a tela aberta
+     e avisa o componente do menu, que desenha só as
+     peças dela. Caminho do topo, Voltar e lista de
+     Opções chamam irPara; ano/empresa aberta avisam
+     pelos eventos de sempre. */
+  function definirView(nova) {
+    if (view === nova) return;
+    view = nova;
+    window.dispatchEvent(
+      new CustomEvent("apollis-menu-view",
+        { detail: nova }));
+  }
+  function irPara(destino) {
+    avisoSenha = "";
+    avisoEmail = "";
+    limparCodigoEmail();
+    limparRecuperacao();
+    definirView(destino);
+    if (destino === "contas-ano" || destino === "contas")
+      window.dispatchEvent(
+        new Event("apollis-empresa-fechou"));
+    schedule();
+  }
+  window.__apollisMenuViewAtual = function () {
+    return view;
+  };
+  window.__apollisMenuIr = irPara;
+  window.__apollisMenuAplicar = function () { aplicar(); };
 
   function temaAtual() {
     if (window.__apollisTema) return window.__apollisTema.atual();
@@ -21684,6 +21937,22 @@ main section[aria-label="Área CONTA CORRENTE"]
     return String(texto).replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+  /* Erro de formulário: a mensagem só nasce quando o
+     erro acontece, antes dos botões — nenhum parágrafo
+     vazio escondido esperando no formulário. */
+  function erroNoForm(form, msg) {
+    var erro = form.querySelector(
+      ".apollis-menu-senha-erro");
+    if (!erro) {
+      erro = document.createElement("p");
+      erro.className = "apollis-menu-senha-erro";
+      erro.setAttribute("role", "alert");
+      var botao = form.querySelector("button");
+      if (botao) form.insertBefore(erro, botao);
+      else form.appendChild(erro);
+    }
+    erro.textContent = msg;
+  }
 
   function svg(paths, size) {
     return '<svg width="' + size + '" height="' + size +
@@ -21775,7 +22044,6 @@ main section[aria-label="Área CONTA CORRENTE"]
         "new-password") +
       campo("apollis-senha-confirmar", "Confirmar nova senha",
         "new-password") +
-      '<p class="apollis-menu-senha-erro" role="alert"></p>' +
       '<button type="submit">Salvar nova senha</button></form>';
   }
   function emailRecuperacaoHTML() {
@@ -21833,7 +22101,6 @@ main section[aria-label="Área CONTA CORRENTE"]
       esc(emailRecuperacaoDigitado === null
         ? emailCadastrado() : emailRecuperacaoDigitado) +
       '"></div>' +
-      '<p class="apollis-menu-senha-erro" role="alert"></p>' +
       '<button type="submit">Salvar</button>' +
       '<button type="button" ' +
       'class="apollis-menu-btn-secundario" ' +
@@ -21903,10 +22170,9 @@ main section[aria-label="Área CONTA CORRENTE"]
   }
   function salvarEmail(form) {
     var campo = form.querySelector("#apollis-email-recuperacao");
-    var erro = form.querySelector(".apollis-menu-senha-erro");
     var novo = campo.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(novo)) {
-      erro.textContent = "E-mail inválido.";
+      erroNoForm(form, "E-mail inválido.");
       campo.focus(); campo.select();
       return;
     }
@@ -21946,7 +22212,6 @@ main section[aria-label="Área CONTA CORRENTE"]
         "Confirmar nova senha</label>" +
         '<input id="apollis-rec-confirmar" type="password" ' +
         'autocomplete="new-password"></div>' +
-        '<p class="apollis-menu-senha-erro" role="alert"></p>' +
         '<button type="submit">Salvar nova senha</button></form>';
     if (recEtapa === "codigo")
       return info + aviso +
@@ -22037,9 +22302,8 @@ main section[aria-label="Área CONTA CORRENTE"]
   function salvarNovaRecuperacaoMenu(form) {
     var nova = form.querySelector("#apollis-rec-nova");
     var confirmar = form.querySelector("#apollis-rec-confirmar");
-    var erro = form.querySelector(".apollis-menu-senha-erro");
     function falhar(msg, campo) {
-      erro.textContent = msg;
+      erroNoForm(form, msg);
       if (campo) { campo.focus(); campo.select(); }
     }
     if (!nova.value.trim()) {
@@ -22059,16 +22323,15 @@ main section[aria-label="Área CONTA CORRENTE"]
     limparRecuperacao();
     avisoSenha = "Nova senha salva.";
     avisoSenhaErro = false;
-    view = "conta";
+    definirView("conta");
     schedule();
   }
   function salvarNovaSenha(form) {
     var atual = form.querySelector("#apollis-senha-atual");
     var nova = form.querySelector("#apollis-senha-nova");
     var confirmar = form.querySelector("#apollis-senha-confirmar");
-    var erro = form.querySelector(".apollis-menu-senha-erro");
     function falhar(msg, campo) {
-      erro.textContent = msg;
+      erroNoForm(form, msg);
       if (campo) { campo.focus(); campo.select(); }
     }
     if (!window.apollisSenha ||
@@ -22095,7 +22358,7 @@ main section[aria-label="Área CONTA CORRENTE"]
     }
     avisoSenha = "";
     avisoSenhaErro = false;
-    view = "conta";
+    definirView("conta");
     schedule();
   }
   /* Conta (v219): login pelo código do e-mail e sincronização
@@ -22653,6 +22916,7 @@ main section[aria-label="Área CONTA CORRENTE"]
      com a mesma grade devolve a rolagem onde ele estava;
      trocar de aba ou pesquisar de novo começa do topo. */
   var chaveGradeIcones = "";
+  var rolagemGradeGuardada = {};
   var iconesBaixadosVersao = 0;
   var CHAVE_ICONES_BAIXADOS = "apollis-icones-baixados-v1";
   function erroPesquisaIcone() {
@@ -23537,18 +23801,10 @@ main section[aria-label="Área CONTA CORRENTE"]
     else reserva();
   }
 
+  /* Conteúdo da área aberta. A lista principal de
+     Opções não passa por aqui: ela nasce no componente
+     do menu, com a tela. */
   function navHTML() {
-    if (view === "menu")
-      /* v251 (pedido dele, item 2 da auditoria de 24/12):
-         sem prévia embaixo do nome de cada área — só o
-         nome da área mesmo. */
-      return itemHTML("contas", ICO.contas, "Conciliações", "") +
-        itemHTML("aparencia", ICO.aparencia, "Aparência", "") +
-        itemHTML("conta", ICO.seguranca,
-          "Segurança e Login", "") +
-        itemHTML("atalhos", ICO.atalhos, "Atalhos", "") +
-        itemHTML("aplicativo", ICO.aplicativo,
-          "Downloads", "");
     if (view === "alterar-senha")
       return alterarSenhaHTML();
     if (view === "recuperar-senha")
@@ -23598,13 +23854,270 @@ main section[aria-label="Área CONTA CORRENTE"]
     return "";
   }
 
-  function mostrar(el, sim) {
-    if (!el) return;
-    var alvo = sim ? "" : "none";
-    if (el.style.display !== alvo) el.style.display = alvo;
+  /* Largura do painel pela tela aberta: a largura de
+     sempre (288px; 364px nas empresas, para o nome
+     longo caber ao lado dos ícones) ou a que o caminho
+     inteiro precisa numa linha só — a maior das duas,
+     sem passar da largura da tela. Caminho curto volta
+     à largura de sempre. A medida vai para
+     --apollis-painel-w, que o painel e os 3 pontinhos
+     leem; nada é escondido nem encolhido para caber. */
+  function aplicarLarguraPainel(panel, header) {
+    var base = panel.querySelector(".menu-empresas-lista")
+      ? 364 : 288;
+    var precisa = base;
+    var caminho = header.querySelector(
+      ".apollis-menu-caminho");
+    if (caminho) {
+      var natural = 0;
+      Array.prototype.forEach.call(caminho.children,
+        function (parte) {
+          natural += parte.getBoundingClientRect().width;
+        });
+      var estilo = getComputedStyle(header);
+      var respiro = parseFloat(estilo.paddingLeft) +
+        parseFloat(estilo.paddingRight);
+      var voltar = header.querySelector(
+        ".apollis-menu-back");
+      var larguraVoltar = voltar
+        ? voltar.offsetWidth + 2 : 0;
+      var icone = header.querySelector("h2 > svg");
+      var larguraIcone = icone
+        ? icone.getBoundingClientRect().width + 8 : 0;
+      var borda = parseFloat(
+        getComputedStyle(panel).borderRightWidth) || 0;
+      precisa = Math.max(base, Math.ceil(borda +
+        respiro + larguraVoltar + larguraIcone + natural));
+    }
+    var teto = Math.floor(window.innerWidth || precisa);
+    var valor = Math.min(precisa, teto) + "px";
+    if (document.documentElement.style
+        .getPropertyValue("--apollis-painel-w") !== valor)
+      document.documentElement.style
+        .setProperty("--apollis-painel-w", valor);
   }
-  function texto(el, novo) {
-    if (el && el.textContent !== novo) el.textContent = novo;
+
+  /* Cliques, digitado e envio da área aberta, ligados
+     uma vez em cada peça de área que nasce. */
+  function ligarNavBox(navBox) {
+    if (navBox.__apollisMenuLigado) return;
+    navBox.__apollisMenuLigado = true;
+    navBox.addEventListener("click", function (ev) {
+      var iconeAbaBtn = ev.target.closest(
+        "[data-apollis-icone-aba]");
+      if (iconeAbaBtn) {
+        var aba = iconeAbaBtn
+          .getAttribute("data-apollis-icone-aba");
+        iconePainel = iconePainel === aba ? "" : aba;
+        buscaIconeVersao++;
+        schedule();
+        if (iconePainel === "baixar") {
+          setTimeout(function () {
+            var campo = document.querySelector(
+              "#apollis-icone-busca");
+            if (campo) campo.focus();
+          }, 60);
+        }
+        return;
+      }
+      var iconeBaixadoBtn = ev.target.closest(
+        "[data-apollis-icone-baixado]");
+      if (iconeBaixadoBtn) {
+        abrirIconeBaixado(iconeBaixadoBtn
+          .getAttribute("data-apollis-icone-baixado"));
+        return;
+      }
+      var iconeOnlineBtn = ev.target.closest(
+        "[data-apollis-icone-online]");
+      if (iconeOnlineBtn) {
+        if (!buscaIcone.aplicando &&
+            window.__apollisIcone &&
+            window.__apollisIcone.baixarOnline) {
+          buscaIcone.aplicando = iconeOnlineBtn
+            .getAttribute("data-apollis-icone-online");
+          buscaIcone.erro = "";
+          buscaIcone.aviso = "";
+          buscaIconeVersao++;
+          schedule();
+          window.__apollisIcone
+            .baixarOnline(buscaIcone.aplicando)
+            .then(function (item) {
+              if (!guardarIconeBaixado(item))
+                throw new Error("salvar-icones");
+              return window.__apollisIcone
+                .aplicarBaixado(item);
+            })
+            .then(function () {
+              buscaIcone.aplicando = "";
+              buscaIcone.aviso =
+                "Baixado. Fica em Ícones baixados.";
+              buscaIconeVersao++;
+              schedule();
+            })
+            .catch(function (e) {
+              buscaIcone.aplicando = "";
+              buscaIcone.erro = e &&
+                  e.message === "salvar-icones"
+                ? "Baixei, mas não consegui salvar o " +
+                  "ícone neste aparelho."
+                : navigator.onLine === false
+                  ? "Sem internet agora."
+                  : "Não consegui baixar esse ícone. " +
+                    "Tente outro.";
+              buscaIconeVersao++;
+              schedule();
+            });
+        }
+        return;
+      }
+      var infoBtn = ev.target.closest(
+        "[data-apollis-instalar-info]");
+      if (infoBtn) {
+        var info = infoBtn.getAttribute(
+          "data-apollis-instalar-info");
+        aplicativoAviso =
+          info === "instalado"
+            ? "Já está instalado neste aparelho."
+          : info === "pelo-navegador"
+            ? "Instalar: \u22ee do Chrome > " +
+              "Instalar aplicativo. No computador, " +
+              "o ícone na barra de endereço."
+          : info === "so-pelo-link"
+            ? "Abra pelo link para instalar."
+            : "Você já está no arquivo único.";
+        aplicativoAvisoErro = false;
+        schedule();
+        return;
+      }
+      if (ev.target.closest("[data-apollis-copiar-link]")) {
+        copiarLink();
+        return;
+      }
+      if (ev.target.closest("[data-apollis-instalar]")) {
+        var estado = estadoInstalar();
+        if (estado.prompt) {
+          var prompt = estado.prompt;
+          estado.prompt = null;
+          prompt.prompt();
+          if (prompt.userChoice)
+            prompt.userChoice.then(function () { schedule(); });
+        }
+        schedule();
+        return;
+      }
+      var paletaBtn = ev.target.closest(
+        "[data-apollis-paleta-opcao]");
+      if (paletaBtn) {
+        aplicarPaleta(paletaBtn
+          .getAttribute("data-apollis-paleta-opcao"));
+        return;
+      }
+      var temaBtn = ev.target.closest("[data-apollis-tema-opcao]");
+      if (temaBtn) {
+        aplicarTema(temaBtn
+          .getAttribute("data-apollis-tema-opcao"));
+        return;
+      }
+      if (ev.target.closest("[data-apollis-senha-alternar]")) {
+        var ligar = !senhaAtiva();
+        if (window.apollisSenha &&
+            window.apollisSenha.definirAtiva(ligar)) {
+          avisoSenha = "";
+          avisoSenhaErro = false;
+        } else {
+          avisoSenha = "Não consegui salvar neste aparelho.";
+          avisoSenhaErro = true;
+        }
+        schedule();
+        return;
+      }
+      if (ev.target.closest("[data-apollis-enviar-codigo]")) {
+        enviarCodigoEmail();
+        return;
+      }
+      if (ev.target.closest(
+          "[data-apollis-reenviar-codigo-recuperacao]")) {
+        enviarCodigoRecuperacaoMenu();
+        return;
+      }
+      if (ev.target.closest(
+          "[data-apollis-cancelar-troca-email]")) {
+        limparCodigoEmail();
+        schedule();
+        return;
+      }
+      var contaBtn = ev.target.closest(
+          "[data-apollis-conta-acao]");
+      if (contaBtn) {
+        acaoConta(contaBtn.getAttribute(
+          "data-apollis-conta-acao"),
+          contaBtn.getAttribute(
+            "data-apollis-aparelho-id"));
+        return;
+      }
+      var btn = ev.target.closest("[data-apollis-acao]");
+      if (!btn) return;
+      irPara(btn.getAttribute("data-apollis-acao"));
+    });
+    /* Guardar o digitado: redesenhar a área (sincronização,
+       avisos) não apaga campo nenhum. */
+    navBox.addEventListener("input", function (ev) {
+      var campo = ev.target;
+      if (!campo || !campo.id) return;
+      if (campo.id === "apollis-email-recuperacao")
+        emailRecuperacaoDigitado = campo.value;
+      else if (campo.id === "apollis-codigo-email")
+        codigoEmailDigitado = campo.value;
+      else if (campo.id === "apollis-conta-email")
+        contaEmailDigitado = campo.value;
+      else if (campo.id === "apollis-conta-codigo")
+        contaCodigoDigitado = campo.value;
+      else if (campo.id === "apollis-icone-busca")
+        buscaIcone.termo = campo.value;
+    });
+    navBox.addEventListener("submit", function (ev) {
+      var buscaForm = ev.target.closest(
+        ".apollis-icone-busca-form");
+      if (buscaForm) {
+        ev.preventDefault();
+        var campo = buscaForm.querySelector(
+          "#apollis-icone-busca");
+        var termo = campo ? campo.value.trim() : "";
+        if (termo && !buscaIcone.buscando)
+          buscarIconesOnline(termo);
+        return;
+      }
+      var form = ev.target.closest(".apollis-menu-senha-form");
+      if (!form) return;
+      ev.preventDefault();
+      if (form.classList.contains("apollis-menu-conta-form")) {
+        if (contaEtapa === "codigo") entrarConta(form);
+        else enviarCodigoConta(form);
+      }
+      else if (form.classList.contains(
+          "apollis-menu-email-form"))
+        salvarEmail(form);
+      else if (form.classList.contains(
+          "apollis-menu-codigo-form"))
+        confirmarTrocaEmail(form);
+      else if (form.classList.contains(
+          "apollis-menu-recuperar-form")) {
+        if (recEtapa === "nova")
+          salvarNovaRecuperacaoMenu(form);
+        else if (recEtapa === "codigo")
+          confirmarCodigoRecuperacaoMenu(form);
+        else enviarCodigoRecuperacaoMenu();
+      } else salvarNovaSenha(form);
+    });
+    /* Rolagem da grade de ícones guardada ao rolar:
+       sair da Aparência e voltar devolve onde estava. */
+    navBox.addEventListener("scroll", function (ev) {
+      var grade = ev.target;
+      if (grade && grade.classList &&
+          grade.classList.contains("apollis-icones"))
+        rolagemGradeGuardada[view + "|" + iconePainel +
+          "|" + buscaIcone.termo] = grade.scrollTop;
+    }, true);
   }
 
   var ultimoCheckAparelhosMenu = 0;
@@ -23616,9 +24129,6 @@ main section[aria-label="Área CONTA CORRENTE"]
       ultimoCheckAparelhosMenu = Date.now();
       window.apollisConta.conferirAparelho();
     }
-    /* v351: pontinhos, gaveta e fundo já nascem com o
-       nome "Opções" no código que desenha a tela;
-       nenhum nome é trocado aqui depois de desenhar. */
     var panel = document.querySelector(".menu-drawer-panel");
     if (!panel) { panelAtual = null; return; }
     if (panel !== panelAtual) {
@@ -23636,341 +24146,20 @@ main section[aria-label="Área CONTA CORRENTE"]
     if (!root) return;
     var header = root.firstElementChild;
     if (!header) return;
-
-    /* Peças que o menu já tinha, pela classe fixa de
-       cada uma. Nada é procurado por texto, nome antigo
-       ou placeholder (v351). */
-    var yearBar = panel.querySelector(".year-bar");
-    var nav = panel.querySelector(".menu-empresas-nav");
-    var formNova = panel.querySelector(".menu-nova-conta");
-    var buscaInput = panel.querySelector(
-      'input[aria-label="Buscar conta no menu"]');
-    var busca = buscaInput && buscaInput.parentElement
-      ? buscaInput.parentElement.parentElement : null;
-    var levar = panel.querySelector(".apollis-levar");
-
-    /* Caminho no topo (Opções > Conciliações > Anos...)
-       + voltar. O título nasce só com o ícone; o caminho
-       entra ao lado dele, sem apagar nem renomear nada. */
-    var h2 = header.querySelector("h2");
-    if (h2) {
-      var caminho = h2.querySelector(".apollis-menu-caminho");
-      if (!caminho) {
-        caminho = document.createElement("nav");
-        caminho.className = "apollis-menu-caminho";
-        caminho.setAttribute("aria-label", "Caminho do menu");
-        caminho.addEventListener("click", function (ev) {
-          var btn = ev.target.closest("[data-apollis-caminho]");
-          if (!btn) return;
-          avisoSenha = "";
-          avisoEmail = "";
-          limparCodigoEmail();
-          limparRecuperacao();
-          view = btn.getAttribute("data-apollis-caminho");
-          if (view === "contas-ano" || view === "contas")
-            window.dispatchEvent(
-              new Event("apollis-empresa-fechou"));
-          schedule();
-        });
-        h2.appendChild(caminho);
-      }
-      if (caminho.getAttribute("data-apollis-view") !== view) {
-        caminho.setAttribute("data-apollis-view", view);
-        caminho.removeAttribute("data-apollis-fit");
-        var partes = CAMINHOS[view] || CAMINHOS.menu;
-        caminho.innerHTML = partes.map(function (parte, idx) {
-          var seta = idx === 0 ? ""
-            : '<span class="caminho-seta" aria-hidden="true">' +
-              ICO.chev + "</span>";
-          if (idx === partes.length - 1)
-            return seta + '<span class="caminho-atual" ' +
-              'aria-current="page">' + esc(parte[0]) + "</span>";
-          return seta + '<button type="button" ' +
-            'class="caminho-parte" data-apollis-caminho="' +
-            parte[1] + '">' + esc(parte[0]) + "</button>";
-        }).join("");
-      }
-      /* Uma linha só: encolhe a fonte até o caminho caber na
-         largura do painel (tela menor, caminho mais longo). Se
-         ainda não couber, o ícone do título sai para dar lugar
-         aos nomes. */
-      var fitChave = view + "|" + header.clientWidth +
-        "|" + caminho.clientWidth;
-      var caminhoCortado = caminho.clientWidth > 0 &&
-        caminho.scrollWidth > caminho.clientWidth + 1 &&
-        parseFloat(caminho.style.fontSize || "15") > 9;
-      if (caminho.clientWidth > 0 &&
-          (caminho.getAttribute("data-apollis-fit") !==
-            fitChave || caminhoCortado)) {
-        caminho.setAttribute("data-apollis-fit", fitChave);
-        h2.classList.remove("sem-icone");
-        caminho.classList.remove("apertado");
-        header.classList.remove("caminho-apertado");
-        var tamanho = 15;
-        caminho.style.fontSize = tamanho + "px";
-        function encolherAte(piso) {
-          while (caminho.scrollWidth > caminho.clientWidth + 1 &&
-              tamanho > piso) {
-            tamanho -= 0.5;
-            caminho.style.fontSize = tamanho + "px";
-          }
-          return caminho.scrollWidth <= caminho.clientWidth + 1;
-        }
-        if (!encolherAte(11)) {
-          h2.classList.add("sem-icone");
-          if (!encolherAte(10)) {
-            caminho.classList.add("apertado");
-            header.classList.add("caminho-apertado");
-            encolherAte(9);
-          }
-        }
-      }
-    }
-    var back = header.querySelector(".apollis-menu-back");
-    if (view === "menu") {
-      if (back) back.remove();
-    } else if (!back) {
-      back = document.createElement("button");
-      back.type = "button";
-      back.className = "apollis-menu-back";
-      back.setAttribute("aria-label", "Voltar");
-      back.innerHTML = ICO.voltar;
-      back.addEventListener("click", function () {
-        avisoSenha = "";
-        avisoEmail = "";
-        limparCodigoEmail();
-        limparRecuperacao();
-        view = VOLTAR[view] || "menu";
-        if (view === "contas-ano" || view === "contas")
-          window.dispatchEvent(
-            new Event("apollis-empresa-fechou"));
-        schedule();
-      });
-      header.insertBefore(back, header.firstChild);
-    }
-
-    /* Lista da área (principal: Conciliações e o resto;
-       Aparência: Claro/Escuro). Nas áreas Conciliações e
-       contas do ano, quem
-       aparece é a lista de anos / as contas que o menu já tinha. */
-    var navBox = root.querySelector(":scope > .apollis-menu-nav");
-    if (!navBox) {
-      navBox = document.createElement("div");
-      navBox.className = "apollis-menu-nav";
-      navBox.addEventListener("click", function (ev) {
-        var iconeAbaBtn = ev.target.closest(
-          "[data-apollis-icone-aba]");
-        if (iconeAbaBtn) {
-          var aba = iconeAbaBtn
-            .getAttribute("data-apollis-icone-aba");
-          iconePainel = iconePainel === aba ? "" : aba;
-          buscaIconeVersao++;
-          schedule();
-          if (iconePainel === "baixar") {
-            setTimeout(function () {
-              var campo = document.querySelector(
-                "#apollis-icone-busca");
-              if (campo) campo.focus();
-            }, 60);
-          }
-          return;
-        }
-        var iconeBaixadoBtn = ev.target.closest(
-          "[data-apollis-icone-baixado]");
-        if (iconeBaixadoBtn) {
-          abrirIconeBaixado(iconeBaixadoBtn
-            .getAttribute("data-apollis-icone-baixado"));
-          return;
-        }
-        var iconeOnlineBtn = ev.target.closest(
-          "[data-apollis-icone-online]");
-        if (iconeOnlineBtn) {
-          if (!buscaIcone.aplicando &&
-              window.__apollisIcone &&
-              window.__apollisIcone.baixarOnline) {
-            buscaIcone.aplicando = iconeOnlineBtn
-              .getAttribute("data-apollis-icone-online");
-            buscaIcone.erro = "";
-            buscaIcone.aviso = "";
-            buscaIconeVersao++;
-            schedule();
-            window.__apollisIcone
-              .baixarOnline(buscaIcone.aplicando)
-              .then(function (item) {
-                if (!guardarIconeBaixado(item))
-                  throw new Error("salvar-icones");
-                return window.__apollisIcone
-                  .aplicarBaixado(item);
-              })
-              .then(function () {
-                buscaIcone.aplicando = "";
-                buscaIcone.aviso =
-                  "Baixado. Fica em Ícones baixados.";
-                buscaIconeVersao++;
-                schedule();
-              })
-              .catch(function (e) {
-                buscaIcone.aplicando = "";
-                buscaIcone.erro = e &&
-                    e.message === "salvar-icones"
-                  ? "Baixei, mas não consegui salvar o " +
-                    "ícone neste aparelho."
-                  : navigator.onLine === false
-                    ? "Sem internet agora."
-                    : "Não consegui baixar esse ícone. " +
-                      "Tente outro.";
-                buscaIconeVersao++;
-                schedule();
-              });
-          }
-          return;
-        }
-        var infoBtn = ev.target.closest(
-          "[data-apollis-instalar-info]");
-        if (infoBtn) {
-          var info = infoBtn.getAttribute(
-            "data-apollis-instalar-info");
-          aplicativoAviso =
-            info === "instalado"
-              ? "Já está instalado neste aparelho."
-            : info === "pelo-navegador"
-              ? "Instalar: \u22ee do Chrome > " +
-                "Instalar aplicativo. No computador, " +
-                "o ícone na barra de endereço."
-            : info === "so-pelo-link"
-              ? "Abra pelo link para instalar."
-              : "Você já está no arquivo único.";
-          aplicativoAvisoErro = false;
-          schedule();
-          return;
-        }
-        if (ev.target.closest("[data-apollis-copiar-link]")) {
-          copiarLink();
-          return;
-        }
-        if (ev.target.closest("[data-apollis-instalar]")) {
-          var estado = estadoInstalar();
-          if (estado.prompt) {
-            var prompt = estado.prompt;
-            estado.prompt = null;
-            prompt.prompt();
-            if (prompt.userChoice)
-              prompt.userChoice.then(function () { schedule(); });
-          }
-          schedule();
-          return;
-        }
-        var paletaBtn = ev.target.closest(
-          "[data-apollis-paleta-opcao]");
-        if (paletaBtn) {
-          aplicarPaleta(paletaBtn
-            .getAttribute("data-apollis-paleta-opcao"));
-          return;
-        }
-        var temaBtn = ev.target.closest("[data-apollis-tema-opcao]");
-        if (temaBtn) {
-          aplicarTema(temaBtn
-            .getAttribute("data-apollis-tema-opcao"));
-          return;
-        }
-        if (ev.target.closest("[data-apollis-senha-alternar]")) {
-          var ligar = !senhaAtiva();
-          if (window.apollisSenha &&
-              window.apollisSenha.definirAtiva(ligar)) {
-            avisoSenha = "";
-            avisoSenhaErro = false;
-          } else {
-            avisoSenha = "Não consegui salvar neste aparelho.";
-            avisoSenhaErro = true;
-          }
-          schedule();
-          return;
-        }
-        if (ev.target.closest("[data-apollis-enviar-codigo]")) {
-          enviarCodigoEmail();
-          return;
-        }
-        if (ev.target.closest(
-            "[data-apollis-reenviar-codigo-recuperacao]")) {
-          enviarCodigoRecuperacaoMenu();
-          return;
-        }
-        if (ev.target.closest(
-            "[data-apollis-cancelar-troca-email]")) {
-          limparCodigoEmail();
-          schedule();
-          return;
-        }
-        var contaBtn = ev.target.closest(
-            "[data-apollis-conta-acao]");
-        if (contaBtn) {
-          acaoConta(contaBtn.getAttribute(
-            "data-apollis-conta-acao"),
-            contaBtn.getAttribute(
-              "data-apollis-aparelho-id"));
-          return;
-        }
-        var btn = ev.target.closest("[data-apollis-acao]");
-        if (!btn) return;
-        avisoSenha = "";
-        avisoEmail = "";
-        limparCodigoEmail();
-        limparRecuperacao();
-        view = btn.getAttribute("data-apollis-acao");
-        schedule();
-      });
-      /* Guardar o digitado: redesenhar a área (sincronização,
-         avisos) não apaga campo nenhum. */
-      navBox.addEventListener("input", function (ev) {
-        var campo = ev.target;
-        if (!campo || !campo.id) return;
-        if (campo.id === "apollis-email-recuperacao")
-          emailRecuperacaoDigitado = campo.value;
-        else if (campo.id === "apollis-codigo-email")
-          codigoEmailDigitado = campo.value;
-        else if (campo.id === "apollis-conta-email")
-          contaEmailDigitado = campo.value;
-        else if (campo.id === "apollis-conta-codigo")
-          contaCodigoDigitado = campo.value;
-        else if (campo.id === "apollis-icone-busca")
-          buscaIcone.termo = campo.value;
-      });
-      navBox.addEventListener("submit", function (ev) {
-        var buscaForm = ev.target.closest(
-          ".apollis-icone-busca-form");
-        if (buscaForm) {
-          ev.preventDefault();
-          var campo = buscaForm.querySelector(
-            "#apollis-icone-busca");
-          var termo = campo ? campo.value.trim() : "";
-          if (termo && !buscaIcone.buscando)
-            buscarIconesOnline(termo);
-          return;
-        }
-        var form = ev.target.closest(".apollis-menu-senha-form");
-        if (!form) return;
-        ev.preventDefault();
-        if (form.classList.contains("apollis-menu-conta-form")) {
-          if (contaEtapa === "codigo") entrarConta(form);
-          else enviarCodigoConta(form);
-        }
-        else if (form.classList.contains(
-            "apollis-menu-email-form"))
-          salvarEmail(form);
-        else if (form.classList.contains(
-            "apollis-menu-codigo-form"))
-          confirmarTrocaEmail(form);
-        else if (form.classList.contains(
-            "apollis-menu-recuperar-form")) {
-          if (recEtapa === "nova")
-            salvarNovaRecuperacaoMenu(form);
-          else if (recEtapa === "codigo")
-            confirmarCodigoRecuperacaoMenu(form);
-          else enviarCodigoRecuperacaoMenu();
-        } else salvarNovaSenha(form);
-      });
-      header.after(navBox);
-    }
+    aplicarLarguraPainel(panel, header);
+    /* Lista de Opções, Anos, Empresas e Contas nascem
+       inteiras no componente do menu; aqui só a área
+       aberta (Aparência, Segurança e Login e sub-telas,
+       Atalhos, Downloads) ganha o conteúdo dela, na
+       peça que já nasceu para ela. */
+    if (view === "menu" || view === "contas" ||
+        view === "ano" || view === "contas-ano" ||
+        view === "contas-empresa")
+      return;
+    var navBox = root.querySelector(
+      ":scope > .apollis-menu-nav");
+    if (!navBox) return;
+    ligarNavBox(navBox);
     var assinatura = view + "|" + temaAtual() + "|" +
       senhaAtiva() + "|" + avisoSenha + "|" + emailCadastrado() +
       "|" + emailPendente + "|" + avisoCodigoEmail + "|" +
@@ -24022,9 +24211,11 @@ main section[aria-label="Área CONTA CORRENTE"]
       var chaveIcones = view + "|" + iconePainel + "|" +
         buscaIcone.termo;
       var gradeAntes = navBox.querySelector(".apollis-icones");
-      var rolagemIcones = gradeAntes &&
-        chaveGradeIcones === chaveIcones
-        ? gradeAntes.scrollTop : null;
+      if (gradeAntes && chaveGradeIcones)
+        rolagemGradeGuardada[chaveGradeIcones] =
+          gradeAntes.scrollTop;
+      var rolagemIcones =
+        rolagemGradeGuardada[chaveIcones] || null;
       navBox.setAttribute("data-apollis-view", assinatura);
       navBox.innerHTML = navHTML();
       chaveGradeIcones = chaveIcones;
@@ -24092,49 +24283,6 @@ main section[aria-label="Área CONTA CORRENTE"]
         }
       }
     }
-    mostrar(navBox, view !== "contas" && view !== "ano" &&
-      view !== "contas-ano" && view !== "contas-empresa");
-
-    /* Espaço flexível para a assinatura ficar embaixo no
-       menu principal. Na área do Aplicativo, o bloco de
-       Exportar/Importar dados vem logo depois das opções
-       e do ícone, na mesma área (v226). */
-    var spacer = root.querySelector(":scope > .apollis-menu-spacer");
-    if (!spacer) {
-      spacer = document.createElement("div");
-      spacer.className = "apollis-menu-spacer";
-      if (levar) root.insertBefore(spacer, levar);
-      else root.appendChild(spacer);
-    }
-    mostrar(spacer, view !== "contas-ano" &&
-      view !== "contas-empresa" &&
-      view !== "aplicativo");
-    var assinaturaEl = root.querySelector(
-      ":scope > .apollis-assinatura");
-    if (!assinaturaEl) {
-      assinaturaEl = document.createElement("p");
-      assinaturaEl.className = "apollis-assinatura";
-      assinaturaEl.textContent = "Apollis Conciliação";
-      root.appendChild(assinaturaEl);
-    }
-    mostrar(assinaturaEl, view === "menu");
-
-    /* O resto some ao trocar de área. */
-    mostrar(yearBar, view === "contas" || view === "ano");
-    /* v257: depois do ano ficam só as empresas (a lista
-       do menu já traz criar/editar/apagar empresa);
-       nova conta e busca só dentro da empresa aberta. */
-    mostrar(formNova, view === "contas-empresa");
-    mostrar(busca, view === "contas-empresa");
-    mostrar(nav, view === "contas-ano" ||
-      view === "contas-empresa");
-    mostrar(levar, view === "aplicativo");
-    panel.classList.toggle("apollis-ano-lista",
-      view === "contas" || view === "ano");
-
-    /* Anos: a contagem ao lado de cada ano e o toque
-       nascem no componente; tocar avisa por
-       "apollis-ano-abriu" e aqui só troca a área. */
   }
 
   function schedule() {
@@ -24148,26 +24296,28 @@ main section[aria-label="Área CONTA CORRENTE"]
      empresas. */
   window.addEventListener("apollis-ano-abriu",
     function () {
-      view = "contas-ano";
+      definirView("contas-ano");
       window.dispatchEvent(
         new Event("apollis-empresa-fechou"));
       schedule();
     });
   window.addEventListener("apollis-empresa-abriu",
     function () {
-      view = "contas-empresa";
+      definirView("contas-empresa");
       schedule();
     });
   window.addEventListener("apollis-empresa-fechou",
     function () {
       if (view === "contas-empresa") {
-        view = "contas-ano";
+        definirView("contas-ano");
         schedule();
       }
     });
-  /* Virar/redimensionar a tela: o caminho do topo reajusta a
-     fonte para continuar cabendo numa linha só. */
+  /* Virar/redimensionar a tela: a largura do painel
+     reajusta para o caminho continuar inteiro. */
   window.addEventListener("resize", schedule);
+  if (document.fonts && document.fonts.ready)
+    document.fonts.ready.then(schedule);
   window.addEventListener("apollis-instalar-mudou", schedule);
   window.addEventListener("apollis-conta-mudou", schedule);
   /* v255 (item 5): Ctrl+, (Cmd+, no Mac) abre e fecha
@@ -26871,9 +27021,10 @@ body main .export-toolbar[data-area="invest"]
    menores (nome 12.5px, ícones 22px), com o nome da
    empresa grande em cima. "Outras contas" só tem o
    baixar, também no fim da linha. */
-/* A largura maior das empresas está na medida única
-   --apollis-painel-w (body:has(.menu-empresas-lista)),
-   para os 3 pontinhos acompanharem o painel. */
+/* A largura maior das empresas entra na medida única
+   --apollis-painel-w que o script do menu escreve na
+   tela aberta, para os 3 pontinhos acompanharem o
+   painel. */
 .menu-empresas-lista{display:flex;flex-direction:column;
   gap:5px;margin:0;padding:0;list-style:none}.menu-empresa-row{display:flex;flex-wrap:nowrap;
   align-items:center;gap:4px;
@@ -26942,9 +27093,7 @@ body main .export-toolbar[data-area="invest"]
    menor entre os nomes para caber numa linha só. */
 .apollis-menu-caminho .caminho-parte,
 .apollis-menu-caminho .caminho-atual{
-  padding-left:2px;padding-right:2px}.apollis-menu-caminho.apertado .caminho-parte,
-.apollis-menu-caminho.apertado .caminho-atual{
-  padding-left:1px;padding-right:1px}
+  padding-left:2px;padding-right:2px}
 </style>
 <style>
 /* v259: "Último/Voltar" nas conciliações. Na Conta Corrente
@@ -27507,6 +27656,31 @@ main .ext-table tbody td [class~="h-9"],
      procurado por texto de exemplo/placeholder,
      nenhuma função morta — o que não deve aparecer não
      nasce;
+   - v352 (ordem dele em 28/12, depois da v351: "quero
+     que você faça, mas com todo o cuidado possível...
+     pode ir aumentando a largura do menu conforme vai
+     aumentando o caminho do topo, e tira o ícone
+     escondido, QUERO NADA ESCONDIDO"): o painel de
+     Opções remontado sem mostrar/esconder peça já
+     desenhada — cada tela (lista de Opções, Anos,
+     Empresas, Contas e Outras contas, Aparência,
+     Segurança e Login e sub-telas, Atalhos, Downloads)
+     nasce só com as peças dela, e as das outras telas
+     não existem no painel enquanto ela está aberta.
+     Caminho do topo, Voltar, lista de Opções, espaçador
+     e assinatura nascem com a tela, sem script
+     inserindo/movendo/escondendo depois; mostrar() e as
+     regras que escondiam peças do painel saíram de vez.
+     A largura do menu aumenta conforme o caminho do
+     topo aumenta: caminho inteiro sempre visível,
+     inclusive Opções > Conciliações > Anos > Empresas >
+     Contas, ícone do título nunca some, fonte do
+     caminho não encolhe; o painel cresce só o
+     necessário, sem passar da tela, e em tela muito
+     estreita o caminho quebra em duas linhas. Voltando
+     para caminho curto, o painel volta à largura de
+     sempre. Texto digitado, rolagem, contagens e dados
+     como estavam;
    - menu de baixar das empresas igual aos outros baixar:
      ícone antes de cada opção (Excel, Imprimir, Relatório),
      no quadradinho colorido do formato;
