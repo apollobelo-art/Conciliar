@@ -5045,7 +5045,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v370-2026-12-28";
+  var APOLLIS_VERSAO = "v371-2026-12-28";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -23961,56 +23961,64 @@ th.val-cabecalho{
 
 </style>
 <style>
-/* Santander da Conta Corrente, só no computador, com seleção:
-   a linha dos filtros inteira cabe na tela, sem rolar de lado
-   e sem o Baixar cortado no canto direito. Com algo
-   selecionado entram Excluir, Limpar seleção e Baixar, e a
-   linha passava da largura da janela (o Baixar ficava fora da
-   tela); agora, só nesse estado, a busca, as caixas de data,
-   as caixinhas de valor e o respiro dos botões encolhem um
-   pouquinho, acompanhando a largura da janela, e os botões
-   (Excluir (N), Selecionar tudo, Limpar
-   seleção e Baixar) aparecem inteiros na mesma linha. Janela
-   bem estreita de computador: o que não couber desce para a
-   linha de baixo, visível, em vez de sair da tela. Sem
-   seleção a linha fica exatamente como estava; celular,
-   ACESS, ContaMax, conciliações e exportação (Excel/PDF) não
-   mudam. Quem diz que há seleção é a classe
-   apollis-com-selecao na seção, a mesma que mostra o Baixar. */
-main section[aria-label="Área SANTANDER"]:has(.linha-filtros>.limpar-selecao-cc)
+/* Santander e ACESS da Conta Corrente, celular e computador,
+   com seleção: a mesma regra vale para os dois lados, para
+   "Selecionar tudo", "Fechar", "Limpar seleção", "Excluir (N)",
+   "Transferir" e "Baixar" nascerem no mesmo tamanho nos dois.
+   Com algo selecionado entram Excluir, Limpar seleção e
+   Baixar; só nesse estado, a busca, as caixas de data, as
+   caixinhas de valor e o respiro dos botões apertam um
+   pouquinho, igual no Santander e no ACESS, e os botões
+   aparecem inteiros na mesma linha. Sem seleção a linha fica
+   como estava; ContaMax, conciliações e exportação
+   (Excel/PDF) não mudam. */
+main :is(section[aria-label="Área SANTANDER"],
+    section[aria-label="Área ACESS"]):has(.linha-filtros>.limpar-selecao-cc)
     .linha-filtros{
     flex-wrap:nowrap!important;overflow:visible!important;
     width:100%!important;max-width:100%!important;
-    box-sizing:border-box!important;gap:4px!important}main section[aria-label="Área SANTANDER"]:has(.linha-filtros>.limpar-selecao-cc)
+    box-sizing:border-box!important;gap:4px!important}main :is(section[aria-label="Área SANTANDER"],
+    section[aria-label="Área ACESS"]):has(.linha-filtros>.limpar-selecao-cc)
     .linha-filtros .busca-curta{
     flex:none!important;width:128px!important;
-    min-width:0!important}main section[aria-label="Área SANTANDER"]:has(.linha-filtros>.limpar-selecao-cc)
+    min-width:0!important}main :is(section[aria-label="Área SANTANDER"],
+    section[aria-label="Área ACESS"]):has(.linha-filtros>.limpar-selecao-cc)
     .linha-filtros .busca-curta input{
-    width:100%!important;box-sizing:border-box!important}main section[aria-label="Área SANTANDER"]:has(.linha-filtros>.limpar-selecao-cc)
+    width:100%!important;box-sizing:border-box!important}main :is(section[aria-label="Área SANTANDER"],
+    section[aria-label="Área ACESS"]):has(.linha-filtros>.limpar-selecao-cc)
     .linha-filtros .periodo-filtro{
-    flex:none!important;gap:4px!important}main section[aria-label="Área SANTANDER"]:has(.linha-filtros>.limpar-selecao-cc)
+    flex:none!important;gap:4px!important}main :is(section[aria-label="Área SANTANDER"],
+    section[aria-label="Área ACESS"]):has(.linha-filtros>.limpar-selecao-cc)
     .linha-filtros .periodo-filtro .caixa-data .caixa-data-texto{
     flex:none!important;width:78px!important;
     padding-left:6px!important;padding-right:0!important;
-    font-size:12.5px!important}main section[aria-label="Área SANTANDER"]:has(.linha-filtros>.limpar-selecao-cc)
+    font-size:12.5px!important}main :is(section[aria-label="Área SANTANDER"],
+    section[aria-label="Área ACESS"]):has(.linha-filtros>.limpar-selecao-cc)
     .linha-filtros .periodo-filtro .caixa-data
     .caixa-data-texto::placeholder{
-    font-size:11.5px!important}main section[aria-label="Área SANTANDER"]:has(.linha-filtros>.limpar-selecao-cc)
+    font-size:11.5px!important}main :is(section[aria-label="Área SANTANDER"],
+    section[aria-label="Área ACESS"]):has(.linha-filtros>.limpar-selecao-cc)
     .linha-filtros .periodo-filtro .caixa-data .caixa-data-cal{
-    flex:none!important;width:25.6px!important}main section[aria-label="Área SANTANDER"]:has(.linha-filtros>.limpar-selecao-cc)
+    flex:none!important;width:25.6px!important}main :is(section[aria-label="Área SANTANDER"],
+    section[aria-label="Área ACESS"]):has(.linha-filtros>.limpar-selecao-cc)
     .linha-filtros>.caixa-valor-busca{
-    flex:none!important;width:81.92px!important}main section[aria-label="Área SANTANDER"]:has(.linha-filtros>.limpar-selecao-cc)
+    flex:none!important;width:81.92px!important}main :is(section[aria-label="Área SANTANDER"],
+    section[aria-label="Área ACESS"]):has(.linha-filtros>.limpar-selecao-cc)
     .linha-filtros>button{
     flex:none!important;white-space:nowrap!important;
     font-size:13px!important;
     padding-left:8.96px!important;
-    padding-right:8.96px!important}main section[aria-label="Área SANTANDER"]:has(.linha-filtros>.limpar-selecao-cc)
+    padding-right:8.96px!important}main :is(section[aria-label="Área SANTANDER"],
+    section[aria-label="Área ACESS"]):has(.linha-filtros>.limpar-selecao-cc)
     .linha-filtros>button.selecionar-tudo-cc,
-  main section[aria-label="Área SANTANDER"]:has(.linha-filtros>.limpar-selecao-cc)
+  main :is(section[aria-label="Área SANTANDER"],
+    section[aria-label="Área ACESS"]):has(.linha-filtros>.limpar-selecao-cc)
     .linha-filtros>button.limpar-selecao-cc{
-    font-size:12px!important}main section[aria-label="Área SANTANDER"]:has(.linha-filtros>.limpar-selecao-cc)
+    font-size:12px!important}main :is(section[aria-label="Área SANTANDER"],
+    section[aria-label="Área ACESS"]):has(.linha-filtros>.limpar-selecao-cc)
     .linha-filtros>.subtab-download-bar{
-    flex:none!important}main section[aria-label="Área SANTANDER"]:has(.linha-filtros>.limpar-selecao-cc)
+    flex:none!important}main :is(section[aria-label="Área SANTANDER"],
+    section[aria-label="Área ACESS"]):has(.linha-filtros>.limpar-selecao-cc)
     .linha-filtros .subtab-download-bar .download-btn{
     white-space:nowrap!important;
     padding-left:8.96px!important;
@@ -25467,32 +25475,6 @@ div[data-acess-investimento="true"]>div:first-child{
     white-space:nowrap!important}
 
 </style>
-<style>
-/* ===== Ajuste v202 — botões do ACESS Conta Corrente no
-   tamanho menor do ACESS ContaMax =====
-   Só os botões da linha de ações do ACESS da Conta Corrente
-   (Excluir (N), Transferir, Selecionar tudo, Limpar seleção
-   e Baixar), a pedido dele: mesma fonte, respiro e altura
-   dos botões do ACESS da ContaMax, que são menores. No
-   computador, 11px com respiro de 3px/5px (janela mais
-   estreita acompanha os mesmos degraus da ContaMax); no
-   celular, com seleção, a mesma fonte menor dos cinco
-   botões da ContaMax. Santander, ContaMax, campos de
-   pesquisa/data/valor, ordem dos botões, dados e exportação
-   (Excel/PDF) não mudam. */
-body main section[aria-label="Área ACESS"]
-    .linha-filtros>button,
-  body main section[aria-label="Área ACESS"]
-    .linha-filtros .subtab-download-bar .download-btn{
-    font-size:11px!important;
-    padding:3px 5px!important;
-    min-height:26px!important}body main section[aria-label="Área ACESS"]
-    .linha-filtros>button{
-    line-height:20px!important}body main section[aria-label="Área ACESS"]
-    .linha-filtros .subtab-download-bar .download-btn{
-    gap:7px!important}
-
-</style>
 <script>
 /* Ajuste v189 — sem textos de orientação ao passar o mouse:
    nenhum title (tooltip nativo) em qualquer lugar da tela.
@@ -26456,6 +26438,17 @@ main .ext-table tbody td [class~="h-9"],
      barra. Ficam de propósito, por decisão dele: textos só
      para leitor de tela (item 4) e a sentinela de 1px dos
      lotes (item 8);
+   - v371 (print dele, Santander × ACESS da Conta Corrente):
+     "Selecionar tudo" e "Último" do ACESS estavam menores que
+     os do Santander. A regra antiga que encolhia só os botões
+     do ACESS saiu de vez, sem regra nova por cima; os dois
+     lados nascem do mesmo componente, no tamanho maior do
+     Santander. Com seleção, a regra da linha da Conta Corrente
+     vale igual para Santander e ACESS, para "Selecionar tudo",
+     "Fechar", "Limpar seleção", "Excluir (N)", "Transferir" e
+     "Baixar" ficarem no mesmo tamanho, mesma altura e mesmo
+     respiro, celular e computador. ContaMax já estava igual
+     sem seleção; dados e comportamento não mudam;
    - menu de baixar das empresas igual aos outros baixar:
      ícone antes de cada opção (Excel, Imprimir, Relatório),
      no quadradinho colorido do formato;
