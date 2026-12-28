@@ -2437,7 +2437,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
   padding:8px;background:none;color:var(--accent,#16324f);
   font-size:15px;font-weight:600;text-decoration:underline;
   text-underline-offset:3px}.apollis-senha-recuperacao{margin:6px 0 0;font-size:14px;
-  line-height:1.45;color:var(--dim,#5b6b7a);overflow-wrap:anywhere}.apollis-senha-recuperacao:empty{display:none}.apollis-senha-caixa [hidden]{display:none!important}.apollis-senha-caixa .apollis-senha-etapa label{margin:16px 0 8px;
+  line-height:1.45;color:var(--dim,#5b6b7a);overflow-wrap:anywhere}.apollis-senha-caixa .apollis-senha-etapa label{margin:16px 0 8px;
   font-size:15px}.apollis-senha-caixa button:disabled{opacity:.45;cursor:not-allowed}.apollis-senha-errou input{border-color:var(--faltante,#c81e1e)}@media (prefers-reduced-motion:no-preference){.apollis-senha-errou .apollis-senha-caixa{animation:apollis-senha-tremer .3s}
   @keyframes apollis-senha-tremer{25%{transform:translateX(-6px)}
     75%{transform:translateX(6px)}}}
@@ -2471,31 +2471,9 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
     <button type="submit">Entrar</button>
     <button type="button" class="apollis-senha-recuperar"
       id="apollis-senha-recuperar">Recuperar senha</button>
-    <p class="apollis-senha-recuperacao" id="apollis-senha-recuperacao"
-      role="status"></p>
-    <div class="apollis-senha-etapa" id="apollis-senha-codigo-area"
-      hidden>
-      <label for="apollis-senha-codigo">Código do e-mail</label>
-      <input id="apollis-senha-codigo" type="text" inputmode="numeric"
-        pattern="[0-9]*" maxlength="6" autocomplete="one-time-code">
-      <button type="button" id="apollis-senha-confirmar-codigo">
-        Confirmar código</button>
-      <button type="button" class="apollis-senha-recuperar"
-        id="apollis-senha-reenviar">Reenviar código</button>
-    </div>
-    <div class="apollis-senha-etapa" id="apollis-senha-nova-area"
-      hidden>
-      <label for="apollis-senha-nova-campo">
-        Nova senha</label>
-      <input id="apollis-senha-nova-campo" type="password"
-        autocomplete="new-password">
-      <label for="apollis-senha-nova-confirmar">
-        Confirmar nova senha</label>
-      <input id="apollis-senha-nova-confirmar" type="password"
-        autocomplete="new-password">
-      <button type="button" id="apollis-senha-salvar-nova">
-        Salvar nova senha e entrar</button>
-    </div>
+    <!-- v367: aviso, código e nova senha só nascem na vez
+         de cada etapa (script da senha); nada montado
+         escondido esperando. -->
     <p class="apollis-senha-erro" id="apollis-senha-erro" role="alert"></p>
   </form>
 </div>
@@ -4093,20 +4071,90 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
   /* Recuperar senha: o Supabase manda o código para o e-mail
      cadastrado (sem pedir para digitar o e-mail); conferido o
      código, cria a nova senha e entra. */
+  /* v367 (nada escondido): cada etapa nasce só na vez dela.
+     Abrir nasce só o campo da senha; recuperar cria o aviso
+     e, enviado o código, a área do código (o botão Recuperar
+     sai da tela, não fica escondido); código certo apaga a
+     área do código e cria a da nova senha. */
   var btnRecuperar = document.getElementById("apollis-senha-recuperar");
-  var avisoRecuperacao =
-    document.getElementById("apollis-senha-recuperacao");
-  var areaCodigo = document.getElementById("apollis-senha-codigo-area");
-  var campoCodigo = document.getElementById("apollis-senha-codigo");
-  var btnConfirmarCodigo =
-    document.getElementById("apollis-senha-confirmar-codigo");
-  var btnReenviar = document.getElementById("apollis-senha-reenviar");
-  var areaNova = document.getElementById("apollis-senha-nova-area");
-  var campoNova = document.getElementById("apollis-senha-nova-campo");
-  var campoNovaConfirmar =
-    document.getElementById("apollis-senha-nova-confirmar");
-  var btnSalvarNova =
-    document.getElementById("apollis-senha-salvar-nova");
+  var avisoRecuperacao = null;
+  var areaCodigo = null, campoCodigo = null;
+  var btnConfirmarCodigo = null, btnReenviar = null;
+  var areaNova = null, campoNova = null;
+  var campoNovaConfirmar = null, btnSalvarNova = null;
+  function criarAvisoRecuperacao() {
+    if (avisoRecuperacao) return avisoRecuperacao;
+    avisoRecuperacao = document.createElement("p");
+    avisoRecuperacao.className = "apollis-senha-recuperacao";
+    avisoRecuperacao.id = "apollis-senha-recuperacao";
+    avisoRecuperacao.setAttribute("role", "status");
+    form.insertBefore(avisoRecuperacao,
+      areaCodigo || areaNova || erro);
+    return avisoRecuperacao;
+  }
+  function criarAreaCodigo() {
+    areaCodigo = document.createElement("div");
+    areaCodigo.className = "apollis-senha-etapa";
+    areaCodigo.id = "apollis-senha-codigo-area";
+    var rotulo = document.createElement("label");
+    rotulo.setAttribute("for", "apollis-senha-codigo");
+    rotulo.textContent = "Código do e-mail";
+    campoCodigo = document.createElement("input");
+    campoCodigo.id = "apollis-senha-codigo";
+    campoCodigo.type = "text";
+    campoCodigo.setAttribute("inputmode", "numeric");
+    campoCodigo.setAttribute("pattern", "[0-9]*");
+    campoCodigo.setAttribute("maxlength", "6");
+    campoCodigo.setAttribute("autocomplete", "one-time-code");
+    btnConfirmarCodigo = document.createElement("button");
+    btnConfirmarCodigo.type = "button";
+    btnConfirmarCodigo.id = "apollis-senha-confirmar-codigo";
+    btnConfirmarCodigo.textContent = "Confirmar código";
+    btnConfirmarCodigo.addEventListener("click",
+      confirmarCodigoRecuperacao);
+    btnReenviar = document.createElement("button");
+    btnReenviar.type = "button";
+    btnReenviar.className = "apollis-senha-recuperar";
+    btnReenviar.id = "apollis-senha-reenviar";
+    btnReenviar.textContent = "Reenviar código";
+    btnReenviar.addEventListener("click", enviarCodigoRecuperacao);
+    areaCodigo.appendChild(rotulo);
+    areaCodigo.appendChild(campoCodigo);
+    areaCodigo.appendChild(btnConfirmarCodigo);
+    areaCodigo.appendChild(btnReenviar);
+    form.insertBefore(areaCodigo, erro);
+  }
+  function criarAreaNova() {
+    areaNova = document.createElement("div");
+    areaNova.className = "apollis-senha-etapa";
+    areaNova.id = "apollis-senha-nova-area";
+    var rotuloNova = document.createElement("label");
+    rotuloNova.setAttribute("for", "apollis-senha-nova-campo");
+    rotuloNova.textContent = "Nova senha";
+    campoNova = document.createElement("input");
+    campoNova.id = "apollis-senha-nova-campo";
+    campoNova.type = "password";
+    campoNova.setAttribute("autocomplete", "new-password");
+    var rotuloConfirmar = document.createElement("label");
+    rotuloConfirmar.setAttribute("for",
+      "apollis-senha-nova-confirmar");
+    rotuloConfirmar.textContent = "Confirmar nova senha";
+    campoNovaConfirmar = document.createElement("input");
+    campoNovaConfirmar.id = "apollis-senha-nova-confirmar";
+    campoNovaConfirmar.type = "password";
+    campoNovaConfirmar.setAttribute("autocomplete", "new-password");
+    btnSalvarNova = document.createElement("button");
+    btnSalvarNova.type = "button";
+    btnSalvarNova.id = "apollis-senha-salvar-nova";
+    btnSalvarNova.textContent = "Salvar nova senha e entrar";
+    btnSalvarNova.addEventListener("click", salvarNovaRecuperacao);
+    areaNova.appendChild(rotuloNova);
+    areaNova.appendChild(campoNova);
+    areaNova.appendChild(rotuloConfirmar);
+    areaNova.appendChild(campoNovaConfirmar);
+    areaNova.appendChild(btnSalvarNova);
+    form.insertBefore(areaNova, erro);
+  }
   function emailMascarado() {
     var email = emailRecuperacao();
     var arroba = email.indexOf("@");
@@ -4116,28 +4164,28 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
   }
   function enviarCodigoRecuperacao() {
     if (!window.apollisCodigo) {
-      avisoRecuperacao.textContent =
+      criarAvisoRecuperacao().textContent =
         "Envio indisponível neste aparelho.";
       return;
     }
     erro.textContent = "";
-    btnRecuperar.disabled = true;
+    if (btnRecuperar) btnRecuperar.disabled = true;
     if (btnReenviar) btnReenviar.disabled = true;
-    avisoRecuperacao.textContent =
+    criarAvisoRecuperacao().textContent =
       "Enviando código para " + emailMascarado() + "\u2026";
     window.apollisCodigo.enviar(emailRecuperacao()).then(
       function () {
         avisoRecuperacao.textContent = "Código enviado para " +
           emailMascarado() +
           ". Digite o código de 6 números do e-mail.";
-        btnRecuperar.hidden = true;
-        areaCodigo.hidden = false;
+        if (btnRecuperar) { btnRecuperar.remove(); btnRecuperar = null; }
+        if (!areaCodigo) criarAreaCodigo();
         btnReenviar.disabled = false;
         campoCodigo.value = "";
         campoCodigo.focus();
       }, function (e) {
         avisoRecuperacao.textContent = e.message;
-        btnRecuperar.disabled = false;
+        if (btnRecuperar) btnRecuperar.disabled = false;
         if (btnReenviar) btnReenviar.disabled = false;
       });
   }
@@ -4155,8 +4203,10 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
       function () {
         avisoRecuperacao.textContent =
           "Código confirmado. Crie a nova senha.";
-        areaCodigo.hidden = true;
-        areaNova.hidden = false;
+        areaCodigo.remove();
+        areaCodigo = null; campoCodigo = null;
+        btnConfirmarCodigo = null; btnReenviar = null;
+        criarAreaNova();
         campoNova.focus();
       }, function (e) {
         erro.textContent = e.message;
@@ -4182,18 +4232,10 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
   }
   if (btnRecuperar)
     btnRecuperar.addEventListener("click", enviarCodigoRecuperacao);
-  if (btnReenviar)
-    btnReenviar.addEventListener("click", enviarCodigoRecuperacao);
-  if (btnConfirmarCodigo)
-    btnConfirmarCodigo.addEventListener("click",
-      confirmarCodigoRecuperacao);
-  if (btnSalvarNova)
-    btnSalvarNova.addEventListener("click", salvarNovaRecuperacao);
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
-    if (areaNova && !areaNova.hidden) salvarNovaRecuperacao();
-    else if (areaCodigo && !areaCodigo.hidden)
-      confirmarCodigoRecuperacao();
+    if (areaNova) salvarNovaRecuperacao();
+    else if (areaCodigo) confirmarCodigoRecuperacao();
     else tentar();
   });
   campo.addEventListener("input", function () {
@@ -5002,7 +5044,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v366-2026-12-28";
+  var APOLLIS_VERSAO = "v367-2026-12-28";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -26270,11 +26312,17 @@ main .ext-table tbody td [class~="h-9"],
      "?" só nasce aberto e o "?" nasce com o Alimentar;
      "Tentar de novo" da abertura só nasce se demorar
      ou der erro; tabela de conciliação sem escondido
-     por largura. Restam, avisados a ele: etapas da
-     tela de senha (código e nova senha) nascem
-     escondidas no HTML, campo de arquivo escondido
-     atrás do botão Importar, ícone das abas e dia da
-     semana escondidos no celular;
+     por largura;
+   - v367 (nada escondido, tela de senha; ele mandou
+     fazer os 3 que restavam): abrir nasce só o campo
+     da senha; recuperar cria o aviso e a área do
+     código (o botão Recuperar sai, não esconde);
+     código certo apaga a área do código e cria a da
+     nova senha. Sem etapa montada escondida, sem
+     [hidden] nem :empty na tela de senha. Restam,
+     avisados a ele: campo de arquivo escondido atrás
+     do botão Importar, ícone das abas e dia da semana
+     escondidos no celular (ele escolheu mostrar);
    - menu de baixar das empresas igual aos outros baixar:
      ícone antes de cada opção (Excel, Imprimir, Relatório),
      no quadradinho colorido do formato;
