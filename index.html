@@ -4981,7 +4981,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v347-2026-12-28";
+  var APOLLIS_VERSAO = "v348-2026-12-28";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -6447,7 +6447,7 @@ function Fn(){if(Wl)return Wl;try{let e=apollisStorage.getItem(Yae);if(e){let t=
     });
     if(mudou)window.__apollisSaveGroups(novos);
   }}catch(err){}
-  return nc(),{ok:!0,deleted:n}},async clearSide(e){let t=Fn(),a=Ws(t,e.reconciliationId);let idsLado=a.entries.filter((n)=>n.side===e.side).map((n)=>n.id);a.entries=a.entries.filter((n)=>n.side!==e.side);apagarAjustesDosLancamentos(a,idsLado);return Qi(a),{ok:!0}},async setEntryExclusion(e){let t=Fn(),a=e.scope==="investimento"?"excludedInvestimento":"excludedContaCorrente",ids=new Set(e.ids&&e.ids.length?e.ids:[e.id]),achados=0;/* Ocultar dentro de um filtro da Conta Corrente (v193) tira só
+  return nc(),{ok:!0,deleted:n}},async setEntryExclusion(e){let t=Fn(),a=e.scope==="investimento"?"excludedInvestimento":"excludedContaCorrente",ids=new Set(e.ids&&e.ids.length?e.ids:[e.id]),achados=0;/* Ocultar dentro de um filtro da Conta Corrente (v193) tira só
    daquele filtro e manda para Ocultos: guarda o filtro em
    ocultoNosFiltros, sem excluir da análise dos outros filtros.
    Mostrar dentro de um filtro traz de volta só nele; mostrar
@@ -8184,7 +8184,7 @@ function useFiltroGuardado(chave,valores){
       window.__apollisUiSet(chave,valores);
   },[chave,JSON.stringify(valores)]);
 }
-function fne({reconciliationId:e,side:t,entries:a,allEntries:allE=a,anchors:anch=[],year:recYear=2026}){let n=ps(),__fg=filtroGuardado("filtro:lista-cc:"+t+":"+e),[r,s]=De.useState(__fg.busca||""),[i,l]=De.useState(__fg.mes||""),[dataIni,setDataIni]=De.useState(__fg.dataIni||""),[dataFim,setDataFim]=De.useState(__fg.dataFim||""),[valorTxt,setValorTxt]=De.useState(__fg.valorTxt||""),[valorCent,setValorCent]=De.useState(__fg.valorCent===void 0?null:__fg.valorCent),[valorTxtFim,setValorTxtFim]=De.useState(__fg.valorTxtFim||""),[valorCentFim,setValorCentFim]=De.useState(__fg.valorCentFim===void 0?null:__fg.valorCentFim),[mesesAbertos,setMesesAbertos]=De.useState(()=>new Set(window.__apollisAbaGet?window.__apollisAbaGet("meses:lista-cc:"+t+":"+e,[]):[])),[diasAbertos,setDiasAbertos]=De.useState(()=>window.__apollisAbaGet?window.__apollisAbaGet("dias:lista-cc:"+t+":"+e,{}):{}),[u,h]=De.useState(new Set),[p,m]=De.useState(!1),[confirmDel,setConfirmDel]=De.useState(null),[confirmDup,setConfirmDup]=De.useState(null),[confirmTransfer,setConfirmTransfer]=De.useState(null),[transferDate,setTransferDate]=De.useState(""),[avisoTransferAno,setAvisoTransferAno]=De.useState(!1),[C,w]=De.useState(""),[x,v]=De.useState(""),k=t==="santander"?"var(--santander)":"var(--acess)",T=t==="santander"?"var(--santander-soft)":"var(--acess-soft)",A=De.useMemo(()=>[...new Set(a.map((M)=>M.date.slice(0,7)))].sort().reverse(),[a]),I=De.useMemo(()=>{let M=nrm(r.trim());return a.filter((W)=>{if(i&&!W.date.startsWith(i))return!1;if(dataIni&&W.date<dataIni)return!1;if(dataFim&&W.date>dataFim)return!1;if(!valorNaFaixa(Math.abs(W.amountCents),valorCent,valorCentFim))return!1;if(!M)return!0;return buscaCasa(M,nrm(W.description)+" "+vt(W.date)+" "+ra(Math.abs(W.amountCents))+" "+(W.__groupId?"agrupados":"")+" "+((W.excludedContaCorrente||W.excludedInvestimento)?"ocultos":""))})},[a,r,i,dataIni,dataFim,valorCent,valorCentFim]);/* Filtro novo (v215): a seleção fica só com o que continua no filtro. */De.useEffect(()=>{let ids=new Set(I.map((M)=>M.id));h((W)=>{let P=new Set([...W].filter((id)=>ids.has(id)));return P.size===W.size?W:P})},[I]);let R=De.useMemo(()=>{let M=0,W=0,qC=0,qD=0;for(let P of I)if(P.amountCents>0){M+=P.amountCents;qC++}else{W+=P.amountCents;if(P.amountCents<0)qD++}return{cred:M,deb:W,saldo:M+W,qCred:qC,qDeb:qD}},[I]),E=nn({mutationFn:(M)=>an.deleteEntries({ids:M}),onSuccess:(M)=>{setConfirmDel(null),h(new Set),v(""),w(`${M.deleted} lançamento(s) excluído(s).`),n(e)},onError:(M)=>v(Ua(M))}),j=nn({mutationFn:()=>an.clearSide({reconciliationId:e,side:t}),onSuccess:()=>{m(!1),h(new Set),v(""),w(`Área ${Cn[t]} limpa.`),n(e)},onError:(M)=>v(Ua(M))}),upd=nn({mutationFn:(M)=>an.updateEntry(M),onSuccess:()=>n(e),onError:(M)=>v(Ua(M))}),dup=nn({mutationFn:async(M)=>{let res=await an.addEntry({reconciliationId:e,side:t,date:M.date,description:M.description,amountCents:M.amountCents});
+function fne({reconciliationId:e,side:t,entries:a,allEntries:allE=a,anchors:anch=[],year:recYear=2026}){let n=ps(),__fg=filtroGuardado("filtro:lista-cc:"+t+":"+e),[r,s]=De.useState(__fg.busca||""),[i,l]=De.useState(__fg.mes||""),[dataIni,setDataIni]=De.useState(__fg.dataIni||""),[dataFim,setDataFim]=De.useState(__fg.dataFim||""),[valorTxt,setValorTxt]=De.useState(__fg.valorTxt||""),[valorCent,setValorCent]=De.useState(__fg.valorCent===void 0?null:__fg.valorCent),[valorTxtFim,setValorTxtFim]=De.useState(__fg.valorTxtFim||""),[valorCentFim,setValorCentFim]=De.useState(__fg.valorCentFim===void 0?null:__fg.valorCentFim),[mesesAbertos,setMesesAbertos]=De.useState(()=>new Set(window.__apollisAbaGet?window.__apollisAbaGet("meses:lista-cc:"+t+":"+e,[]):[])),[diasAbertos,setDiasAbertos]=De.useState(()=>window.__apollisAbaGet?window.__apollisAbaGet("dias:lista-cc:"+t+":"+e,{}):{}),[u,h]=De.useState(new Set),[confirmDel,setConfirmDel]=De.useState(null),[confirmDup,setConfirmDup]=De.useState(null),[confirmTransfer,setConfirmTransfer]=De.useState(null),[transferDate,setTransferDate]=De.useState(""),[avisoTransferAno,setAvisoTransferAno]=De.useState(!1),[C,w]=De.useState(""),[x,v]=De.useState(""),k=t==="santander"?"var(--santander)":"var(--acess)",T=t==="santander"?"var(--santander-soft)":"var(--acess-soft)",A=De.useMemo(()=>[...new Set(a.map((M)=>M.date.slice(0,7)))].sort().reverse(),[a]),I=De.useMemo(()=>{let M=nrm(r.trim());return a.filter((W)=>{if(i&&!W.date.startsWith(i))return!1;if(dataIni&&W.date<dataIni)return!1;if(dataFim&&W.date>dataFim)return!1;if(!valorNaFaixa(Math.abs(W.amountCents),valorCent,valorCentFim))return!1;if(!M)return!0;return buscaCasa(M,nrm(W.description)+" "+vt(W.date)+" "+ra(Math.abs(W.amountCents))+" "+(W.__groupId?"agrupados":"")+" "+((W.excludedContaCorrente||W.excludedInvestimento)?"ocultos":""))})},[a,r,i,dataIni,dataFim,valorCent,valorCentFim]);/* Filtro novo (v215): a seleção fica só com o que continua no filtro. */De.useEffect(()=>{let ids=new Set(I.map((M)=>M.id));h((W)=>{let P=new Set([...W].filter((id)=>ids.has(id)));return P.size===W.size?W:P})},[I]);let R=De.useMemo(()=>{let M=0,W=0,qC=0,qD=0;for(let P of I)if(P.amountCents>0){M+=P.amountCents;qC++}else{W+=P.amountCents;if(P.amountCents<0)qD++}return{cred:M,deb:W,saldo:M+W,qCred:qC,qDeb:qD}},[I]),E=nn({mutationFn:(M)=>an.deleteEntries({ids:M}),onSuccess:(M)=>{setConfirmDel(null),h(new Set),v(""),w(`${M.deleted} lançamento(s) excluído(s).`),n(e)},onError:(M)=>v(Ua(M))}),upd=nn({mutationFn:(M)=>an.updateEntry(M),onSuccess:()=>n(e),onError:(M)=>v(Ua(M))}),dup=nn({mutationFn:async(M)=>{let res=await an.addEntry({reconciliationId:e,side:t,date:M.date,description:M.description,amountCents:M.amountCents});
 if(M.entrarGrupo&&M.grupoId&&res.entry&&window.__apollisLoadGroups&&window.__apollisSaveGroups){
   let todos=window.__apollisLoadGroups();
   let g=todos.find((x)=>x&&x.id===M.grupoId&&x.reconciliationId===e);
@@ -11613,7 +11613,7 @@ var ConciliacaoExcel = (function () {
       rows: rows, dataRows: days.length };
   }
 
-  /* ---------- aba ACESS INVESTIMENTO (sub-aba ACESS do investimento) ----------
+  /* ---------- aba ACESS CONTAMAX (sub-aba ACESS do investimento) ----------
      Extrato próprio do ACESS ContaMax (side "acess-contamax"),
      o mesmo que alimenta a conciliação do investimento,
      lançamento a lançamento. */
@@ -11714,7 +11714,7 @@ var ConciliacaoExcel = (function () {
         S("", { font: "bold" })
       ] });
     }
-    return { name: "ACESS INVESTIMENTO", tab: "1D6FB8",
+    return { name: "ACESS CONTAMAX", tab: "1D6FB8",
       widths: [13, 74, 20, 20, 20, 36], rows: rows, dataRows: entries.length };
   }
 
@@ -12425,9 +12425,9 @@ var ConciliacaoExcel = (function () {
      à da aba antiga — mesmas colunas, linhas, totais e fórmulas
      vivas, só com a linha deslocada para onde a seção começa.
      Vale SÓ para o Baixar da empresa (Excel e Imprimir): baixar
-     uma conta sozinha e baixar sub-aba continuam como eram,
-     uma aba por área, inclusive o nome ACESS INVESTIMENTO lá;
-     aqui dentro a seção se chama ACESS CONTAMAX.
+     uma conta sozinha e baixar sub-aba continuam uma aba por
+     área. A seção do ACESS ContaMax se chama ACESS CONTAMAX
+     aqui e também na aba do baixar individual/sub-aba (v348).
      A grade de colunas é uma só para a aba inteira, dimensionada
      pela seção mais larga (EXTRATO CONTAMAX, 18 colunas): data
      na A, valores em colunas de 18/19 (cabe R$ com milhões sem
@@ -12451,16 +12451,13 @@ var ConciliacaoExcel = (function () {
     "EXTRATO CONTAMAX": { cols: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
       11, 12, 13, 14, 15, 16, 17],
       spans: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
-    "ACESS INVESTIMENTO": { cols: [0, 1, 5, 6, 7, 8],
+    "ACESS CONTAMAX": { cols: [0, 1, 5, 6, 7, 8],
       spans: [1, 4, 1, 1, 1, 2] },
     "CONTAMAX": { cols: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
       spans: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
     "DETALHADO": { cols: [0, 1, 4, 5, 6, 7, 8, 11, 12, 13],
       spans: [1, 3, 1, 1, 1, 1, 3, 1, 1, 2] }
   };
-  function nomeSecaoEmpresa(nome) {
-    return nome === "ACESS INVESTIMENTO" ? "ACESS CONTAMAX" : nome;
-  }
   /* Fórmula da aba antiga apontando para a seção já deslocada:
      a coluna lógica vira a coluna da grade e a linha soma o
      deslocamento da seção. Só há referências simples e SUM
@@ -12496,9 +12493,9 @@ var ConciliacaoExcel = (function () {
       if (si > 0) rows.push({ height: 8, cells: [] });
       var tituloLinha = rows.length + 1;
       if (si > 0) breaks.push(tituloLinha);
-      indice.push({ nome: nomeSecaoEmpresa(sh.name), cor: sh.tab,
+      indice.push({ nome: sh.name, cor: sh.tab,
         linha: tituloLinha });
-      var banda = [S(nomeSecaoEmpresa(sh.name),
+      var banda = [S(sh.name,
         { font: "titulo-secao", fill: sh.tab, align: "left" })];
       for (var g = 1; g < fim; g++) banda.push(S("", { fill: sh.tab }));
       banda.push(S("↑ topo",
@@ -13136,7 +13133,7 @@ var ConciliacaoExcel = (function () {
       conta.sheets.forEach(function (sh, si) {
         html += '<div class="secao' + (si === 0 ? " primeira" : "") +
           '"><h3 class="secao-titulo" style="background:#' + sh.tab +
-          '">' + escHtml(nomeSecaoEmpresa(sh.name)) + "</h3>" +
+          '">' + escHtml(sh.name) + "</h3>" +
           (sh.rows.length <= 1
             ? '<p class="sem-lancamentos">Sem lançamentos</p>'
             : tabelaHtml(sh, true)) + "</div>";
@@ -13269,7 +13266,7 @@ var ConciliacaoExcel = (function () {
       var rec = loadRec();
       var fileName = safeName(rec.name) + ".xlsx";
       download(ConciliacaoExcel.buildXlsx(rec, null, null, loadNotes(rec)), fileName, XLSX_TYPE,
-        "Excel gerado: " + fileName + " — CONTA CORRENTE, SANTANDER, ACESS, EXTRATO CONTAMAX, ACESS INVESTIMENTO, CONTAMAX e DETALHADO.");
+        "Excel gerado: " + fileName + " — CONTA CORRENTE, SANTANDER, ACESS, EXTRATO CONTAMAX, ACESS CONTAMAX, CONTAMAX e DETALHADO.");
     } catch (err) {
       toast("Não consegui gerar o Excel agora. Tente de novo.", true);
     }
@@ -27485,8 +27482,7 @@ main .ext-table tbody td [class~="h-9"],
      título da conta com empresa e ano, índice com link para
      cada seção, e as áreas de sempre na mesma ordem uma
      embaixo da outra — CONTA CORRENTE, SANTANDER, ACESS,
-     EXTRATO CONTAMAX, ACESS CONTAMAX (a seção que na aba
-     antiga se chamava ACESS INVESTIMENTO), CONTAMAX e
+     EXTRATO CONTAMAX, ACESS CONTAMAX, CONTAMAX e
      DETALHADO — cada uma com faixa colorida, "voltar ao
      topo", tabela igual à da aba antiga com fórmulas vivas,
      linhas agrupadas no +/- do Excel e quebra de página
@@ -27560,6 +27556,19 @@ main .ext-table tbody td [class~="h-9"],
      publicado continua com a cópia nas versões
      anteriores: apagar esse histórico é decisão separada
      dele, não foi mexido;
+   - v348 (pedido dele, itens 62 e 67 da auditoria de
+     28/12): a aba do ACESS ContaMax no baixar de uma conta
+     sozinha e no baixar da sub-aba virou ACESS CONTAMAX,
+     igual à seção do Baixar da empresa, e o título dessa
+     área no Imprimir individual e a mensagem do Excel
+     gerado acompanham o mesmo nome. Saiu a conversão de
+     nome que só existia para a empresa, sem mudar chave
+     interna nem dado guardado. Também saiu de vez a função
+     antiga de limpar um lado inteiro da conciliação, que
+     nenhum botão chamava, junto com a chamada e o estado
+     de confirmação que só existiam para ela: nada dela
+     ficou escondido no código e nenhum comportamento da
+     tela mudou;
    - menu de baixar das empresas igual aos outros baixar:
      ícone antes de cada opção (Excel, Imprimir, Relatório),
      no quadradinho colorido do formato;
