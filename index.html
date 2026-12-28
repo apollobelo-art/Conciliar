@@ -5564,7 +5564,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v372-2026-12-28";
+  var APOLLIS_VERSAO = "v373-2026-12-28";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -12978,12 +12978,47 @@ var ConciliacaoExcel = (function () {
       if (!acessSemParIds[e.id] && !usedAcess[e.id])
         lines.push({ acess: e, santander: null, kind: "exato" });
     });
-    var rest = Math.max(acessSemPar.length, santSemPar.length);
-    for (var i = 0; i < rest; i++)
-      lines.push({ acess: acessSemPar[i] || null, santander: santSemPar[i] || null, kind: restKind });
-    var exclRest = Math.max(acessExcl.length, santExcl.length);
-    for (var j = 0; j < exclRest; j++)
-      lines.push({ acess: acessExcl[j] || null, santander: santExcl[j] || null, kind: "excluido" });
+    /* Sem par de verdade (v373, pedido dele: "sem par fica
+       sem par, senão confunde"): nenhum lançamento do ACESS
+       divide linha com lançamento do Santander. Cada sem par
+       ganha a própria linha, lado oposto em branco e DIF
+       igual ao próprio valor (a fórmula C−H da linha já faz
+       isso: ACESS como está, Santander invertido, igual a
+       quando ele já saía sozinho). Primeiro os do ACESS,
+       depois os do Santander, cada lado na ordem dele. O
+       pareamento por posição saiu de vez deste bloco; ele só
+       continua na compensação/CompValores, que tem relação
+       de verdade entre os lados. noteLegacyA/noteLegacyS
+       guardam quem dividia a linha na versão antiga, só para
+       a anotação salva naquela linha
+       (data|idACESS|idSantander) continuar aparecendo, sem
+       apagar anotação nenhuma. Vale para todo o DETALHADO,
+       porque conta, sub-aba, empresa (Detalhado CC e CM),
+       Excel e Imprimir montam as linhas aqui. */
+    if (restKind === "sempar") {
+      acessSemPar.forEach(function (e, i) {
+        lines.push({ acess: e, santander: null, kind: "sempar",
+          noteLegacyA: e, noteLegacyS: santSemPar[i] || null });
+      });
+      santSemPar.forEach(function (e, i) {
+        lines.push({ acess: null, santander: e, kind: "sempar",
+          noteLegacyA: acessSemPar[i] || null, noteLegacyS: e });
+      });
+    } else {
+      var rest = Math.max(acessSemPar.length, santSemPar.length);
+      for (var i = 0; i < rest; i++)
+        lines.push({ acess: acessSemPar[i] || null, santander: santSemPar[i] || null, kind: restKind });
+    }
+    /* Ocultos ao fim do dia: mesma regra, cada um na sua
+       linha, lado oposto em branco. */
+    acessExcl.forEach(function (e, j) {
+      lines.push({ acess: e, santander: null, kind: "excluido",
+        noteLegacyA: e, noteLegacyS: santExcl[j] || null });
+    });
+    santExcl.forEach(function (e, j) {
+      lines.push({ acess: null, santander: e, kind: "excluido",
+        noteLegacyA: acessExcl[j] || null, noteLegacyS: e });
+    });
     return lines;
   }
 
@@ -13190,6 +13225,31 @@ var ConciliacaoExcel = (function () {
     var rows = [headerRow(["DATA", "HISTÓRICO (ACESS)", "VALOR", "SALDO", "DIF",
       "DATA", "HISTÓRICO (SANTANDER)", "VALOR", "SALDO", "ANOTAÇÕES"])];
     var saldos = saldosDetalhado(rec, onlyContaMax);
+    /* Anotação da linha: a chave dela (data|idACESS|idSantander,
+       com "-" no lado em branco) e, nas linhas sem par/ocultas
+       separadas na v373, também a chave antiga de quando os
+       dois sem par dividiam a linha por posição. A anotação
+       salva naquela linha continua aparecendo, uma vez só, na
+       primeira das duas linhas separadas que entrar na
+       exportação (com seleção, na que sobrar). Nada é apagado
+       das anotações salvas. */
+    var notasLegadasMostradas = {};
+    var notaDaLinha = function (date, line, a, snt) {
+      var chavePropria = noteKey(date, line.noteA || a, line.noteS || snt);
+      var propria = notes[chavePropria] || "";
+      var legada = "";
+      if (line.noteLegacyA && line.noteLegacyS) {
+        var chaveLegada = noteKey(date, line.noteLegacyA, line.noteLegacyS);
+        if (chaveLegada !== chavePropria &&
+            !notasLegadasMostradas[chaveLegada] && notes[chaveLegada]) {
+          legada = notes[chaveLegada];
+          notasLegadasMostradas[chaveLegada] = true;
+        }
+      }
+      if (propria && legada && propria !== legada)
+        return propria + " · " + legada;
+      return propria || legada;
+    };
     var dayTotalRows = [], grandAcess = 0, grandSant = 0, lineCount = 0;
     dates.forEach(function (date) {
       var lines = detailedLines(rec, date, onlyContaMax);
@@ -13209,7 +13269,9 @@ var ConciliacaoExcel = (function () {
              continuar aparecendo mesmo com um lado vazio. */
           return { acess: a, santander: snt, kind: line.kind,
             agrupadoComPar: line.agrupadoComPar,
-            noteA: line.acess, noteS: line.santander };
+            noteA: line.acess, noteS: line.santander,
+            noteLegacyA: line.noteLegacyA,
+            noteLegacyS: line.noteLegacyS };
         }).filter(function (line) { return !!line; });
       }
       var active = lines.filter(function (l) { return l.kind !== "excluido"; });
@@ -13290,7 +13352,7 @@ var ConciliacaoExcel = (function () {
           S(snt ? (snt.description || "") : "", pf),
           snt ? N(sVal, "num", pf) : S("", pf),
           sSaldo != null ? N(sSaldo, "num", pf) : S("", pf),
-          S(notes[noteKey(date, line.noteA || a, line.noteS || snt)] || "", { wrap: true })
+          S(notaDaLinha(date, line, a, snt), { wrap: true })
         ] });
         /* Abaixo do agrupado, todos os valores que foram agrupados,
            um embaixo do outro, no lado do agrupado; o outro lado fica
@@ -13350,7 +13412,7 @@ var ConciliacaoExcel = (function () {
       excluded.forEach(function (line) {
         var a = line.acess, snt = line.santander;
         lineCount++;
-        var note = notes[noteKey(date, line.noteA || a, line.noteS || snt)] || "";
+        var note = notaDaLinha(date, line, a, snt);
         var aSaldoExcl = saldoDoLancamento(saldos.acess, a);
         var sSaldoExcl = saldoDoLancamento(saldos.santander, snt);
         rows.push({ cells: [
@@ -27034,6 +27096,21 @@ main .ext-table tbody td [class~="h-9"],
      se os mesmos lançamentos dos dois lados forem
      alimentados de novo."; as outras janelas de exclusão
      não mudam;
+   - v373 (pedido dele, print do DETALHADO de 21/12/2026,
+     primeira opção): no DETALHADO, sem par fica sem par.
+     O pareamento por posição do bloco sem par saiu de vez:
+     cada lançamento sem par ganha a própria linha, lado
+     oposto em branco e DIF igual ao próprio valor (ACESS
+     como está, Santander invertido), primeiro os do ACESS,
+     depois os do Santander. Vale em todo o DETALHADO:
+     baixar conta, sub-aba e empresa (Detalhado CC e CM),
+     Excel e Imprimir, com ou sem seleção/filtro, inclusive
+     ContaMax e ocultos ao fim do dia. Pares exatos,
+     compensação/CompValores e agrupamentos continuam como
+     estavam; TOTAL do dia e TOTAL GERAL somam o mesmo de
+     antes. Anotação salva na linha antiga pareada por
+     posição continua aparecendo, uma vez só, numa das
+     linhas separadas, sem apagar anotação nenhuma;
    - menu de baixar das empresas igual aos outros baixar:
      ícone antes de cada opção (Excel, Imprimir, Relatório),
      no quadradinho colorido do formato;
