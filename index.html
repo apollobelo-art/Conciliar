@@ -5044,7 +5044,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v367-2026-12-28";
+  var APOLLIS_VERSAO = "v368-2026-12-28";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -7820,7 +7820,7 @@ function cne({reconciliations:e,loading:t,error:a,selectedId:n,onSelect:r,onCrea
 function zve({estado}){
   let e=estado.arquivo,t=estado.setArquivo,
       a=estado.msg,n=estado.setMsg,
-      r=estado.erro,s=estado.setErro,i=De.useRef(null);
+      r=estado.erro,s=estado.setErro;
   let copiaAnterior=estado.copia,
       setCopiaAnterior=estado.setCopia,
       desfazendo=estado.desfazendo,
@@ -7934,6 +7934,35 @@ function zve({estado}){
       t({name:f.name,text:texto,doArquivo:doArquivo,atuais:atuais});
     }catch(err){t(null),s(err instanceof Error?err.message:"Não consegui ler esse arquivo.")}
   };
+  /* v368 (nada escondido): o campo de arquivo do Importar
+     dados só nasce ao apertar o botão, abre o explorador e
+     some de vez ao escolher ou cancelar. Nada montado
+     escondido atrás do botão esperando. Cancelar sem evento
+     "cancel" (navegador antigo) é coberto pela volta do foco:
+     sem arquivo escolhido, o campo sai do mesmo jeito. */
+  let abrirImportar=()=>{
+    let input=document.createElement("input");
+    input.type="file";
+    input.accept=".json,application/json";
+    input.className="hidden";
+    input.setAttribute("aria-label",
+      "Importar arquivo de dados das conciliações");
+    let limpar=()=>{input.remove()};
+    input.addEventListener("change",()=>{
+      let arquivo=input.files&&input.files[0];
+      limpar();
+      o(arquivo);
+    });
+    input.addEventListener("cancel",limpar);
+    window.addEventListener("focus",()=>{
+      setTimeout(()=>{
+        if(input.isConnected&&!(input.files&&input.files.length))
+          limpar();
+      },500);
+    },{once:true});
+    document.body.appendChild(input);
+    input.click();
+  };
   let c=async()=>{
     /* Toque duplo não importa duas vezes: a segunda vez guardaria
        como "cópia de antes" os dados já importados. */
@@ -8006,8 +8035,7 @@ function zve({estado}){
     y.jsx("p",{className:"apollis-levar-titulo",children:"Levar para outro dispositivo"}),
     y.jsxs("div",{className:"apollis-levar-opcoes",children:[
       y.jsx("button",{type:"button",onClick:l,className:"apollis-app-opcao",children:"Exportar dados"}),
-      y.jsx("button",{type:"button",onClick:()=>i.current?.click(),className:"apollis-app-opcao",children:"Importar dados"}),
-      y.jsx("input",{ref:i,type:"file",accept:".json,application/json",className:"hidden","aria-label":"Importar arquivo de dados das conciliações",onChange:(f)=>{o(f.target.files?.[0]),f.target.value=""}})
+      y.jsx("button",{type:"button",onClick:abrirImportar,className:"apollis-app-opcao",children:"Importar dados"})
     ]}),
     copiaAnterior&&y.jsxs("div",{children:[y.jsx("div",{className:"apollis-levar-info",children:[
       y.jsxs("p",{children:["Cópia automática de antes da última importação",
@@ -26319,10 +26347,15 @@ main .ext-table tbody td [class~="h-9"],
      código (o botão Recuperar sai, não esconde);
      código certo apaga a área do código e cria a da
      nova senha. Sem etapa montada escondida, sem
-     [hidden] nem :empty na tela de senha. Restam,
-     avisados a ele: campo de arquivo escondido atrás
-     do botão Importar, ícone das abas e dia da semana
-     escondidos no celular (ele escolheu mostrar);
+     [hidden] nem :empty na tela de senha;
+   - v368 (nada escondido, Importar dados): o campo de
+     arquivo só nasce ao apertar Importar dados, abre o
+     explorador e some de vez ao escolher ou cancelar
+     (cancelamento sem evento coberto pela volta do
+     foco). Confirmação, cópia baixada antes e Desfazer
+     importação iguais. Resta, avisado a ele: ícone das
+     abas e dia da semana escondidos no celular (ele
+     escolheu mostrar);
    - menu de baixar das empresas igual aos outros baixar:
      ícone antes de cada opção (Excel, Imprimir, Relatório),
      no quadradinho colorido do formato;
