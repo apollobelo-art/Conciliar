@@ -610,7 +610,7 @@
         "conciliacoes-agrupamentos-v1": 1,
         "conciliacoes-agrupamentos-memoria-v1": 1,
         "conciliacoes-trocas-v1": 1,
-        "conciliacoes-colados-v1": 1,
+        "conciliacoes-conectados-v1": 1,
         "conciliacoes-detalhado-anotacoes-v1": 1,
         "conciliacoes-copia-antes-importar-v1": 1,
         "apollis-icones-baixados-v1": 1
@@ -1032,7 +1032,7 @@
             k === "conciliacoes-agrupamentos-memoria-v1")
           return "agrupamento";
         if (k === "conciliacoes-trocas-v1") return "troca";
-        if (k === "conciliacoes-colados-v1") return "colado";
+        if (k === "conciliacoes-conectados-v1") return "conectado";
         if (GRANDES[k]) return "dados";
         return null;
       }
@@ -2096,29 +2096,26 @@
 /* Cada lançamento em formato de cartão, computador e celular. */
 .ext-table{border-collapse:separate!important;border-spacing:0 2px!important}.ext-table tbody tr:not(.mes-grupo-row)>td{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface)}.ext-table tbody tr:not(.mes-grupo-row)>td:first-child{border-left:1px solid var(--border);border-radius:12px 0 0 12px}.ext-table tbody tr:not(.mes-grupo-row)>td:last-child{border-right:1px solid var(--border);border-radius:0 12px 12px 0}.ext-table tr.mes-grupo-row{display:table-row!important}.ext-table tr.mes-grupo-row>td{display:table-cell!important;padding:1px 2px!important}
 .day-pair-stack{display:flex;flex-direction:column;gap:4px;min-width:0}.day-pair-group{margin-top:16px}.day-pair-group-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.025em;margin-bottom:6px}.day-side-label{margin-right:8px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.025em;white-space:nowrap}.day-pair-empty{box-sizing:border-box;display:flex;align-items:center;border:1px dashed var(--border);border-radius:8px;padding:6px 10px;color:var(--dim);font-size:14px}
-/* Sem par (v171; v374, pedido dele com print): cada lançamento
-   Santander sem par tem, do lado ACESS e conectado a ele, a caixa
-   tracejada "Copiar ou colar lançamento" — copiar como sempre ou
-   colar um sem par do ACESS na mesma linha. Lançamento ACESS sem
-   par tem, do lado Santander, a caixa "Colar lançamento" quando
-   há Santander sem par para colar; sem candidato, fica só o
-   espaço vazio, para manter o lado alinhado no computador (no
-   celular o espaço some). Colado não vira par: continua sem par,
-   só divide a linha no detalhe do dia e no DETALHADO. */
+/* Sem par (v171; v375, desenho final dele): só na Conta
+   Corrente. Santander sem par tem, do lado ACESS e conectado
+   a ele, a caixa tracejada "Copiar lançamento", exatamente
+   como era antes da v374. ACESS sem par tem, do lado
+   Santander e conectada a ele, a caixa tracejada "Conectar
+   lançamento", para escolher o Santander sem par do mesmo
+   dia que fica na mesma linha. Na ContaMax não há caixa
+   nenhuma. Conectado não vira par: continua sem par, só
+   divide a linha no detalhe do dia e no DETALHADO da Conta
+   Corrente. */
 .copiar-lanc-btn{box-sizing:border-box;width:100%;height:100%;min-height:36px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--acess);border-radius:8px;padding:6px 10px;background:transparent;color:var(--acess);font-size:14px;font-weight:600;cursor:pointer}.copiar-lanc-btn:hover{background:var(--acess-soft)}.copiar-lanc-btn:focus-visible{outline:2px solid var(--acess);outline-offset:2px}.copiar-lanc-btn:disabled{opacity:.55;cursor:default}
-.copiar-lanc-btn.colar-sant{border-color:var(--santander);color:var(--santander)}
-.copiar-lanc-btn.colar-sant:hover{background:var(--santander-soft,var(--surface-alt))}
-.descolar-btn{flex:none;font-size:12px;font-weight:600;text-decoration:underline;color:var(--dim);cursor:pointer;background:none;border:0;padding:2px}
-.janela-colar-box{max-width:min(94vw,560px);width:100%}
-.janela-colar-opcoes{display:grid;gap:8px;margin-top:12px}
-.janela-colar-opcao{box-sizing:border-box;width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--acess);border-radius:8px;padding:8px 10px;background:transparent;color:var(--acess);font-size:15px;font-weight:600;cursor:pointer}
-.janela-colar-opcao:hover{background:var(--acess-soft)}
-.janela-colar-lista{display:grid;gap:6px;margin-top:12px;max-height:52vh;overflow-y:auto;padding-right:2px}
-.janela-colar-item{box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--border);border-left:4px solid var(--faltante);border-radius:8px;padding:8px 10px;background:var(--faltante-soft);color:var(--text);font-size:14px;text-align:left;cursor:pointer}
-.janela-colar-item:hover{border-color:var(--faltante)}
-.janela-colar-item .jc-desc{min-width:0}
-.janela-colar-vazio{margin-top:12px;font-size:14px;color:var(--dim);text-align:center}
-.colado-sant-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--border);border-left:4px solid var(--faltante);border-radius:8px;padding:6px 10px;background:var(--faltante-soft);font-size:14px}.day-pair-vazio{min-width:0}.day-pair-head{display:grid;grid-template-columns:1fr 1fr;gap:16px}.day-pair-list{gap:4px}.day-pair-row{grid-template-columns:1fr 1fr;gap:16px}
+.conectar-lanc-btn{box-sizing:border-box;width:100%;height:100%;min-height:36px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--santander);border-radius:8px;padding:6px 10px;background:transparent;color:var(--santander);font-size:14px;font-weight:600;cursor:pointer}.conectar-lanc-btn:hover{background:var(--santander-soft)}.conectar-lanc-btn:focus-visible{outline:2px solid var(--santander);outline-offset:2px}
+.desconectar-btn{flex:none;font-size:12px;font-weight:600;text-decoration:underline;color:var(--dim);cursor:pointer;background:none;border:0;padding:2px}
+.janela-conectar-box{max-width:min(94vw,560px);width:100%}
+.janela-conectar-lista{display:grid;gap:6px;margin-top:12px;max-height:52vh;overflow-y:auto;padding-right:2px}
+.janela-conectar-item{box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--border);border-left:4px solid var(--santander);border-radius:8px;padding:8px 10px;background:var(--santander-soft);color:var(--text);font-size:14px;text-align:left;cursor:pointer}
+.janela-conectar-item:hover{border-color:var(--santander)}
+.janela-conectar-item .jc-desc{min-width:0}
+.janela-conectar-vazio{margin-top:12px;font-size:14px;color:var(--dim);text-align:center}
+.day-pair-vazio{min-width:0}.day-pair-head{display:grid;grid-template-columns:1fr 1fr;gap:16px}.day-pair-list{gap:4px}.day-pair-row{grid-template-columns:1fr 1fr;gap:16px}
 .saldo-intro{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:12px}.saldo-intro h2{font-size:17px;font-weight:700}.saldo-intro p{font-size:13px;color:var(--dim)}.sc-side{font-size:13px;font-weight:600;margin-bottom:2px}.sc-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:2px 4px;font-size:11px;color:var(--dim)}.sc-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:5px 4px;border-bottom:1px solid var(--border)}.sc-row:last-child{border-bottom:none}.sc-manual{color:var(--dim);font-size:12px;font-weight:400}.sc-date{flex-shrink:0;width:74px;color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}.sc-left{display:flex;min-width:0;align-items:baseline;gap:10px}.sc-saldo-wrap{width:96px;text-align:right}.sc-saldo-wrap button{min-height:0;padding-top:0;padding-bottom:0}.sc-saldo-wrap form{width:224px;max-width:none;margin-left:-128px;position:relative;z-index:5;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:left}.sc-diff{margin-top:6px;font-size:12px;color:var(--dim);text-align:right}/* v370: ícone de editar saldo sempre visível, sem depender de passar o mouse. */
 /* Excluir um valor só da análise da conciliação (continua no extrato) */
 .excl-btn{flex-shrink:0;border:1px solid var(--border);background:var(--surface);color:var(--dim);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap;cursor:pointer}.excl-btn:hover{color:var(--faltante);border-color:var(--faltante)}.excl-btn.restore{color:var(--ok);border-color:var(--ok)}.excl-btn.restore:hover{background:var(--ok-soft)}.excl-btn:disabled{opacity:.55;cursor:default}.excl-item{opacity:.72}.excl-item .excl-desc{text-decoration:line-through}.excl-chip{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--dim);color:var(--dim);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}/* Extrato de investimento: todas as colunas visíveis de uma vez, sem rolar para o lado */
@@ -2626,7 +2623,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
     "conciliacoes-detalhado-anotacoes-v1",
     "conciliacoes-empresas-v1",
     "conciliacoes-agrupamentos-memoria-v1",
-    "conciliacoes-colados-v1"
+    "conciliacoes-conectados-v1"
   ];
   /* v347: não há mais backup dentro do arquivo. Aparelho
      novo abre vazio; baixar da conta só entra sozinho
@@ -2744,15 +2741,16 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
       window.__apollisRepararEmpresasContas(store);
     if (window.__apollisMemoriaCapturar)
       window.__apollisMemoriaCapturar(store);
-    /* v374: ligação de sem par que não vale mais não sobe. */
-    if (window.__apollisLimparColados)
-      window.__apollisLimparColados(store);
+    /* v375: ligação de sem par que não vale mais não sobe;
+       a do desenho antigo (v374) é apagada aqui também. */
+    if (window.__apollisLimparConectados)
+      window.__apollisLimparConectados(store);
     var grupos = lerJSON(CHAVES_DADOS[1]);
     var memoriaGrupos = lerJSON(CHAVES_DADOS[5]);
     var trocas = lerJSON(CHAVES_DADOS[2]);
     var notas = lerJSON(CHAVES_DADOS[3]);
     var empresas = lerJSON(CHAVES_DADOS[4]);
-    var colados = lerJSON(CHAVES_DADOS[6]);
+    var conectados = lerJSON(CHAVES_DADOS[6]);
     return {
       app: "conciliacoes-arquivo-unico",
       exportedAt: new Date().toISOString(),
@@ -2765,7 +2763,8 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
         !Array.isArray(notas) ? notas : {},
       companies: empresas && typeof empresas === "object" &&
         !Array.isArray(empresas) ? empresas : null,
-      colados: Array.isArray(colados) ? colados : []
+      conectados: Array.isArray(conectados)
+        ? conectados : []
     };
   }
   function hashLocal() {
@@ -2798,8 +2797,9 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
       return false;
     var trocas = lerJSON(CHAVES_DADOS[2]);
     if (Array.isArray(trocas) && trocas.length) return false;
-    var colados = lerJSON(CHAVES_DADOS[6]);
-    if (Array.isArray(colados) && colados.length) return false;
+    var conectados = lerJSON(CHAVES_DADOS[6]);
+    if (Array.isArray(conectados) && conectados.length)
+      return false;
     var notas = lerJSON(CHAVES_DADOS[3]);
     if (notas && typeof notas === "object" &&
         !Array.isArray(notas) &&
@@ -2861,16 +2861,21 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
       apollisStorage.setItem(CHAVES_DADOS[5],
         JSON.stringify(Array.isArray(pacote.groupMemory)
           ? pacote.groupMemory : []));
-      if (Array.isArray(pacote.colados))
+      /* v375: pacote do desenho antigo traz "colados":
+         essa ligação não entra, fica vazia. Só vale o
+         "conectados" da caixa Conectar lançamento. */
+      if (Array.isArray(pacote.conectados))
         apollisStorage.setItem(CHAVES_DADOS[6],
-          JSON.stringify(pacote.colados));
+          JSON.stringify(pacote.conectados));
+      else if (Array.isArray(pacote.colados))
+        apollisStorage.setItem(CHAVES_DADOS[6], "[]");
     } finally {
       aplicando = false;
     }
     if (window.__apollisMemoriaAposAlimentar)
       window.__apollisMemoriaAposAlimentar(store);
-    if (window.__apollisLimparColados)
-      window.__apollisLimparColados(store);
+    if (window.__apollisLimparConectados)
+      window.__apollisLimparConectados(store);
     var flush = window.__apollisStorageFlush
       ? window.__apollisStorageFlush()
       : Promise.resolve(true);
@@ -4325,8 +4330,8 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
   function avisoSalvarFalhou(oque) {
     var tipo = oque === "dados" ? "dados"
       : oque === "troca" ? "troca"
-      : oque === "colado" ? "colado" : "agrupamento";
-    var msg = tipo === "colado"
+      : oque === "conectado" ? "conectado" : "agrupamento";
+    var msg = tipo === "conectado"
       ? "Não consegui salvar a ligação neste aparelho. Ela " +
         "vale nesta sessão, mas pode sumir ao fechar. " +
         "Exporte os dados pelo menu."
@@ -4379,7 +4384,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
     if (el && el.dataset.tipo ===
         (oque === "dados" ? "dados"
           : oque === "troca" ? "troca"
-          : oque === "colado" ? "colado" : "agrupamento"))
+          : oque === "conectado" ? "conectado" : "agrupamento"))
       el.remove();
   }
   window.__apollisAvisoSalvarFalhou = avisoSalvarFalhou;
@@ -4468,10 +4473,10 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
   function save(groups) {
     var ok = persistirGrupos(groups);
     try { capturarMemoria(groups, null, false); } catch (e) {}
-    /* v374: agrupar um colado desfaz a ligação dele. */
+    /* v375: agrupar um conectado desfaz a ligação dele. */
     try {
-      if (typeof limparColados === "function")
-        limparColados(null);
+      if (typeof limparConectados === "function")
+        limparConectados(null);
     } catch (e) {}
     try {
       window.dispatchEvent(new Event("apollis-groups-changed"));
@@ -5436,10 +5441,10 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
       window.dispatchEvent(new Event("apollis-trocas-changed"));
       window.dispatchEvent(new Event("apollis-groups-changed"));
     } catch (e) {}
-    /* v374: troca que dá par a um colado desfaz a ligação. */
+    /* v375: troca que dá par a um conectado desfaz a ligação. */
     try {
-      if (typeof limparColados === "function")
-        limparColados(null);
+      if (typeof limparConectados === "function")
+        limparConectados(null);
     } catch (e) {}
     return ok;
   }
@@ -5579,45 +5584,51 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
       grouped: matched.length > 1
     };
   };
-  /* Sem par colado (v374, pedido dele com print): ele decide
-     quais lançamentos sem par ficam na mesma linha de outro
-     sem par. Na caixa tracejada do sem par, "Copiar ou colar
-     lançamento" (Santander da Conta Corrente) ou "Colar
-     lançamento" (ACESS da Conta Corrente e ACESS da ContaMax,
-     onde copiar não existe): colar escolhe um sem par solto do
-     outro lado, mesmo dia, um para um, e os dois ficam ligados
-     na mesma linha no detalhe do dia e no DETALHADO (Excel e
-     Imprimir). Não vira par exato nem agrupamento: continua
-     sem par nos filtros, contagens, faltante/excedente e
-     totais. A ligação fica guardada neste aparelho, no
+  /* Sem par conectado (v375, desenho final dele): só na Conta
+     Corrente, na caixa "Conectar lançamento" do lado Santander,
+     conectada no ACESS sem par, ele escolhe o Santander sem par
+     solto do mesmo dia que fica na mesma linha daquele ACESS,
+     um para um, no detalhe do dia e no DETALHADO da Conta
+     Corrente (Excel e Imprimir). Santander sem par continua só
+     com "Copiar lançamento", como antes da v374, e na ContaMax
+     não há conectar. Não vira par exato nem agrupamento:
+     continua sem par nos filtros, contagens, faltante/excedente
+     e totais. A ligação fica guardada neste aparelho, no
      Exportar/Importar dados e na sincronização, igual a
-     agrupamento. Se um dos dois for excluído, ocultado,
-     agrupado, ganhar par exato, mudar de dia ou o dia deixar
-     de ser divergente, a ligação se desfaz sozinha e não
-     ressuscita. Editar histórico/valor mantendo sem par no
-     mesmo dia mantém a ligação. */
-  var COLADOS_KEY = "conciliacoes-colados-v1";
-  var cacheColadosRaw = null, cacheColados = null,
-    cacheColadosSujo = false;
-  function parseColados(raw) {
+     agrupamento, com a marca origem "conectar". Se um dos dois
+     for excluído, ocultado, agrupado, ganhar par exato, mudar
+     de dia ou o dia deixar de ser divergente, a ligação se
+     desfaz sozinha e não ressuscita. Editar histórico/valor
+     mantendo sem par no mesmo dia mantém a ligação. Ligação
+     guardada fora disso (ContaMax ou desenho antigo da v374,
+     sem a marca) não vale: limparConectados apaga de vez, sem
+     efeito na tela nem na exportação. */
+  var CONECTADOS_KEY = "conciliacoes-conectados-v1";
+  /* v375: a chave do desenho antigo sai do aparelho de vez;
+     ligação guardada nela não entra em tela nem exportação. */
+  try { apollisStorage.removeItem("conciliacoes-colados-v1"); }
+  catch (e) {}
+  var cacheConectadosRaw = null, cacheConectados = null,
+    cacheConectadosSujo = false;
+  function parseConectados(raw) {
     try {
       var t = JSON.parse(raw || "[]");
       return Array.isArray(t) ? t : [];
     } catch (e) { return []; }
   }
-  function loadColados(recId) {
+  function loadConectados(recId) {
     var todas;
-    if (cacheColadosSujo && cacheColados) todas = cacheColados;
+    if (cacheConectadosSujo && cacheConectados) todas = cacheConectados;
     else {
       var raw = null;
-      try { raw = apollisStorage.getItem(COLADOS_KEY); }
+      try { raw = apollisStorage.getItem(CONECTADOS_KEY); }
       catch (e) {}
-      if (raw !== null && raw === cacheColadosRaw && cacheColados)
-        todas = cacheColados;
+      if (raw !== null && raw === cacheConectadosRaw && cacheConectados)
+        todas = cacheConectados;
       else {
-        todas = parseColados(raw);
-        cacheColadosRaw = raw;
-        cacheColados = todas;
+        todas = parseConectados(raw);
+        cacheConectadosRaw = raw;
+        cacheConectados = todas;
       }
     }
     var out = todas.slice();
@@ -5627,157 +5638,93 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
       });
     return out;
   }
-  function saveColados(todas) {
+  function saveConectados(todas) {
     var raw = JSON.stringify(todas);
-    cacheColados = todas;
-    cacheColadosRaw = raw;
+    cacheConectados = todas;
+    cacheConectadosRaw = raw;
     var ok = true;
     try {
-      apollisStorage.setItem(COLADOS_KEY, raw);
-      cacheColadosSujo = false;
-      salvarOk("colado");
+      apollisStorage.setItem(CONECTADOS_KEY, raw);
+      cacheConectadosSujo = false;
+      salvarOk("conectado");
     } catch (e) {
-      cacheColadosSujo = true;
+      cacheConectadosSujo = true;
       ok = false;
-      avisoSalvarFalhou("colado");
+      avisoSalvarFalhou("conectado");
     }
     try {
-      window.dispatchEvent(new Event("apollis-colados-changed"));
+      window.dispatchEvent(new Event("apollis-conectados-changed"));
       window.dispatchEvent(new Event("apollis-groups-changed"));
     } catch (e) {}
     return ok;
   }
-  window.__apollisColadosLoad = loadColados;
-  window.__apollisColadosSave = saveColados;
-  var contadorColado = 0;
-  window.__apollisColar = function (recId, area, date,
+  window.__apollisConectadosLoad = loadConectados;
+  window.__apollisConectadosSave = saveConectados;
+  var contadorConectado = 0;
+  window.__apollisConectar = function (recId, date,
       santId, acessId) {
-    var todas = loadColados().filter(function (t) {
-      return !(t && t.recId === recId && t.area === area &&
+    var todas = loadConectados().filter(function (t) {
+      return !(t && t.recId === recId && t.area === "conta" &&
         (t.santId === santId || t.acessId === acessId));
     });
     todas.push({
       id: Date.now() + "-" + recId + "-" + date + "-" +
-        (++contadorColado) + "-" +
+        (++contadorConectado) + "-" +
         Math.floor(Math.random() * 1000000),
-      recId: recId, area: area, date: date,
-      santId: santId, acessId: acessId
+      recId: recId, area: "conta", origem: "conectar",
+      date: date, santId: santId, acessId: acessId
     });
-    return saveColados(todas);
+    return saveConectados(todas);
   };
-  window.__apollisDescolar = function (recId, area,
+  window.__apollisDesconectar = function (recId,
       santId, acessId) {
-    return saveColados(loadColados().filter(function (t) {
-      return !(t && t.recId === recId && t.area === area &&
+    return saveConectados(loadConectados().filter(function (t) {
+      return !(t && t.recId === recId && t.area === "conta" &&
+        t.origem === "conectar" &&
         t.santId === santId && t.acessId === acessId);
     }));
   };
-  function ehContaMaxDesc(desc) {
-    var t = String(desc || "").normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-    return t.indexOf("contamax") !== -1 ||
-      t.indexOf("aplicac") === 0 || t.indexOf("resgat") === 0;
-  }
-  function ehAplicacaoResgate(entry) {
-    if (!entry) return false;
-    if (ehContaMaxDesc(entry.description)) return true;
-    return !!(entry.__components && entry.__components.length &&
-      entry.__components.every(function (c) {
-        return ehContaMaxDesc(c.description);
-      }));
-  }
-  /* Quem está sem par num dia, pelo mesmo critério do
-     DETALHADO: Conta Corrente pelo pareamento com as trocas;
-     ContaMax, aplicação/resgate do Santander contra o extrato
-     próprio do ACESS, por valor igual respeitando as trocas.
+  /* Quem está sem par num dia da Conta Corrente, pelo mesmo
+     critério do DETALHADO: pareamento com as trocas dele.
      divergente = o bloco sem par do DETALHADO é sem par de
      verdade (não compensação/CompValores nem dia fechado). */
-  function semParDiaColar(rec, area, date) {
+  function semParDiaConectar(rec, date) {
     var santAll = [], acessAll = [];
     (rec.entries || []).forEach(function (e) {
       if (e.date !== date) return;
       if (e.side === "santander") santAll.push(e);
-      else if (e.side === (area === "invest"
-        ? "acess-contamax" : "acess")) acessAll.push(e);
+      else if (e.side === "acess") acessAll.push(e);
     });
-    var compValores = false;
-    if (area !== "invest") {
-      var somaSinal = function (list, positivo) {
-        return list.reduce(function (acc, e) {
-          return positivo
-            ? (e.amountCents > 0 ? acc + e.amountCents : acc)
-            : (e.amountCents < 0 ? acc + e.amountCents : acc);
-        }, 0);
-      };
-      var difCredOrig = somaSinal(acessAll, true) -
-        somaSinal(santAll, true);
-      var difDebOrig = somaSinal(santAll, false) -
-        somaSinal(acessAll, false);
-      var compOcultado = santAll.concat(acessAll).some(
-        function (e) {
-          return Array.isArray(e.ocultoNosFiltros) &&
-            e.ocultoNosFiltros.indexOf("comp-valores") !== -1;
-        });
-      compValores = !compOcultado && difCredOrig !== 0 &&
-        difCredOrig === difDebOrig;
-    }
+    var somaSinal = function (list, positivo) {
+      return list.reduce(function (acc, e) {
+        return positivo
+          ? (e.amountCents > 0 ? acc + e.amountCents : acc)
+          : (e.amountCents < 0 ? acc + e.amountCents : acc);
+      }, 0);
+    };
+    var difCredOrig = somaSinal(acessAll, true) -
+      somaSinal(santAll, true);
+    var difDebOrig = somaSinal(santAll, false) -
+      somaSinal(acessAll, false);
+    var compOcultado = santAll.concat(acessAll).some(
+      function (e) {
+        return Array.isArray(e.ocultoNosFiltros) &&
+          e.ocultoNosFiltros.indexOf("comp-valores") !== -1;
+      });
+    var compValores = !compOcultado && difCredOrig !== 0 &&
+      difCredOrig === difDebOrig;
     santAll = window.__apollisApplyGroups(santAll,
       "santander", date, rec.id);
     acessAll = window.__apollisApplyGroups(acessAll,
-      area === "invest" ? "acess-investimento" : "acess",
-      date, rec.id);
-    if (area === "invest")
-      santAll = santAll.filter(ehAplicacaoResgate);
-    var campoExcl = area === "invest"
-      ? "excludedInvestimento" : "excludedContaCorrente";
+      "acess", date, rec.id);
     var sant = santAll.filter(function (e) {
-      return !e[campoExcl];
+      return !e.excludedContaCorrente;
     });
     var acess = acessAll.filter(function (e) {
-      return !e[campoExcl];
+      return !e.excludedContaCorrente;
     });
-    var santSemPar, acessSemPar;
-    if (area !== "invest") {
-      var pareamento = window.__apollisParearCC(
-        sant, acess, date, rec.id);
-      santSemPar = pareamento.santSemPar;
-      acessSemPar = pareamento.acessSemPar;
-    } else {
-      var forc = window.__apollisTrocasInvestDia(date, rec.id);
-      var matchedAcess = {}, usadosSant = {};
-      var acessByAmount = {};
-      acess.forEach(function (e) {
-        (acessByAmount[e.amountCents] ||
-          (acessByAmount[e.amountCents] = [])).push(e);
-      });
-      acess.forEach(function (ae) {
-        if (!forc.entra[ae.id] || forc.sai[ae.id] ||
-            matchedAcess[ae.id]) return;
-        var se = sant.filter(function (x) {
-          return !usadosSant[x.id] &&
-            x.amountCents === ae.amountCents;
-        })[0];
-        if (se) {
-          usadosSant[se.id] = true;
-          matchedAcess[ae.id] = true;
-        }
-      });
-      santSemPar = [];
-      sant.forEach(function (e) {
-        if (usadosSant[e.id]) return;
-        var cand = (acessByAmount[e.amountCents] || []).filter(
-          function (a) {
-            return !matchedAcess[a.id] && !forc.sai[a.id];
-          })[0];
-        if (cand) {
-          matchedAcess[cand.id] = true;
-          usadosSant[e.id] = true;
-        } else santSemPar.push(e);
-      });
-      acessSemPar = acess.filter(function (e) {
-        return !matchedAcess[e.id];
-      });
-    }
+    var pareamento = window.__apollisParearCC(
+      sant, acess, date, rec.id);
     var credSant = 0, debSant = 0, credAcess = 0, debAcess = 0;
     sant.forEach(function (e) {
       if (e.amountCents > 0) credSant += e.amountCents;
@@ -5790,19 +5737,19 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
     var difCred = credAcess - credSant;
     var difDeb = debSant - debAcess;
     return {
-      sant: santSemPar, acess: acessSemPar,
+      sant: pareamento.santSemPar,
+      acess: pareamento.acessSemPar,
       divergente: !compValores && difCred !== difDeb
     };
   }
-  window.__apollisSemParDia = semParDiaColar;
   /* Desfaz sozinha a ligação que não vale mais: lançamento
      excluído, ocultado, agrupado, com par exato, em outro dia
      ou dia que deixou de ser divergente. Apaga de vez, para
      não ressuscitar quando o lançamento voltar a ficar sem
      par. Sem ligação guardada, não faz nada. */
-  function limparColados(store) {
-    if (!COLADOS_KEY) return 0;
-    var todas = loadColados();
+  function limparConectados(store) {
+    if (!CONECTADOS_KEY) return 0;
+    var todas = loadConectados();
     if (!todas.length) return 0;
     if (!store || !Array.isArray(store.reconciliations)) {
       store = null;
@@ -5827,8 +5774,14 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
     var semParCache = {};
     var usadosSant = {}, usadosAcess = {};
     var validas = todas.filter(function (t) {
-      if (!t || (t.area !== "conta" && t.area !== "invest"))
-        return false;
+      /* v375: ligação válida é só a da caixa "Conectar
+         lançamento": ACESS sem par da Conta Corrente conectado
+         a Santander sem par do mesmo dia, com a marca origem
+         "conectar". Qualquer outra guardada (ContaMax ou
+         desenho antigo da v374) é apagada de vez aqui, sem
+         efeito na tela nem na exportação. */
+      if (!t || t.area !== "conta" ||
+          t.origem !== "conectar") return false;
       var rec = recPorId[t.recId];
       if (!rec) return false;
       var sant = null, acess = null;
@@ -5838,25 +5791,20 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
       });
       if (!sant || !acess) return false;
       if (sant.side !== "santander") return false;
-      if (acess.side !== (t.area === "invest"
-        ? "acess-contamax" : "acess")) return false;
-      if (t.area === "invest" &&
-          !ehContaMaxDesc(sant.description)) return false;
+      if (acess.side !== "acess") return false;
       if (sant.date !== t.date || acess.date !== t.date)
         return false;
-      var campoExcl = t.area === "invest"
-        ? "excludedInvestimento" : "excludedContaCorrente";
-      if (sant[campoExcl] || acess[campoExcl]) return false;
+      if (sant.excludedContaCorrente ||
+          acess.excludedContaCorrente) return false;
       if ((Array.isArray(sant.ocultoNosFiltros) &&
             sant.ocultoNosFiltros.length) ||
           (Array.isArray(acess.ocultoNosFiltros) &&
             acess.ocultoNosFiltros.length)) return false;
       if (agrupados[t.recId + "|" + t.santId] ||
           agrupados[t.recId + "|" + t.acessId]) return false;
-      var chaveDia = t.recId + "|" + t.area + "|" + t.date;
+      var chaveDia = t.recId + "|" + t.date;
       if (!semParCache[chaveDia])
-        semParCache[chaveDia] =
-          semParDiaColar(rec, t.area, t.date);
+        semParCache[chaveDia] = semParDiaConectar(rec, t.date);
       var sem = semParCache[chaveDia];
       if (!sem.divergente) return false;
       var santSem = sem.sant.some(function (e) {
@@ -5866,8 +5814,8 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
         return e.id === t.acessId && !e.__components;
       });
       if (!santSem || !acessSem) return false;
-      var chaveSant = t.recId + "|" + t.area + "|" + t.santId;
-      var chaveAcess = t.recId + "|" + t.area + "|" + t.acessId;
+      var chaveSant = t.recId + "|" + t.santId;
+      var chaveAcess = t.recId + "|" + t.acessId;
       if (usadosSant[chaveSant] || usadosAcess[chaveAcess])
         return false;
       usadosSant[chaveSant] = true;
@@ -5875,10 +5823,10 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
       return true;
     });
     if (validas.length !== todas.length)
-      saveColados(validas);
+      saveConectados(validas);
     return todas.length - validas.length;
   }
-  window.__apollisLimparColados = limparColados;
+  window.__apollisLimparConectados = limparConectados;
   /* Posição onde ele estava: conta, aba, sub-aba, filtro, mês,
      dia aberto, meses abertos e rolagem, guardados neste
      navegador junto com a VERSÃO da página que os guardou.
@@ -5912,7 +5860,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v374-2026-12-28";
+  var APOLLIS_VERSAO = "v375-2026-12-28";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -7385,7 +7333,7 @@ function Fn(){if(Wl)return Wl;try{let e=apollisStorage.getItem(Yae);if(e){let t=
    CompValores. Ocultar em outro filtro não tira a marca. */
   let dcAll=s.credAcessAll-s.credSantAll,ddAll=s.debSantAll-s.debAcessAll;
   let compValores=!s.compOcultado&&dcAll!==0&&dcAll===ddAll;
-  if(!compValores&&(dc!==0||dd!==0)&&dc!==dd)r+=1;}return{id:e.id,name:e.name,year:anoDaConciliacao(e),santanderCount:a,acessCount:n,days:t.size,divergentDays:r,investmentDays:e.investmentDays.filter((d)=>String(d.date).slice(0,4)===ano).length,updatedAt:e.updatedAt}}function $ae(e){try{return Uint8Array.from(atob(e),(t)=>t.charCodeAt(0))}catch{throw Error("Não consegui receber o arquivo. Tente enviar de novo.")}}var an={async listReconciliations(e){let t=Fn();return{years:t.years,reconciliations:[...t.reconciliations].sort((n,r)=>n.name.localeCompare(r.name,"pt-BR")).map(Mve)}},async createReconciliation(e){let t=Fn(),a=new Date().toISOString(),n={id:t.nextRecId++,name:Kae(e.name),year:anoValido(e.year)??2026,createdAt:a,updatedAt:a,entries:[],observations:[],balanceAnchors:[],investmentDays:[]};normalizarAnos(t);if(!t.years.includes(n.year)){if(n.year>new Date().getFullYear())throw Error("Esse ano ainda não chegou.");t.years.push(n.year),t.years.sort((s,i)=>s-i),completarContasNosAnos(t,[n.year])}t.reconciliations.push(n);let ids=criarCopiasContaOutrosAnos(t,n,e.empresaId);return nc(),{id:n.id,name:n.name,year:n.year,ids:ids}},async renameReconciliation(e){let t=Fn(),a=Ws(t,e.id);renomearContaTodosAnos(t,a,Kae(e.name));return Qi(a),{ok:!0}},async duplicateReconciliation(e){let t=Fn(),a=Ws(t,e.id),n=new Date().toISOString(),idMap=new Map(),entries=a.entries.map((s)=>{let id=t.nextEntryId++;idMap.set(s.id,id);return{...s,id}}),r={id:t.nextRecId++,name:`${a.name} (cópia)`.slice(0,120),year:anoDaConciliacao(a),createdAt:n,updatedAt:n,entries:entries,observations:vf(a.observations),balanceAnchors:a.balanceAnchors.map((s)=>s.entryId!=null&&idMap.has(s.entryId)?{...s,entryId:idMap.get(s.entryId)}:{...s}),investmentDays:a.investmentDays.map((s)=>({...s,id:t.nextInvestmentId++}))};limparAjustesSaldo({reconciliations:[r]});t.reconciliations.push(r);criarCopiasContaOutrosAnos(t,r,empresaEfetivaAnos(lerEmpresasAnos(),a));try{if(window.__apollisLoadGroups&&window.__apollisSaveGroups){let todos=window.__apollisLoadGroups();let copias=todos.filter((g)=>g&&g.reconciliationId===a.id).map((g,idx)=>({...g,id:String(g.id)+"-copia-"+r.id+"-"+idx,reconciliationId:r.id,entryIds:(g.entryIds||[]).map((id)=>idMap.get(id)).filter((id)=>id!=null)}));if(copias.length)window.__apollisSaveGroups(todos.concat(copias));if(window.__apollisTrocasLoad&&window.__apollisTrocasSave){let grupoIdMap={};copias.forEach(function(g,idx){let orig=todos.filter(function(x){return x&&x.reconciliationId===a.id})[idx];if(orig)grupoIdMap["grupo-"+orig.id]="grupo-"+g.id});let remapId=function(id){if(typeof id==="string"&&id.indexOf("grupo-")===0)return grupoIdMap[id]||null;return idMap.has(id)?idMap.get(id):null};let todasTrocas=window.__apollisTrocasLoad();let copiasTrocas=[];todasTrocas.filter(function(t){return t&&t.recId===a.id}).forEach(function(t,idx){let copia=Object.assign({},t,{id:String(t.id)+"-copia-"+r.id+"-"+idx,recId:r.id});delete copia.replaced;if(Array.isArray(t.pairs)){copia.pairs=t.pairs.map(function(par){return{santId:remapId(par.santId),acessId:remapId(par.acessId)}}).filter(function(par){return par.santId!=null&&par.acessId!=null});if(!copia.pairs.length)return}if(t.inId!=null||t.outId!=null){copia.inId=remapId(t.inId);copia.outId=remapId(t.outId);if(copia.inId==null||copia.outId==null)return}if(Array.isArray(t.sel))copia.sel=t.sel.map(remapId).filter(function(id){return id!=null});copiasTrocas.push(copia)});if(copiasTrocas.length)window.__apollisTrocasSave(todasTrocas.concat(copiasTrocas))}}}catch{}try{if(window.__apollisColadosLoad&&window.__apollisColadosSave){let todosColados=window.__apollisColadosLoad();let copiasColados=todosColados.filter((c)=>c&&c.recId===a.id&&idMap.has(c.santId)&&idMap.has(c.acessId)).map((c,idx)=>({...c,id:String(c.id)+"-copia-"+r.id+"-"+idx,recId:r.id,santId:idMap.get(c.santId),acessId:idMap.get(c.acessId)}));if(copiasColados.length)window.__apollisColadosSave(todosColados.concat(copiasColados))}}catch{}try{let todasNotas=JSON.parse(apollisStorage.getItem("conciliacoes-detalhado-anotacoes-v1")||"{}");let origem=todasNotas["id:"+a.id]||todasNotas["nome:"+a.name];if(origem&&typeof origem==="object"){let copiaNotas={};for(let chave of Object.keys(origem)){let partes=chave.split("|");let remapear=(v)=>{let num=Number(v);return v!=="-"&&idMap.has(num)?String(idMap.get(num)):v};copiaNotas[partes.length===3?[partes[0],remapear(partes[1]),remapear(partes[2])].join("|"):chave]=origem[chave]}todasNotas["id:"+r.id]=copiaNotas;apollisStorage.setItem("conciliacoes-detalhado-anotacoes-v1",JSON.stringify(todasNotas))}}catch{}return nc(),{id:r.id,name:r.name}},async deleteReconciliation(e){let t=Fn(),a=Ws(t,e.id);let excluidas=excluirContaTodosAnos(t,a);if(window.__apollisLimparColados)window.__apollisLimparColados(t);return nc(),{ok:!0,deleted:excluidas}},async getReconciliation(e){let t=Fn(),a=Ws(t,e.id);return{id:a.id,name:a.name,year:anoDaConciliacao(a),entries:a.entries.map((n)=>({...n})).sort((n,r)=>n.date.localeCompare(r.date)||n.id-r.id),observations:a.observations.map((n)=>({...n})).sort((n,r)=>n.date.localeCompare(r.date)),balanceAnchors:a.balanceAnchors.map((n)=>({...n})).sort((n,r)=>n.date.localeCompare(r.date)),investmentDays:a.investmentDays.map((n)=>({...n})).sort((n,r)=>n.date.localeCompare(r.date))}},async addEntry(e){let t=Fn(),a=Ws(t,e.reconciliationId),n={id:t.nextEntryId++,side:e.side,date:e.date,description:(e.description??"").trim().slice(0,300),amountCents:e.amountCents};if(e.anotacao&&String(e.anotacao).trim())n.anotacao=String(e.anotacao).trim().slice(0,2000);a.entries.push(n);if(window.__apollisMemoriaAposAlimentar)window.__apollisMemoriaAposAlimentar(t);if(window.__apollisLimparColados)window.__apollisLimparColados(t);return Qi(a),{entry:n}},async updateEntry(e){
+  if(!compValores&&(dc!==0||dd!==0)&&dc!==dd)r+=1;}return{id:e.id,name:e.name,year:anoDaConciliacao(e),santanderCount:a,acessCount:n,days:t.size,divergentDays:r,investmentDays:e.investmentDays.filter((d)=>String(d.date).slice(0,4)===ano).length,updatedAt:e.updatedAt}}function $ae(e){try{return Uint8Array.from(atob(e),(t)=>t.charCodeAt(0))}catch{throw Error("Não consegui receber o arquivo. Tente enviar de novo.")}}var an={async listReconciliations(e){let t=Fn();if(window.__apollisLimparConectados)window.__apollisLimparConectados(t);return{years:t.years,reconciliations:[...t.reconciliations].sort((n,r)=>n.name.localeCompare(r.name,"pt-BR")).map(Mve)}},async createReconciliation(e){let t=Fn(),a=new Date().toISOString(),n={id:t.nextRecId++,name:Kae(e.name),year:anoValido(e.year)??2026,createdAt:a,updatedAt:a,entries:[],observations:[],balanceAnchors:[],investmentDays:[]};normalizarAnos(t);if(!t.years.includes(n.year)){if(n.year>new Date().getFullYear())throw Error("Esse ano ainda não chegou.");t.years.push(n.year),t.years.sort((s,i)=>s-i),completarContasNosAnos(t,[n.year])}t.reconciliations.push(n);let ids=criarCopiasContaOutrosAnos(t,n,e.empresaId);return nc(),{id:n.id,name:n.name,year:n.year,ids:ids}},async renameReconciliation(e){let t=Fn(),a=Ws(t,e.id);renomearContaTodosAnos(t,a,Kae(e.name));return Qi(a),{ok:!0}},async duplicateReconciliation(e){let t=Fn(),a=Ws(t,e.id),n=new Date().toISOString(),idMap=new Map(),entries=a.entries.map((s)=>{let id=t.nextEntryId++;idMap.set(s.id,id);return{...s,id}}),r={id:t.nextRecId++,name:`${a.name} (cópia)`.slice(0,120),year:anoDaConciliacao(a),createdAt:n,updatedAt:n,entries:entries,observations:vf(a.observations),balanceAnchors:a.balanceAnchors.map((s)=>s.entryId!=null&&idMap.has(s.entryId)?{...s,entryId:idMap.get(s.entryId)}:{...s}),investmentDays:a.investmentDays.map((s)=>({...s,id:t.nextInvestmentId++}))};limparAjustesSaldo({reconciliations:[r]});t.reconciliations.push(r);criarCopiasContaOutrosAnos(t,r,empresaEfetivaAnos(lerEmpresasAnos(),a));try{if(window.__apollisLoadGroups&&window.__apollisSaveGroups){let todos=window.__apollisLoadGroups();let copias=todos.filter((g)=>g&&g.reconciliationId===a.id).map((g,idx)=>({...g,id:String(g.id)+"-copia-"+r.id+"-"+idx,reconciliationId:r.id,entryIds:(g.entryIds||[]).map((id)=>idMap.get(id)).filter((id)=>id!=null)}));if(copias.length)window.__apollisSaveGroups(todos.concat(copias));if(window.__apollisTrocasLoad&&window.__apollisTrocasSave){let grupoIdMap={};copias.forEach(function(g,idx){let orig=todos.filter(function(x){return x&&x.reconciliationId===a.id})[idx];if(orig)grupoIdMap["grupo-"+orig.id]="grupo-"+g.id});let remapId=function(id){if(typeof id==="string"&&id.indexOf("grupo-")===0)return grupoIdMap[id]||null;return idMap.has(id)?idMap.get(id):null};let todasTrocas=window.__apollisTrocasLoad();let copiasTrocas=[];todasTrocas.filter(function(t){return t&&t.recId===a.id}).forEach(function(t,idx){let copia=Object.assign({},t,{id:String(t.id)+"-copia-"+r.id+"-"+idx,recId:r.id});delete copia.replaced;if(Array.isArray(t.pairs)){copia.pairs=t.pairs.map(function(par){return{santId:remapId(par.santId),acessId:remapId(par.acessId)}}).filter(function(par){return par.santId!=null&&par.acessId!=null});if(!copia.pairs.length)return}if(t.inId!=null||t.outId!=null){copia.inId=remapId(t.inId);copia.outId=remapId(t.outId);if(copia.inId==null||copia.outId==null)return}if(Array.isArray(t.sel))copia.sel=t.sel.map(remapId).filter(function(id){return id!=null});copiasTrocas.push(copia)});if(copiasTrocas.length)window.__apollisTrocasSave(todasTrocas.concat(copiasTrocas))}}}catch{}try{if(window.__apollisConectadosLoad&&window.__apollisConectadosSave){let todosConectados=window.__apollisConectadosLoad();let copiasConectados=todosConectados.filter((c)=>c&&c.area==="conta"&&c.origem==="conectar"&&c.recId===a.id&&idMap.has(c.santId)&&idMap.has(c.acessId)).map((c,idx)=>({...c,id:String(c.id)+"-copia-"+r.id+"-"+idx,recId:r.id,santId:idMap.get(c.santId),acessId:idMap.get(c.acessId)}));if(copiasConectados.length)window.__apollisConectadosSave(todosConectados.concat(copiasConectados))}}catch{}try{let todasNotas=JSON.parse(apollisStorage.getItem("conciliacoes-detalhado-anotacoes-v1")||"{}");let origem=todasNotas["id:"+a.id]||todasNotas["nome:"+a.name];if(origem&&typeof origem==="object"){let copiaNotas={};for(let chave of Object.keys(origem)){let partes=chave.split("|");let remapear=(v)=>{let num=Number(v);return v!=="-"&&idMap.has(num)?String(idMap.get(num)):v};copiaNotas[partes.length===3?[partes[0],remapear(partes[1]),remapear(partes[2])].join("|"):chave]=origem[chave]}todasNotas["id:"+r.id]=copiaNotas;apollisStorage.setItem("conciliacoes-detalhado-anotacoes-v1",JSON.stringify(todasNotas))}}catch{}return nc(),{id:r.id,name:r.name}},async deleteReconciliation(e){let t=Fn(),a=Ws(t,e.id);let excluidas=excluirContaTodosAnos(t,a);if(window.__apollisLimparConectados)window.__apollisLimparConectados(t);return nc(),{ok:!0,deleted:excluidas}},async getReconciliation(e){let t=Fn(),a=Ws(t,e.id);if(window.__apollisLimparConectados)window.__apollisLimparConectados(t);return{id:a.id,name:a.name,year:anoDaConciliacao(a),entries:a.entries.map((n)=>({...n})).sort((n,r)=>n.date.localeCompare(r.date)||n.id-r.id),observations:a.observations.map((n)=>({...n})).sort((n,r)=>n.date.localeCompare(r.date)),balanceAnchors:a.balanceAnchors.map((n)=>({...n})).sort((n,r)=>n.date.localeCompare(r.date)),investmentDays:a.investmentDays.map((n)=>({...n})).sort((n,r)=>n.date.localeCompare(r.date))}},async addEntry(e){let t=Fn(),a=Ws(t,e.reconciliationId),n={id:t.nextEntryId++,side:e.side,date:e.date,description:(e.description??"").trim().slice(0,300),amountCents:e.amountCents};if(e.anotacao&&String(e.anotacao).trim())n.anotacao=String(e.anotacao).trim().slice(0,2000);a.entries.push(n);if(window.__apollisMemoriaAposAlimentar)window.__apollisMemoriaAposAlimentar(t);if(window.__apollisLimparConectados)window.__apollisLimparConectados(t);return Qi(a),{entry:n}},async updateEntry(e){
   let t=Fn();
   for(let a of t.reconciliations){
     let n=a.entries.find((r)=>r.id===e.id);
@@ -7429,7 +7377,7 @@ function Fn(){if(Wl)return Wl;try{let e=apollisStorage.getItem(Yae);if(e){let t=
       if(e.amountCents!==undefined)n.amountCents=e.amountCents;
       if(window.__apollisMemoriaCapturar)
         window.__apollisMemoriaCapturar(t);
-      if(window.__apollisLimparColados)window.__apollisLimparColados(t);
+      if(window.__apollisLimparConectados)window.__apollisLimparConectados(t);
       return Qi(a),{entry:n};
     }
   }
@@ -7480,7 +7428,7 @@ function Fn(){if(Wl)return Wl;try{let e=apollisStorage.getItem(Yae);if(e){let t=
   }catch(err){}
   if(window.__apollisMemoriaCapturar)
     window.__apollisMemoriaCapturar(t);
-  if(window.__apollisLimparColados)window.__apollisLimparColados(t);
+  if(window.__apollisLimparConectados)window.__apollisLimparConectados(t);
   return{ok:!0,moved:alvos.length,date:nova};
 },async deleteEntries(e){let t=Fn(),a=new Set(e.ids),n=0;
   if(window.__apollisMemoriaAntesExcluir)
@@ -7501,7 +7449,7 @@ function Fn(){if(Wl)return Wl;try{let e=apollisStorage.getItem(Yae);if(e){let t=
     });
     if(mudou)window.__apollisSaveGroups(novos);
   }}catch(err){}
-  if(window.__apollisLimparColados)window.__apollisLimparColados(t);return nc(),{ok:!0,deleted:n}},async setEntryExclusion(e){let t=Fn(),a=e.scope==="investimento"?"excludedInvestimento":"excludedContaCorrente",ids=new Set(e.ids&&e.ids.length?e.ids:[e.id]),achados=0;/* Ocultar dentro de um filtro da Conta Corrente (v193) tira só
+  if(window.__apollisLimparConectados)window.__apollisLimparConectados(t);return nc(),{ok:!0,deleted:n}},async setEntryExclusion(e){let t=Fn(),a=e.scope==="investimento"?"excludedInvestimento":"excludedContaCorrente",ids=new Set(e.ids&&e.ids.length?e.ids:[e.id]),achados=0;/* Ocultar dentro de um filtro da Conta Corrente (v193) tira só
    daquele filtro e manda para Ocultos: guarda o filtro em
    ocultoNosFiltros, sem excluir da análise dos outros filtros.
    Mostrar dentro de um filtro traz de volta só nele; mostrar
@@ -7537,7 +7485,7 @@ for(let n of t.reconciliations){let tocou=!1;for(let r of n.entries){if(ids.has(
     if(e.excluded)r[a]=!0;else delete r[a];
     if(a==="excludedContaCorrente"&&!e.excluded)delete r.ocultoNosFiltros;
   }
-  achados++;tocou=!0}}if(tocou)Qi(n)}if(!achados)throw Error("Lançamento não encontrado. Atualize a página.");if(window.__apollisLimparColados)window.__apollisLimparColados(t);return{ok:!0,changed:achados}},async importEntries(e){let t=Fn(),a=Ws(t,e.reconciliationId);if(e.entries.length===0)throw Error("Nenhum lançamento para importar.");if(e.entries.length>20000)throw Error("Importação muito grande: cole no máximo 20.000 linhas por vez.");for(let n of e.entries){let novo={id:t.nextEntryId++,side:e.side,date:n.date,description:(n.description??"").trim().slice(0,300),amountCents:n.amountCents};if(n.anotacao&&String(n.anotacao).trim())novo.anotacao=String(n.anotacao).trim().slice(0,2000);a.entries.push(novo)}if(window.__apollisMemoriaAposAlimentar)window.__apollisMemoriaAposAlimentar(t);if(window.__apollisLimparColados)window.__apollisLimparColados(t);return Qi(a),{ok:!0,imported:e.entries.length}},async extractFile(e){if(e.dataBase64.length>21000000)throw Error("Arquivo muito grande: envie no máximo 15 MB.");return Gae({side:e.side,fileName:e.fileName,bytes:$ae(e.dataBase64)})},async setObservation(e){let t=Fn(),a=Ws(t,e.reconciliationId),n=e.text.trim();if(n.length>2000)throw Error("Observação muito longa (máximo 2.000 caracteres).");if(a.observations=a.observations.filter((r)=>r.date!==e.date),n)a.observations.push({date:e.date,text:n});return Qi(a),{ok:!0}},async setBalanceAnchor(e){
+  achados++;tocou=!0}}if(tocou)Qi(n)}if(!achados)throw Error("Lançamento não encontrado. Atualize a página.");if(window.__apollisLimparConectados)window.__apollisLimparConectados(t);return{ok:!0,changed:achados}},async importEntries(e){let t=Fn(),a=Ws(t,e.reconciliationId);if(e.entries.length===0)throw Error("Nenhum lançamento para importar.");if(e.entries.length>20000)throw Error("Importação muito grande: cole no máximo 20.000 linhas por vez.");for(let n of e.entries){let novo={id:t.nextEntryId++,side:e.side,date:n.date,description:(n.description??"").trim().slice(0,300),amountCents:n.amountCents};if(n.anotacao&&String(n.anotacao).trim())novo.anotacao=String(n.anotacao).trim().slice(0,2000);a.entries.push(novo)}if(window.__apollisMemoriaAposAlimentar)window.__apollisMemoriaAposAlimentar(t);if(window.__apollisLimparConectados)window.__apollisLimparConectados(t);return Qi(a),{ok:!0,imported:e.entries.length}},async extractFile(e){if(e.dataBase64.length>21000000)throw Error("Arquivo muito grande: envie no máximo 15 MB.");return Gae({side:e.side,fileName:e.fileName,bytes:$ae(e.dataBase64)})},async setObservation(e){let t=Fn(),a=Ws(t,e.reconciliationId),n=e.text.trim();if(n.length>2000)throw Error("Observação muito longa (máximo 2.000 caracteres).");if(a.observations=a.observations.filter((r)=>r.date!==e.date),n)a.observations.push({date:e.date,text:n});return Qi(a),{ok:!0}},async setBalanceAnchor(e){
   let t=Fn(),a=Ws(t,e.reconciliationId),r=e.entryId??null;
   let ano=anoDaConciliacao(a),data=e.date||"";
   /* v346: ajuste novo só onde ele pode existir — no ano
@@ -7603,7 +7551,7 @@ for(let n of t.reconciliations){let tocou=!1;for(let r of n.entries){if(ids.has(
    throw Error("Dia não encontrado. Atualize a página.");
  },async deleteInvestmentDays(e){let t=Fn(),a=new Set(e.ids),n=0;
   if(window.__apollisMemoriaAntesExcluir)
-    window.__apollisMemoriaAntesExcluir(t,a,"dias");for(let r of t.reconciliations){let s=r.investmentDays.length;if(r.investmentDays=r.investmentDays.filter((i)=>!a.has(i.id)),r.investmentDays.length!==s)n+=s-r.investmentDays.length,r.updatedAt=new Date().toISOString()}return nc(),{ok:!0,deleted:n}},/* v210: duplicar com edição — e.day traz os valores da janela e vale só para o novo dia; o original não é tocado. */async duplicateInvestmentDay(e){let t=Fn(),a=Ws(t,e.reconciliationId),n=a.investmentDays.find((s)=>s.id===e.id);if(!n)throw Error("Dia não encontrado. Atualize a página.");let r={...vf(n),...(e.day?vf(e.day):{}),id:t.nextInvestmentId++};delete r.unlocked;a.investmentDays.push(r);return Qi(a),{day:r}},async clearInvestment(e){let t=Fn(),a=Ws(t,e.reconciliationId);if(window.__apollisMemoriaAntesExcluir)window.__apollisMemoriaAntesExcluir(t,null,"dias");return a.investmentDays=[],Qi(a),{ok:!0}},async importInvestmentDays(e){let t=Fn(),a=Ws(t,e.reconciliationId);if(e.days.length===0)throw Error("Nenhum dia para importar.");if(e.days.length>20000)throw Error("Importação muito grande: importe no máximo 20.000 dias por vez.");let n=new Map;for(let r of e.days)n.set(r.date,r);for(let r of n.values()){let s=a.investmentDays.find((i)=>i.date===r.date);if(s)Object.assign(s,vf(r));else a.investmentDays.push({...vf(r),id:t.nextInvestmentId++})}if(window.__apollisMemoriaAposAlimentar)window.__apollisMemoriaAposAlimentar(t);return Qi(a),{ok:!0,imported:n.size}},async extractInvestmentFile(e){if(e.dataBase64.length>21000000)throw Error("Arquivo muito grande: envie no máximo 15 MB.");let t=await Wae({fileName:e.fileName,bytes:$ae(e.dataBase64)});return{...t,days:t.days.map((a)=>{let n={date:a.date};for(let r of H2)n[r]=a[r];return n})}}};function Qae(){let store=Fn();if(window.__apollisMemoriaCapturar)window.__apollisMemoriaCapturar(store);if(window.__apollisLimparColados)window.__apollisLimparColados(store);let g=window.__apollisLoadGroups?window.__apollisLoadGroups():[];let memoriaGrupos=window.__apollisLoadGroupMemory?window.__apollisLoadGroupMemory():[];if(window.__apollisMigrarGrupos)g=window.__apollisMigrarGrupos(g,store);let notas={};try{notas=JSON.parse(apollisStorage.getItem("conciliacoes-detalhado-anotacoes-v1")||"{}")}catch{}if(!notas||typeof notas!=="object"||Array.isArray(notas))notas={};store.exportedAt=new Date().toISOString();nc(1);let trocas=window.__apollisTrocasLoad?window.__apollisTrocasLoad():[];let colados=window.__apollisColadosLoad?window.__apollisColadosLoad():[];return JSON.stringify({app:"conciliacoes-arquivo-unico",exportedAt:store.exportedAt,store:store,groups:Array.isArray(g)?g:[],groupMemory:Array.isArray(memoriaGrupos)?memoriaGrupos:[],swaps:Array.isArray(trocas)?trocas:[],colados:Array.isArray(colados)?colados:[],detailedNotes:notas,companies:(()=>{try{let c=JSON.parse(apollisStorage.getItem("conciliacoes-empresas-v1")||"null");return c&&typeof c==="object"&&!Array.isArray(c)?c:null}catch{return null}})()},null,2)}function Jae(e){let t;try{t=JSON.parse(e)}catch{throw Error("Esse arquivo não é um backup válido das conciliações.")}let a=t?.store??t;if(!a||!Array.isArray(a.reconciliations))throw Error("Esse arquivo não é um backup válido das conciliações.");for(let i of a.reconciliations){if(typeof i?.id!=="number"||typeof i?.name!=="string"||!Array.isArray(i.entries))throw Error("Esse arquivo não é um backup válido das conciliações.");i.observations=Array.isArray(i.observations)?i.observations:[],i.balanceAnchors=Array.isArray(i.balanceAnchors)?i.balanceAnchors:[],i.investmentDays=Array.isArray(i.investmentDays)?i.investmentDays:[],i.createdAt=i.createdAt??new Date().toISOString(),i.updatedAt=i.updatedAt??new Date().toISOString()}let n=Math.max(0,...a.reconciliations.map((i)=>i.id)),r=Math.max(0,...a.reconciliations.flatMap((i)=>i.entries.map((l)=>l.id))),s=Math.max(0,...a.reconciliations.flatMap((i)=>i.investmentDays.map((l)=>l.id)));for(let i of a.reconciliations){for(let l of i.entries)delete l.unlocked;for(let l of i.investmentDays)delete l.unlocked}normalizarAnos(a,false);a.exportedAt=new Date().toISOString();a.version=1,a.nextRecId=Math.max(a.nextRecId??0,n+1),a.nextEntryId=Math.max(a.nextEntryId??0,r+1),a.nextInvestmentId=Math.max(a.nextInvestmentId??0,s+1),Wl=a;try{apollisStorage.setItem(Yae,JSON.stringify(a))}catch{throw Error("Não consegui salvar os dados importados neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}let gruposImportados=Array.isArray(t?.groups)?t.groups:(window.__apollisLoadGroups?window.__apollisLoadGroups():[]);if(window.__apollisMigrarGrupos)gruposImportados=window.__apollisMigrarGrupos(gruposImportados,a);if(window.__apollisRenumerarGruposColididos){let rr=window.__apollisRenumerarGruposColididos(gruposImportados,Array.isArray(t?.swaps)?t.swaps:null,t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes)?t.detailedNotes:null);gruposImportados=rr.groups;if(Array.isArray(t?.swaps))t.swaps=rr.swaps;if(t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes))t.detailedNotes=rr.notes}try{apollisStorage.setItem("conciliacoes-agrupamentos-v1",JSON.stringify(gruposImportados)),apollisStorage.setItem("conciliacoes-agrupamentos-recid-v1","1"),apollisStorage.setItem("conciliacoes-agrupamentos-memoria-v1",JSON.stringify(Array.isArray(t?.groupMemory)?t.groupMemory:[]))}catch{throw Error("Os dados foram importados, mas não consegui salvar os agrupamentos neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(t&&Array.isArray(t.swaps)){try{apollisStorage.setItem("conciliacoes-trocas-v1",JSON.stringify(t.swaps))}catch{throw Error("Os dados foram importados, mas não consegui salvar as trocas de pareamento neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(window.__apollisTrocasSave)window.__apollisTrocasSave(t.swaps)}if(t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes)){try{apollisStorage.setItem("conciliacoes-detalhado-anotacoes-v1",JSON.stringify(t.detailedNotes))}catch{throw Error("Os dados foram importados, mas não consegui salvar as anotações do DETALHADO neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}}if(t&&t.companies&&typeof t.companies==="object"&&!Array.isArray(t.companies)){try{apollisStorage.setItem("conciliacoes-empresas-v1",JSON.stringify(t.companies))}catch{throw Error("Os dados foram importados, mas não consegui salvar as empresas neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}}if(t&&Array.isArray(t.colados)){try{apollisStorage.setItem("conciliacoes-colados-v1",JSON.stringify(t.colados))}catch{throw Error("Os dados foram importados, mas não consegui salvar as ligações de sem par neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(window.__apollisColadosSave)window.__apollisColadosSave(t.colados)}if(window.__apollisLimparColados)window.__apollisLimparColados(a);try{repararEmpresasContas(a);completarContasNosAnos(a,(a.years||[]).filter((ano)=>ano<=new Date().getFullYear()));a.contasEmTodosAnosV337=true;apollisStorage.setItem(Yae,JSON.stringify(a))}catch{}if(window.__apollisSalvarOk)window.__apollisSalvarOk("dados");return a.reconciliations.length}var Gh={"deu-certo":"Pares",faltante:"Faltante",excedente:"Excedente","comp-valores":"CompValores"},_ve=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});function zt(e){return _ve.format((e===0?0:e)/100)}function ra(e){if(e===0)return"—";return zt(e)}
+    window.__apollisMemoriaAntesExcluir(t,a,"dias");for(let r of t.reconciliations){let s=r.investmentDays.length;if(r.investmentDays=r.investmentDays.filter((i)=>!a.has(i.id)),r.investmentDays.length!==s)n+=s-r.investmentDays.length,r.updatedAt=new Date().toISOString()}return nc(),{ok:!0,deleted:n}},/* v210: duplicar com edição — e.day traz os valores da janela e vale só para o novo dia; o original não é tocado. */async duplicateInvestmentDay(e){let t=Fn(),a=Ws(t,e.reconciliationId),n=a.investmentDays.find((s)=>s.id===e.id);if(!n)throw Error("Dia não encontrado. Atualize a página.");let r={...vf(n),...(e.day?vf(e.day):{}),id:t.nextInvestmentId++};delete r.unlocked;a.investmentDays.push(r);return Qi(a),{day:r}},async clearInvestment(e){let t=Fn(),a=Ws(t,e.reconciliationId);if(window.__apollisMemoriaAntesExcluir)window.__apollisMemoriaAntesExcluir(t,null,"dias");return a.investmentDays=[],Qi(a),{ok:!0}},async importInvestmentDays(e){let t=Fn(),a=Ws(t,e.reconciliationId);if(e.days.length===0)throw Error("Nenhum dia para importar.");if(e.days.length>20000)throw Error("Importação muito grande: importe no máximo 20.000 dias por vez.");let n=new Map;for(let r of e.days)n.set(r.date,r);for(let r of n.values()){let s=a.investmentDays.find((i)=>i.date===r.date);if(s)Object.assign(s,vf(r));else a.investmentDays.push({...vf(r),id:t.nextInvestmentId++})}if(window.__apollisMemoriaAposAlimentar)window.__apollisMemoriaAposAlimentar(t);return Qi(a),{ok:!0,imported:n.size}},async extractInvestmentFile(e){if(e.dataBase64.length>21000000)throw Error("Arquivo muito grande: envie no máximo 15 MB.");let t=await Wae({fileName:e.fileName,bytes:$ae(e.dataBase64)});return{...t,days:t.days.map((a)=>{let n={date:a.date};for(let r of H2)n[r]=a[r];return n})}}};function Qae(){let store=Fn();if(window.__apollisMemoriaCapturar)window.__apollisMemoriaCapturar(store);if(window.__apollisLimparConectados)window.__apollisLimparConectados(store);let g=window.__apollisLoadGroups?window.__apollisLoadGroups():[];let memoriaGrupos=window.__apollisLoadGroupMemory?window.__apollisLoadGroupMemory():[];if(window.__apollisMigrarGrupos)g=window.__apollisMigrarGrupos(g,store);let notas={};try{notas=JSON.parse(apollisStorage.getItem("conciliacoes-detalhado-anotacoes-v1")||"{}")}catch{}if(!notas||typeof notas!=="object"||Array.isArray(notas))notas={};store.exportedAt=new Date().toISOString();nc(1);let trocas=window.__apollisTrocasLoad?window.__apollisTrocasLoad():[];let conectados=window.__apollisConectadosLoad?window.__apollisConectadosLoad():[];return JSON.stringify({app:"conciliacoes-arquivo-unico",exportedAt:store.exportedAt,store:store,groups:Array.isArray(g)?g:[],groupMemory:Array.isArray(memoriaGrupos)?memoriaGrupos:[],swaps:Array.isArray(trocas)?trocas:[],conectados:Array.isArray(conectados)?conectados:[],detailedNotes:notas,companies:(()=>{try{let c=JSON.parse(apollisStorage.getItem("conciliacoes-empresas-v1")||"null");return c&&typeof c==="object"&&!Array.isArray(c)?c:null}catch{return null}})()},null,2)}function Jae(e){let t;try{t=JSON.parse(e)}catch{throw Error("Esse arquivo não é um backup válido das conciliações.")}let a=t?.store??t;if(!a||!Array.isArray(a.reconciliations))throw Error("Esse arquivo não é um backup válido das conciliações.");for(let i of a.reconciliations){if(typeof i?.id!=="number"||typeof i?.name!=="string"||!Array.isArray(i.entries))throw Error("Esse arquivo não é um backup válido das conciliações.");i.observations=Array.isArray(i.observations)?i.observations:[],i.balanceAnchors=Array.isArray(i.balanceAnchors)?i.balanceAnchors:[],i.investmentDays=Array.isArray(i.investmentDays)?i.investmentDays:[],i.createdAt=i.createdAt??new Date().toISOString(),i.updatedAt=i.updatedAt??new Date().toISOString()}let n=Math.max(0,...a.reconciliations.map((i)=>i.id)),r=Math.max(0,...a.reconciliations.flatMap((i)=>i.entries.map((l)=>l.id))),s=Math.max(0,...a.reconciliations.flatMap((i)=>i.investmentDays.map((l)=>l.id)));for(let i of a.reconciliations){for(let l of i.entries)delete l.unlocked;for(let l of i.investmentDays)delete l.unlocked}normalizarAnos(a,false);a.exportedAt=new Date().toISOString();a.version=1,a.nextRecId=Math.max(a.nextRecId??0,n+1),a.nextEntryId=Math.max(a.nextEntryId??0,r+1),a.nextInvestmentId=Math.max(a.nextInvestmentId??0,s+1),Wl=a;try{apollisStorage.setItem(Yae,JSON.stringify(a))}catch{throw Error("Não consegui salvar os dados importados neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}let gruposImportados=Array.isArray(t?.groups)?t.groups:(window.__apollisLoadGroups?window.__apollisLoadGroups():[]);if(window.__apollisMigrarGrupos)gruposImportados=window.__apollisMigrarGrupos(gruposImportados,a);if(window.__apollisRenumerarGruposColididos){let rr=window.__apollisRenumerarGruposColididos(gruposImportados,Array.isArray(t?.swaps)?t.swaps:null,t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes)?t.detailedNotes:null);gruposImportados=rr.groups;if(Array.isArray(t?.swaps))t.swaps=rr.swaps;if(t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes))t.detailedNotes=rr.notes}try{apollisStorage.setItem("conciliacoes-agrupamentos-v1",JSON.stringify(gruposImportados)),apollisStorage.setItem("conciliacoes-agrupamentos-recid-v1","1"),apollisStorage.setItem("conciliacoes-agrupamentos-memoria-v1",JSON.stringify(Array.isArray(t?.groupMemory)?t.groupMemory:[]))}catch{throw Error("Os dados foram importados, mas não consegui salvar os agrupamentos neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(t&&Array.isArray(t.swaps)){try{apollisStorage.setItem("conciliacoes-trocas-v1",JSON.stringify(t.swaps))}catch{throw Error("Os dados foram importados, mas não consegui salvar as trocas de pareamento neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(window.__apollisTrocasSave)window.__apollisTrocasSave(t.swaps)}if(t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes)){try{apollisStorage.setItem("conciliacoes-detalhado-anotacoes-v1",JSON.stringify(t.detailedNotes))}catch{throw Error("Os dados foram importados, mas não consegui salvar as anotações do DETALHADO neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}}if(t&&t.companies&&typeof t.companies==="object"&&!Array.isArray(t.companies)){try{apollisStorage.setItem("conciliacoes-empresas-v1",JSON.stringify(t.companies))}catch{throw Error("Os dados foram importados, mas não consegui salvar as empresas neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}}if(t&&Array.isArray(t.conectados)){try{apollisStorage.setItem("conciliacoes-conectados-v1",JSON.stringify(t.conectados))}catch{throw Error("Os dados foram importados, mas não consegui salvar as ligações de sem par neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(window.__apollisConectadosSave)window.__apollisConectadosSave(t.conectados)}else if(t&&Array.isArray(t.colados)){if(window.__apollisConectadosSave)window.__apollisConectadosSave([])}if(window.__apollisLimparConectados)window.__apollisLimparConectados(a);try{repararEmpresasContas(a);completarContasNosAnos(a,(a.years||[]).filter((ano)=>ano<=new Date().getFullYear()));a.contasEmTodosAnosV337=true;apollisStorage.setItem(Yae,JSON.stringify(a))}catch{}if(window.__apollisSalvarOk)window.__apollisSalvarOk("dados");return a.reconciliations.length}var Gh={"deu-certo":"Pares",faltante:"Faltante",excedente:"Excedente","comp-valores":"CompValores"},_ve=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});function zt(e){return _ve.format((e===0?0:e)/100)}function ra(e){if(e===0)return"—";return zt(e)}
 /* Valor em partes (sinal, cifrão e número): cifrão perto do
    número, cifrão embaixo de cifrão, vírgula embaixo de vírgula
    e sinal junto do cifrão ("-R$ 1.234,56", com o asterisco do
@@ -8968,52 +8916,36 @@ let C=anoRec?(CTodas||[]).filter((R)=>String(R.date).slice(0,4)===anoRec):CTodas
 let w=anoRec?(wTodos||[]).filter((R)=>!R.date||String(R.date).slice(0,4)===anoRec):wTodos;
 let x=anoRec?(xTodos||[]).filter((R)=>String(R.date).slice(0,4)===anoRec):xTodos;
 let v=m.filter((R)=>R.side==="santander"),k=m.filter((R)=>R.side==="acess"),kCM=m.filter((R)=>R.side==="acess-contamax"),T=cG(m,e),A=T.filter((R)=>R.status==="faltante"||R.status==="excedente").length,I=[{key:"conta-corrente",label:"CONTA CORRENTE",icon:y.jsx(Ad,{size:17,"aria-hidden":!0}),color:"var(--accent)"},{key:"investimento",label:"CONTAMAX",icon:y.jsx(jo,{size:17,"aria-hidden":!0}),color:"var(--comp)"}],J=[{key:"santander",label:"SANTANDER",icon:y.jsx(To,{size:17,"aria-hidden":!0}),color:"var(--santander)"},{key:"acess",label:"ACESS",icon:y.jsx(Al,{size:17,"aria-hidden":!0}),color:"var(--acess)"},{key:"conta-corrente",label:"CONCILIAÇÃO",icon:y.jsx(Ad,{size:17,"aria-hidden":!0}),color:"var(--accent)"}];return y.jsxs("div",{className:"pt-1 lg:pt-4",children:[y.jsxs("header",{className:"flex flex-wrap items-center gap-1.5",children:[y.jsx("div",{className:"rec-top-name min-w-0 flex-1",children:y.jsx("span",{className:"rec-name-text",children:p})})]}),y.jsx("div",{role:"tablist","aria-label":"Áreas da conciliação",className:"mt-4 grid grid-cols-2 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]",children:I.map((R)=>{let E=R.key==="conta-corrente"?(n==="santander"||n==="acess"||n==="conta-corrente"):n===R.key;return y.jsxs("button",{type:"button",role:"tab","aria-selected":E,onClick:()=>{if(R.key==="conta-corrente"){if(!(n==="santander"||n==="acess"||n==="conta-corrente"))r(ccTab)}else r(R.key)},className:`flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-2 text-center text-[11px] font-bold leading-tight tracking-tight transition-colors sm:flex-row sm:gap-2 sm:px-1 sm:text-sm sm:tracking-wide ${E?"text-white":"text-[var(--dim)] hover:bg-[var(--surface-alt)]"}`,style:E?{backgroundColor:R.color}:void 0,children:[y.jsxs("span",{className:"flex min-w-0 items-center justify-center gap-1",children:[y.jsx("span",{className:"inline-flex shrink-0",children:R.icon}),y.jsx("span",{className:"min-w-0 break-words",children:R.label})]}),R.badge&&y.jsx("span",{className:`rounded-full px-1.5 py-px text-[11px] font-bold ${E?"bg-white/25 text-white":"bg-[var(--surface-alt)] text-[var(--dim)]"}`,children:R.badge})]},R.key)})}),(n==="santander"||n==="acess"||n==="conta-corrente")&&y.jsx("div",{role:"tablist","aria-label":"Divisões da conta corrente",className:"mt-3 grid grid-cols-3 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]",children:J.map((R)=>{let E=n===R.key;return y.jsxs("button",{type:"button",role:"tab","aria-selected":E,onClick:()=>r(R.key),className:`flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-2 text-center text-[11px] font-bold leading-tight tracking-tight transition-colors sm:flex-row sm:gap-2 sm:px-1 sm:text-sm sm:tracking-wide ${E?"text-white":"text-[var(--dim)] hover:bg-[var(--surface-alt)]"}`,style:E?{backgroundColor:R.color}:void 0,children:[y.jsxs("span",{className:"flex min-w-0 items-center justify-center gap-1",children:[y.jsx("span",{className:"inline-flex shrink-0",children:R.icon}),y.jsx("span",{className:"min-w-0 break-words",children:R.label})]}),R.badge&&y.jsx("span",{className:`rounded-full px-1.5 py-px text-[11px] font-bold ${E?"bg-white/25 text-white":"bg-[var(--surface-alt)] text-[var(--dim)]"}`,children:R.badge})]},R.key)})}),y.jsxs("div",{className:"mt-4",children:[n==="santander"&&y.jsx(fne,{reconciliationId:e,side:"santander",entries:v,allEntries:m,anchors:w,year:recYear}),n==="acess"&&y.jsx(fne,{reconciliationId:e,side:"acess",entries:k,allEntries:m,anchors:w,year:recYear}),n==="conta-corrente"&&y.jsx(Qve,{reconciliationId:e,name:p,entries:m,observations:C,anchors:w,onGoToSide:(R)=>r(R)}),n==="investimento"&&y.jsx(n7e,{reconciliationId:e,name:p,days:x,acessEntries:kCM,anchors:w,year:recYear,onGoToSide:(R)=>r(R)})]})]})}function B3({message:e,confirmLabel:t,pending:a,onCancel:n,onConfirm:r,tom:tom,extra}){return y.jsx("div",{role:"alertdialog","aria-modal":!0,"aria-label":e,className:"confirm-excluir-overlay",onClick:(ev)=>{if(ev.target===ev.currentTarget&&!a)n()},onKeyDown:(ev)=>{if(ev.key==="Escape"&&!a)n()},children:y.jsxs("div",{className:"confirm-excluir-box",children:[y.jsx("p",{className:"confirm-excluir-texto",children:e}),extra||null,y.jsxs("div",{className:"confirm-excluir-acoes",children:[y.jsx("button",{type:"button",autoFocus:!0,onClick:n,disabled:a,className:"flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-60",children:"Cancelar"}),y.jsx("button",{type:"button",onClick:r,disabled:a,className:"flex-1 rounded-lg "+(tom==="normal"?"bg-[var(--accent)]":"bg-[var(--faltante)]")+" px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-60",children:a?(t==="Duplicar"?"Duplicando…":t==="Excluir"?"Excluindo…":t+"…"):t})]})]})})}
-/* Copiar ou colar lançamento (v374): janela curta do sem par.
-   Santander da Conta Corrente: "Copiar lançamento" (como
-   sempre, com a confirmação de antes) ou "Colar lançamento"
-   (escolher um sem par solto do outro lado, mesmo dia, para
-   ficar na mesma linha). ACESS e ContaMax, onde copiar não
-   existe: só "Colar lançamento". Sem candidato, diz curto que
-   não há lançamento para colar. */
-function janelaCopiarColar({etapa,podeCopiar,aoCopiar,candidatos,aoAbrirLista,aoColar,aoCancelar,inverterValor}){
-  let lista=etapa==="lista";
+/* Conectar lançamento (v375, desenho final dele): janela
+   curta da caixa "Conectar lançamento" do ACESS sem par da
+   Conta Corrente. Lista só os Santander sem par soltos do
+   mesmo dia, ainda sem conexão, para ele escolher qual fica
+   na mesma linha daquele ACESS. Sem candidato, diz curto que
+   não há lançamento para conectar. */
+function janelaConectarLancamento({candidatos,aoConectar,aoCancelar}){
   return y.jsx("div",{role:"dialog","aria-modal":!0,
-    "aria-label":lista||!podeCopiar?"Colar lançamento":"Copiar ou colar lançamento",
+    "aria-label":"Conectar lançamento",
     className:"confirm-excluir-overlay",
     onClick:(ev)=>{if(ev.target===ev.currentTarget)aoCancelar()},
     onKeyDown:(ev)=>{if(ev.key==="Escape")aoCancelar()},
-    children:y.jsxs("div",{className:"confirm-excluir-box janela-colar-box",children:[
+    children:y.jsxs("div",{className:"confirm-excluir-box janela-conectar-box",children:[
       y.jsx("p",{className:"confirm-excluir-texto",
-        children:lista||!podeCopiar?"Colar lançamento":"Copiar ou colar lançamento"}),
-      lista
-        ? (candidatos.length
-          ? y.jsx("div",{className:"janela-colar-lista",children:
-              candidatos.map((u)=>y.jsxs("button",{type:"button",
-                className:"janela-colar-item",
-                "aria-label":"Colar lançamento: "+(u.description||"lançamento")+" "+ra(inverterValor?-u.amountCents:u.amountCents),
-                onClick:(ev)=>{ev.stopPropagation();aoColar(u)},
-                children:[
-                  y.jsxs("span",{className:"jc-desc",children:[
-                    y.jsx("span",{className:"mr-2 whitespace-nowrap text-xs tabular-nums text-[var(--dim)]",children:D3(u.date)}),
-                    u.description||"—"]}),
-                  y.jsx("span",{className:`val-conc shrink-0 font-medium tabular-nums ${(inverterValor?-u.amountCents:u.amountCents)<0?"text-[var(--faltante)]":"text-[var(--ok)]"}`,
-                    children:valorAlinhado(inverterValor?-u.amountCents:u.amountCents,!1,!0)})
-                ]},u.id))})
-          : y.jsx("p",{className:"janela-colar-vazio",
-              children:"Nenhum lançamento para colar."}))
-        : y.jsxs("div",{className:"janela-colar-opcoes",children:[
-            podeCopiar&&y.jsx("button",{type:"button",
-              className:"janela-colar-opcao",
-              onClick:(ev)=>{ev.stopPropagation();aoCopiar()},
-              children:"Copiar lançamento"}),
-            candidatos.length
-              ? y.jsx("button",{type:"button",
-                  className:"janela-colar-opcao",
-                  onClick:(ev)=>{ev.stopPropagation();aoAbrirLista()},
-                  children:"Colar lançamento"})
-              : y.jsx("p",{className:"janela-colar-vazio",
-                  children:"Nenhum lançamento para colar."})
-          ]}),
+        children:"Conectar lançamento"}),
+      candidatos.length
+        ? y.jsx("div",{className:"janela-conectar-lista",children:
+            candidatos.map((u)=>y.jsxs("button",{type:"button",
+              className:"janela-conectar-item",
+              "aria-label":"Conectar lançamento: "+(u.description||"lançamento")+" "+ra(u.amountCents),
+              onClick:(ev)=>{ev.stopPropagation();aoConectar(u)},
+              children:[
+                y.jsxs("span",{className:"jc-desc",children:[
+                  y.jsx("span",{className:"mr-2 whitespace-nowrap text-xs tabular-nums text-[var(--dim)]",children:D3(u.date)}),
+                  u.description||"—"]}),
+                y.jsx("span",{className:`val-conc shrink-0 font-medium tabular-nums ${u.amountCents<0?"text-[var(--faltante)]":"text-[var(--ok)]"}`,
+                  children:valorAlinhado(u.amountCents,!1,!0)})
+              ]},u.id))})
+        : y.jsx("p",{className:"janela-conectar-vazio",
+            children:"Nenhum lançamento para conectar."}),
       y.jsx("div",{className:"confirm-excluir-acoes",children:
         y.jsx("button",{type:"button",autoFocus:!0,
           onClick:aoCancelar,
@@ -11545,23 +11477,23 @@ y.jsx("tr",{onClick:r,tabIndex:0,role:"button",
 n&&y.jsx("tr",{className:"dia-detalhe-cc border-t border-[var(--border)] bg-[var(--surface-alt)]",children:y.jsx("td",{colSpan:12,className:"px-4 py-3",children:y.jsx(wne,{row:e,reconciliationId:a,filtroAtual:filtroAtual,busca:busca,valorCent:valorCent,valorCentFim:valorCentFim})})})
 ]})}
 function wne({row:e,reconciliationId,filtroAtual,busca,valorCent,valorCentFim,semCartoes}){
-/* Copiar ou colar lançamento (v171; v374, pedido dele com
-   print): lançamento Santander sem par ganha, do lado ACESS, a
-   caixa "Copiar ou colar lançamento". Copiar é como sempre:
-   confirmando em "Copiar lançamento no ACESS?" — só isso, sem
-   texto de orientação — entra no ACESS um lançamento idêntico
-   (mesma data, histórico e valor); se o sem par for um
-   agrupamento, copia cada lançamento do grupo separadamente.
-   Colar escolhe um sem par solto do ACESS, mesmo dia, para
-   ficar na mesma linha aqui e no DETALHADO, sem virar par.
-   Sem par do ACESS ganha, do lado Santander, a caixa "Colar
-   lançamento" quando há Santander sem par solto para colar
-   (copiar para o Santander não existe). Agrupado não cola. */
+/* Copiar e conectar lançamento (v171; v375, desenho final
+   dele): só na Conta Corrente. Santander sem par ganha, do
+   lado ACESS, a caixa "Copiar lançamento", exatamente como
+   era antes da v374: confirmando em "Copiar lançamento no
+   ACESS?" — só isso, sem texto de orientação — entra no ACESS
+   um lançamento idêntico (mesma data, histórico e valor); se
+   o sem par for um agrupamento, copia cada lançamento do
+   grupo separadamente. ACESS sem par ganha, do lado
+   Santander, a caixa "Conectar lançamento": escolhe um
+   Santander sem par solto do mesmo dia para ficar na mesma
+   linha aqui e no DETALHADO da Conta Corrente, sem virar
+   par. Agrupado não conecta. */
 let inv=ps(),[copiar,setCopiar]=De.useState(null),
 [erroCopiar,setErroCopiar]=De.useState(""),
 [grupoEditar,setGrupoEditar]=De.useState(null),
-[escolhaColar,setEscolhaColar]=De.useState(null),
-[coladosVer,setColadosVer]=De.useState(0);
+[escolhaConectar,setEscolhaConectar]=De.useState(null),
+[conectadosVer,setConectadosVer]=De.useState(0);
 let copiarMut=nn({mutationFn:(u)=>{
     let comps=u.__components&&u.__components.length?u.__components:[u];
     if(comps.length===1)return an.addEntry({reconciliationId:reconciliationId,side:"acess",date:comps[0].date,description:comps[0].description,amountCents:comps[0].amountCents});
@@ -11669,37 +11601,37 @@ let item=(u,extra)=>{
     ]})
   ]},u.id);
 };
-/* Colados do dia (v374): ligação guardada entre um Santander
-   sem par solto e um ACESS sem par solto. Candidatos para
-   colar são os sem par soltos do dia inteiro, ainda sem
-   ligação; a linha ligada só aparece com os dois na tela
+/* Conectados do dia (v375): ligação guardada, com a marca
+   origem "conectar", entre um ACESS sem par solto e um
+   Santander sem par solto. Candidatos para conectar são os
+   Santander sem par soltos do dia inteiro, ainda sem
+   conexão; a linha ligada só aparece com os dois na tela
    (pesquisa mostra só o pesquisado). */
 let baseDivSant=n?[]:e.santanderSemPar,
 baseDivAcess=n?[]:e.acessSemPar;
-let ligacoesColar=(window.__apollisColadosLoad
-  ?window.__apollisColadosLoad(reconciliationId):[])
-  .filter((c)=>c&&c.area==="conta"&&c.date===e.date);
-let coladoPorSant={},coladoPorAcess={};
-ligacoesColar.forEach((c)=>{
+let ligacoesConectar=(window.__apollisConectadosLoad
+  ?window.__apollisConectadosLoad(reconciliationId):[])
+  .filter((c)=>c&&c.area==="conta"&&
+    c.origem==="conectar"&&c.date===e.date);
+let conectadoPorSant={},conectadoPorAcess={};
+ligacoesConectar.forEach((c)=>{
   let se=baseDivSant.find((u)=>u.id===c.santId&&!u.__groupId);
   let ae=baseDivAcess.find((u)=>u.id===c.acessId&&!u.__groupId);
-  if(se&&ae&&!coladoPorSant[se.id]&&!coladoPorAcess[ae.id]){
-    coladoPorSant[se.id]=ae;
-    coladoPorAcess[ae.id]=se;
+  if(se&&ae&&!conectadoPorSant[se.id]&&!conectadoPorAcess[ae.id]){
+    conectadoPorSant[se.id]=ae;
+    conectadoPorAcess[ae.id]=se;
   }
 });
 let candidatosSant=baseDivSant.filter(
-  (u)=>!u.__groupId&&!coladoPorSant[u.id]);
-let candidatosAcess=baseDivAcess.filter(
-  (u)=>!u.__groupId&&!coladoPorAcess[u.id]);
-let botaoDescolar=(se,ae)=>y.jsx("button",{type:"button",
-  className:"descolar-btn",
-  "aria-label":"Descolar lançamento: "+(ae.description||"lançamento"),
+  (u)=>!u.__groupId&&!conectadoPorSant[u.id]);
+let botaoDesconectar=(se,ae)=>y.jsx("button",{type:"button",
+  className:"desconectar-btn",
+  "aria-label":"Desconectar lançamento: "+(ae.description||"lançamento"),
   onClick:(ev)=>{ev.preventDefault();ev.stopPropagation();
-    if(window.__apollisDescolar)
-      window.__apollisDescolar(reconciliationId,"conta",se.id,ae.id);
-    setColadosVer((v)=>v+1);},
-  children:"Descolar"});
+    if(window.__apollisDesconectar)
+      window.__apollisDesconectar(reconciliationId,se.id,ae.id);
+    setConectadosVer((v)=>v+1);},
+  children:"Desconectar"});
 let stack=(list,sideName,sideColor,emptyText)=>list.length===0
   ?(semCartoes?null:y.jsxs("p",{className:"mt-1.5 text-sm text-[var(--dim)]",children:[emptyText]}))
   :y.jsx("div",{className:"day-pair-stack",children:list.map((u)=>item(u))});
@@ -11718,68 +11650,60 @@ return y.jsxs("div",{children:[
   (compSant.length>0||compAcess.length>0)&&group("Compensação / agrupamento","var(--excedente)",compSant,compAcess,"— nenhum item de compensação neste lado"),
   /* Sem par linha a linha (não duas pilhas lado a lado): assim
      nenhum sem par fica ao lado de outro sem par que não tem nada
-     a ver com ele — exceto o que ele mesmo colou (v374), que
-     fica ligado na mesma linha, com "Descolar". Santander sem
-     par: caixa "Copiar ou colar lançamento" do lado ACESS,
-     conectada a ele. ACESS sem par: caixa "Colar lançamento"
-     do lado Santander, quando há candidato. */
+     a ver com ele — exceto o que ele mesmo conectou (v375), que
+     fica ligado na mesma linha, com "Desconectar". Santander
+     sem par: caixa "Copiar lançamento" do lado ACESS, conectada
+     a ele, como antes da v374. ACESS sem par: caixa "Conectar
+     lançamento" do lado Santander, conectada a ele, quando há
+     Santander sem par solto para escolher; sem candidato ou
+     agrupado, só o espaço vazio do lado Santander. */
   (divSant.length>0||divAcess.length>0)&&y.jsxs("div",{className:"day-pair-group",children:[
     !semCartoes&&y.jsxs("h5",{className:"day-pair-group-title",style:{color:"var(--faltante)"},children:["Sem par"," · ",divSant.length+divAcess.length]}),
     erroCopiar&&y.jsx("p",{role:"alert",className:"mb-2 rounded-lg bg-[var(--faltante-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--faltante)]",children:erroCopiar}),
     y.jsxs("div",{className:"day-pair-list",children:[
       ...divSant.map((u)=>{
-        let parColado=coladoPorSant[u.id];
-        if(parColado&&divAcess.some((x)=>x.id===parColado.id))
+        let parConectado=conectadoPorSant[u.id];
+        if(parConectado&&divAcess.some((x)=>x.id===parConectado.id))
           return y.jsxs("div",{className:"day-pair-row",children:[
             item(u),
-            item(parColado,botaoDescolar(u,parColado))
-          ]},"colado-"+u.id+"-"+parColado.id);
+            item(parConectado,botaoDesconectar(u,parConectado))
+          ]},"conectado-"+u.id+"-"+parConectado.id);
         return y.jsxs("div",{className:"day-pair-row",children:[
           item(u),
           y.jsx("button",{type:"button",className:"copiar-lanc-btn",
             disabled:copiarMut.isPending,
-            "aria-label":"Copiar ou colar lançamento: "+(u.description||"lançamento")+" "+ra(u.amountCents),
+            "aria-label":"Copiar lançamento: "+(u.description||"lançamento")+" "+ra(u.amountCents),
             onClick:(ev)=>{ev.stopPropagation();setErroCopiar("");
-              setEscolhaColar({entry:u,side:"santander",etapa:"opcoes"})},
-            children:"Copiar ou colar lançamento"})
+              setCopiar(u)},
+            children:"Copiar lançamento"})
         ]},"copiar-"+u.id);
       }),
       ...divAcess.filter((u)=>{
-        let se=coladoPorAcess[u.id];
+        let se=conectadoPorAcess[u.id];
         return !(se&&divSant.some((x)=>x.id===se.id));
       }).map((u)=>y.jsxs("div",{className:"day-pair-row",children:[
-        (!u.__groupId&&candidatosSant.length)
-          ? y.jsx("button",{type:"button",
-              className:"copiar-lanc-btn colar-sant",
-              "aria-label":"Colar lançamento: "+(u.description||"lançamento")+" "+ra(u.amountCents),
-              onClick:(ev)=>{ev.stopPropagation();setErroCopiar("");
-                setEscolhaColar({entry:u,side:"acess",etapa:"lista"})},
-              children:"Colar lançamento"})
+        !u.__groupId&&!conectadoPorAcess[u.id]&&candidatosSant.length
+          ? y.jsx("button",{type:"button",className:"conectar-lanc-btn",
+              "aria-label":"Conectar lançamento: "+(u.description||"lançamento")+" "+ra(u.amountCents),
+              onClick:(ev)=>{ev.stopPropagation();
+                setEscolhaConectar({entry:u})},
+              children:"Conectar lançamento"})
           : y.jsx("div",{className:"day-pair-vazio","aria-hidden":!0}),
         item(u)
       ]},"sem-par-acess-"+u.id))
     ]})
   ]},"Sem par"),
-  escolhaColar&&y.jsx(janelaCopiarColar,{
-    etapa:escolhaColar.etapa,
-    podeCopiar:escolhaColar.side==="santander",
-    candidatos:escolhaColar.entry.__groupId?[]
-      :(escolhaColar.side==="santander"
-        ?candidatosAcess:candidatosSant),
-    aoCopiar:()=>{let u=escolhaColar.entry;
-      setEscolhaColar(null);setCopiar(u);},
-    aoAbrirLista:()=>setEscolhaColar(
-      {...escolhaColar,etapa:"lista"}),
-    aoColar:(outro)=>{
-      let u=escolhaColar.entry;
-      let se=escolhaColar.side==="santander"?u:outro;
-      let ae=escolhaColar.side==="santander"?outro:u;
-      if(window.__apollisColar)
-        window.__apollisColar(reconciliationId,"conta",
-          e.date,se.id,ae.id);
-      setEscolhaColar(null);
-      setColadosVer((v)=>v+1);},
-    aoCancelar:()=>setEscolhaColar(null)}),
+  escolhaConectar&&y.jsx(janelaConectarLancamento,{
+    candidatos:escolhaConectar.entry.__groupId?[]
+      :candidatosSant,
+    aoConectar:(outro)=>{
+      let u=escolhaConectar.entry;
+      if(window.__apollisConectar)
+        window.__apollisConectar(reconciliationId,
+          e.date,outro.id,u.id);
+      setEscolhaConectar(null);
+      setConectadosVer((v)=>v+1);},
+    aoCancelar:()=>setEscolhaConectar(null)}),
   copiar&&y.jsx(B3,{message:"Copiar lançamento no ACESS?",confirmLabel:"Copiar",tom:"normal",pending:copiarMut.isPending,onCancel:()=>setCopiar(null),onConfirm:()=>copiarMut.mutate(copiar)}),
   grupoEditar&&y.jsx(B3,{message:"Excluir do grupo?",confirmLabel:"Excluir",tom:"normal",extra:y.jsxs("p",{className:"confirm-excluir-texto",children:["Total antes: ",y.jsx("strong",{children:zt(grupoEditar.grupo.amountCents)}),y.jsx("br",{}),"Total depois: ",y.jsx("strong",{children:zt(grupoEditar.grupo.amountCents-grupoEditar.entry.amountCents)}),grupoEditar.grupo.__components.length<=2?y.jsxs(y.Fragment,{children:[y.jsx("br",{}),"O agrupamento se desfaz."]}):null]}),onCancel:()=>setGrupoEditar(null),onConfirm:()=>{if(window.__apollisEditarGrupo)window.__apollisEditarGrupo(grupoEditar.grupo.__groupId,reconciliationId,grupoEditar.entry.id);setGrupoEditar(null);if(window.__apollisAtualizar)window.__apollisAtualizar();}}),
   exclTotal>0&&group("Ocultos","var(--dim)",exclSant,exclAcess,"— nenhum valor oculto neste lado"),
@@ -12604,7 +12528,7 @@ if(qSantInv===0||qAcessInv===0){
     y.jsx("p",{className:"conc-vazia-aviso",children:qSantInv===0&&qAcessInv===0?"Não há lançamento no Santander nem no ACESS.":qSantInv===0?"Não há lançamento no Santander.":"Não há lançamento no ACESS."})
   ]});
 }
-return y.jsxs("div",{ref:ultimoRootRef,children:[/* v209: sem a caixa no topo avisando o lado que falta; embaixo, no detalhe do dia, ja tem o aviso com o valor. */y.jsx("div",{className:"mt-3 flex flex-wrap items-center gap-2",children:T.map((A)=>{let I=s===A.key;return y.jsxs("button",{type:"button","aria-pressed":I,onClick:()=>{i(A.key)},className:"rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors",style:I?{backgroundColor:A.color??"var(--accent)",borderColor:A.color??"var(--accent)",color:"#fff"}:{backgroundColor:A.soft??"var(--surface)",borderColor:"var(--border)",color:A.color??"var(--text)"},children:[A.label," · ",A.count]},A.key)})}),y.jsxs("div",{className:"mt-3 flex flex-wrap items-center gap-2 linha-filtros",children:[y.jsxs("div",{className:"relative busca-curta",children:[y.jsx(Li,{size:15,"aria-hidden":!0,className:"pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--dim)]"}),y.jsx("input",{"aria-label":"Buscar na conciliação do investimento por data, status ou histórico",value:l,onChange:(A)=>{o(A.target.value)},placeholder:"Buscar por data, status ou histórico…",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--comp)]"})]}),y.jsx(periodoFiltro,{inicio:dataIni,fim:dataFim,aoMudar:(ini,fim)=>{setDataIni(ini);setDataFim(fim)}}),y.jsx(caixaValorBusca,{valor:valorTxt,setValor:setValorTxt,centavos:valorCent,setCentavos:setValorCent,rotulo:"Pesquisar pelo valor inicial na conciliação da ContaMax"}),y.jsx(caixaValorBusca,{valor:valorTxtFim,setValor:setValorTxtFim,centavos:valorCentFim,setCentavos:setValorCentFim,tipo:"final",rotulo:"Pesquisar pelo valor final na conciliação da ContaMax"}),y.jsx("button",{type:"button",disabled:x.length===0&&!botaoUltimo.noUltimo,onClick:botaoUltimo.alternarUltimo,className:"ultimo-lanc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:botaoUltimo.rotuloUltimo})]}),/* v328 (pedido dele, com print): na Conciliação ContaMax os totais são DIF APLICAÇÃO e DIF RESGATE, não DIF CRED/DEB (esses ficam só na Conta Corrente). Aplicação = -application.dif e resgate = -redemption.dif, o mesmo sinal da linha DIF do mês/dia e da exportação; antes aplicação estava no DIF DEB e resgate no DIF CRED. */(()=>{let difAplicacao=-m.reduce((S,R)=>S+R.application.dif,0),difResgate=-m.reduce((S,R)=>S+R.redemption.dif,0),ultimo=m.length?m[m.length-1]:null,saldoSant=null;for(let R of m)if(R.day)saldoSant=R.day.availableBalanceCents;let difSaldo=ultimo&&saldoSant!==null?ultimo.saldoAcess-saldoSant:null;return m.length===0?null:y.jsxs("p",{className:"dif-totais-contamax",children:["DIF APLICAÇÃO total"," ",y.jsx("strong",{className:difAplicacao===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:zt(difAplicacao)})," ","· DIF RESGATE total"," ",y.jsx("strong",{className:difResgate===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:zt(difResgate)})," ","· DIF SALDO total"," ",y.jsx("strong",{className:difSaldo===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:difSaldo===null?"—":zt(difSaldo)})]})})(),m.length===0?null:y.jsxs(y.Fragment,{children:[y.jsx("div",{className:"mt-2 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]",children:y.jsx("div",{className:"overflow-x-auto tbl-scroll",tabIndex:0,children:y.jsxs("table",{className:"conc-table conc-invest-table w-full min-w-[1020px] border-collapse text-sm",children:[y.jsxs("tbody",{children:[vMostradosInvest.map((A,idx)=>{let mes=A.date.slice(0,7),primeiro=idx===0||vMostradosInvest[idx-1].date.slice(0,7)!==mes,aberto=!!mesesAbertos[mes],diasMes=xMostrados.filter((R)=>R.date.slice(0,7)===mes),qApp=diasMes.filter((R)=>R.application.expected!==0).length,totApp=diasMes.reduce((S,R)=>S+R.application.expected,0),qRed=diasMes.filter((R)=>R.redemption.expected!==0).length,totRed=diasMes.reduce((S,R)=>S+R.redemption.expected,0),qAppAcess=diasMes.reduce((S,R)=>S+R.application.matched.length+R.application.extras.length,0),totAppAcess=diasMes.reduce((S,R)=>S+R.application.acessTotal,0),qRedAcess=diasMes.reduce((S,R)=>S+R.redemption.matched.length+R.redemption.extras.length,0),totRedAcess=diasMes.reduce((S,R)=>S+R.redemption.acessTotal,0),difApp=diasMes.reduce((S,R)=>S+R.application.dif,0),difRed=diasMes.reduce((S,R)=>S+R.redemption.dif,0),saldoFinal=(saldoMesSemFiltroInvest[mes]||{}).acess??0,saldoSantMes=(saldoMesSemFiltroInvest[mes]||{}).sant??null,difSaldoMes=saldoSantMes==null?null:saldoFinal-saldoSantMes,nomesMes=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"],cabMes=!semCartoes&&primeiro?y.jsxs("tr",{className:"cursor-pointer mes-cartao",...attrsSelecao("conc-invest","mes",mes,false,false),onClick:()=>filtroMeses.alternarMes(mes),children:[y.jsx("td",{colSpan:6,style:{background:"var(--surface-alt)",fontWeight:600,padding:"10px 12px",borderRadius:16,border:"1px solid var(--border)",boxShadow:"0 1px 4px rgba(0,0,0,.08)"},children:y.jsxs("div",{style:{display:"flex",alignItems:"center",gap:10},children:[y.jsxs("div",{className:"conc-linhas",style:{flex:"1 1 auto",minWidth:0},children:[cabecalhoConc([y.jsx("span",{className:"conc-cab-seta","aria-hidden":!0,children:aberto?"▼":"▶"}),tituloMesConc(mes,anoBaseInvest,nomesMes)],["Aplicação","Resgate","Saldo final"],GRADE_INV_MES,8),linhaMesInvest("SANTANDER",qApp,totApp,qRed,totRed,saldoSantMes),linhaMesInvest("ACESS",qAppAcess,totAppAcess,qRedAcess,totRedAcess,saldoFinal),linhaMesInvest("DIF",qAppAcess-qApp,difApp,qRedAcess-qRed,difRed,difSaldoMes,!0,!1,notaDifSaldoInvest(difSaldoMes,(saldoMesSemFiltroInvest[mes]||{}).dia,jurosAcumPorDataInvest[((saldoMesSemFiltroInvest[mes]||{}).dia||{}).date]))]}),resultadosMesInvest(diasMes)]})})]}):null;if(diasLote&&!diasLote.has(A.date))return null;if(semCartoes)return y.jsx("tr",{className:"border-t border-[var(--border)] bg-[var(--surface-alt)]",children:y.jsx("td",{colSpan:6,className:"px-4 py-3",children:y.jsx(une,{row:A,reconciliationId:recId,busca:l,valorCent:valorCent,valorCentFim:valorCentFim,semCartoes:true})})},A.date+"-detail");if(!aberto)return y.jsx(De.Fragment,{children:cabMes},A.date);let I=A.status!=="deu-certo",R=!!diasAbertos[A.date],qAppSant=A.application.expected!==0?1:0,qRedSant=A.redemption.expected!==0?1:0,qAppDia=A.application.matched.length+A.application.extras.length,qRedDia=A.redemption.matched.length+A.redemption.extras.length,saldoSant=A.day?A.day.availableBalanceCents:null,difSaldoDia=saldoSant==null?null:A.saldoAcess-saldoSant;return y.jsxs(De.Fragment,{children:[cabMes,y.jsx("tr",{onClick:()=>filtroMeses.alternarDia(A.date),tabIndex:0,role:"button","aria-expanded":R,"aria-label":`${R?"Fechar":"Ver"} lançamentos ACESS de ${vt(A.date)}`,onKeyDown:(ev)=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();filtroMeses.alternarDia(A.date)}},"data-ultimo-lancamento":ultimoDiaFiltroInvest&&A.date===ultimoDiaFiltroInvest.date?"1":undefined,...attrsSelecao("conc-invest","dia",A.date,false,false),className:"cursor-pointer dia-cartao-invest"+(I?" dia-divergente":" dia-exato"),children:y.jsx("td",{colSpan:6,style:{background:I?V2[A.status].soft:"var(--surface)",border:"1px solid var(--border)",borderRadius:16,padding:"8px 12px"},children:y.jsxs("div",{style:{display:"flex",alignItems:"center",gap:10},children:[y.jsxs("div",{className:"conc-linhas",style:{flex:"1 1 auto",minWidth:0},children:[cabecalhoConc([D3(A.date),y.jsx("span",{className:"conc-cab-semana",children:"· "+Ji(A.date)}) /* v212: selo "sem Santander" saiu (desnecessário e sobrepunha "Aplicação" no cartão do dia). */],["Aplicação","Resgate","Saldo final"],GRADE_INV_DIA,8,"dia-data-cc"),linhaMesInvest("SANTANDER",qAppSant,A.application.expected,qRedSant,A.redemption.expected,saldoSant,!1,!0),linhaMesInvest("ACESS",qAppDia,A.application.acessTotal,qRedDia,A.redemption.acessTotal,A.saldoAcess,!1,!0),linhaMesInvest("DIF",qAppDia-qAppSant,A.application.dif,qRedDia-qRedSant,A.redemption.dif,difSaldoDia,!0,!0,notaDifSaldoInvest(difSaldoDia,A.day,jurosAcumPorDataInvest[A.date]))]}),resultadosMesInvest([A])]})})}),R&&y.jsx("tr",{className:"border-t border-[var(--border)] bg-[var(--surface-alt)]",children:y.jsx("td",{colSpan:6,className:"px-4 py-3",children:y.jsx(une,{row:A,reconciliationId:recId,busca:l,valorCent:valorCent,valorCentFim:valorCentFim})})},`${A.date}-detail`)]},A.date)}),v.length===0&&y.jsx("tr",{children:y.jsx("td",{colSpan:6,className:"px-4 py-10 text-center text-[var(--dim)]",children:"Nenhum dia com esse filtro."})})]})]})})}),lotes.temMais&&y.jsx("div",{ref:lotes.sentinelaRef,"aria-hidden":true,style:{height:1}})]})]})}function une({row:e,reconciliationId,busca,valorCent,valorCentFim,semCartoes}){let[grupoEditar,setGrupoEditar]=De.useState(null),[escolhaColarInvest,setEscolhaColarInvest]=De.useState(null),[coladosVerInvest,setColadosVerInvest]=De.useState(0);
+return y.jsxs("div",{ref:ultimoRootRef,children:[/* v209: sem a caixa no topo avisando o lado que falta; embaixo, no detalhe do dia, ja tem o aviso com o valor. */y.jsx("div",{className:"mt-3 flex flex-wrap items-center gap-2",children:T.map((A)=>{let I=s===A.key;return y.jsxs("button",{type:"button","aria-pressed":I,onClick:()=>{i(A.key)},className:"rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors",style:I?{backgroundColor:A.color??"var(--accent)",borderColor:A.color??"var(--accent)",color:"#fff"}:{backgroundColor:A.soft??"var(--surface)",borderColor:"var(--border)",color:A.color??"var(--text)"},children:[A.label," · ",A.count]},A.key)})}),y.jsxs("div",{className:"mt-3 flex flex-wrap items-center gap-2 linha-filtros",children:[y.jsxs("div",{className:"relative busca-curta",children:[y.jsx(Li,{size:15,"aria-hidden":!0,className:"pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--dim)]"}),y.jsx("input",{"aria-label":"Buscar na conciliação do investimento por data, status ou histórico",value:l,onChange:(A)=>{o(A.target.value)},placeholder:"Buscar por data, status ou histórico…",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--comp)]"})]}),y.jsx(periodoFiltro,{inicio:dataIni,fim:dataFim,aoMudar:(ini,fim)=>{setDataIni(ini);setDataFim(fim)}}),y.jsx(caixaValorBusca,{valor:valorTxt,setValor:setValorTxt,centavos:valorCent,setCentavos:setValorCent,rotulo:"Pesquisar pelo valor inicial na conciliação da ContaMax"}),y.jsx(caixaValorBusca,{valor:valorTxtFim,setValor:setValorTxtFim,centavos:valorCentFim,setCentavos:setValorCentFim,tipo:"final",rotulo:"Pesquisar pelo valor final na conciliação da ContaMax"}),y.jsx("button",{type:"button",disabled:x.length===0&&!botaoUltimo.noUltimo,onClick:botaoUltimo.alternarUltimo,className:"ultimo-lanc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:botaoUltimo.rotuloUltimo})]}),/* v328 (pedido dele, com print): na Conciliação ContaMax os totais são DIF APLICAÇÃO e DIF RESGATE, não DIF CRED/DEB (esses ficam só na Conta Corrente). Aplicação = -application.dif e resgate = -redemption.dif, o mesmo sinal da linha DIF do mês/dia e da exportação; antes aplicação estava no DIF DEB e resgate no DIF CRED. */(()=>{let difAplicacao=-m.reduce((S,R)=>S+R.application.dif,0),difResgate=-m.reduce((S,R)=>S+R.redemption.dif,0),ultimo=m.length?m[m.length-1]:null,saldoSant=null;for(let R of m)if(R.day)saldoSant=R.day.availableBalanceCents;let difSaldo=ultimo&&saldoSant!==null?ultimo.saldoAcess-saldoSant:null;return m.length===0?null:y.jsxs("p",{className:"dif-totais-contamax",children:["DIF APLICAÇÃO total"," ",y.jsx("strong",{className:difAplicacao===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:zt(difAplicacao)})," ","· DIF RESGATE total"," ",y.jsx("strong",{className:difResgate===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:zt(difResgate)})," ","· DIF SALDO total"," ",y.jsx("strong",{className:difSaldo===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:difSaldo===null?"—":zt(difSaldo)})]})})(),m.length===0?null:y.jsxs(y.Fragment,{children:[y.jsx("div",{className:"mt-2 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]",children:y.jsx("div",{className:"overflow-x-auto tbl-scroll",tabIndex:0,children:y.jsxs("table",{className:"conc-table conc-invest-table w-full min-w-[1020px] border-collapse text-sm",children:[y.jsxs("tbody",{children:[vMostradosInvest.map((A,idx)=>{let mes=A.date.slice(0,7),primeiro=idx===0||vMostradosInvest[idx-1].date.slice(0,7)!==mes,aberto=!!mesesAbertos[mes],diasMes=xMostrados.filter((R)=>R.date.slice(0,7)===mes),qApp=diasMes.filter((R)=>R.application.expected!==0).length,totApp=diasMes.reduce((S,R)=>S+R.application.expected,0),qRed=diasMes.filter((R)=>R.redemption.expected!==0).length,totRed=diasMes.reduce((S,R)=>S+R.redemption.expected,0),qAppAcess=diasMes.reduce((S,R)=>S+R.application.matched.length+R.application.extras.length,0),totAppAcess=diasMes.reduce((S,R)=>S+R.application.acessTotal,0),qRedAcess=diasMes.reduce((S,R)=>S+R.redemption.matched.length+R.redemption.extras.length,0),totRedAcess=diasMes.reduce((S,R)=>S+R.redemption.acessTotal,0),difApp=diasMes.reduce((S,R)=>S+R.application.dif,0),difRed=diasMes.reduce((S,R)=>S+R.redemption.dif,0),saldoFinal=(saldoMesSemFiltroInvest[mes]||{}).acess??0,saldoSantMes=(saldoMesSemFiltroInvest[mes]||{}).sant??null,difSaldoMes=saldoSantMes==null?null:saldoFinal-saldoSantMes,nomesMes=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"],cabMes=!semCartoes&&primeiro?y.jsxs("tr",{className:"cursor-pointer mes-cartao",...attrsSelecao("conc-invest","mes",mes,false,false),onClick:()=>filtroMeses.alternarMes(mes),children:[y.jsx("td",{colSpan:6,style:{background:"var(--surface-alt)",fontWeight:600,padding:"10px 12px",borderRadius:16,border:"1px solid var(--border)",boxShadow:"0 1px 4px rgba(0,0,0,.08)"},children:y.jsxs("div",{style:{display:"flex",alignItems:"center",gap:10},children:[y.jsxs("div",{className:"conc-linhas",style:{flex:"1 1 auto",minWidth:0},children:[cabecalhoConc([y.jsx("span",{className:"conc-cab-seta","aria-hidden":!0,children:aberto?"▼":"▶"}),tituloMesConc(mes,anoBaseInvest,nomesMes)],["Aplicação","Resgate","Saldo final"],GRADE_INV_MES,8),linhaMesInvest("SANTANDER",qApp,totApp,qRed,totRed,saldoSantMes),linhaMesInvest("ACESS",qAppAcess,totAppAcess,qRedAcess,totRedAcess,saldoFinal),linhaMesInvest("DIF",qAppAcess-qApp,difApp,qRedAcess-qRed,difRed,difSaldoMes,!0,!1,notaDifSaldoInvest(difSaldoMes,(saldoMesSemFiltroInvest[mes]||{}).dia,jurosAcumPorDataInvest[((saldoMesSemFiltroInvest[mes]||{}).dia||{}).date]))]}),resultadosMesInvest(diasMes)]})})]}):null;if(diasLote&&!diasLote.has(A.date))return null;if(semCartoes)return y.jsx("tr",{className:"border-t border-[var(--border)] bg-[var(--surface-alt)]",children:y.jsx("td",{colSpan:6,className:"px-4 py-3",children:y.jsx(une,{row:A,reconciliationId:recId,busca:l,valorCent:valorCent,valorCentFim:valorCentFim,semCartoes:true})})},A.date+"-detail");if(!aberto)return y.jsx(De.Fragment,{children:cabMes},A.date);let I=A.status!=="deu-certo",R=!!diasAbertos[A.date],qAppSant=A.application.expected!==0?1:0,qRedSant=A.redemption.expected!==0?1:0,qAppDia=A.application.matched.length+A.application.extras.length,qRedDia=A.redemption.matched.length+A.redemption.extras.length,saldoSant=A.day?A.day.availableBalanceCents:null,difSaldoDia=saldoSant==null?null:A.saldoAcess-saldoSant;return y.jsxs(De.Fragment,{children:[cabMes,y.jsx("tr",{onClick:()=>filtroMeses.alternarDia(A.date),tabIndex:0,role:"button","aria-expanded":R,"aria-label":`${R?"Fechar":"Ver"} lançamentos ACESS de ${vt(A.date)}`,onKeyDown:(ev)=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();filtroMeses.alternarDia(A.date)}},"data-ultimo-lancamento":ultimoDiaFiltroInvest&&A.date===ultimoDiaFiltroInvest.date?"1":undefined,...attrsSelecao("conc-invest","dia",A.date,false,false),className:"cursor-pointer dia-cartao-invest"+(I?" dia-divergente":" dia-exato"),children:y.jsx("td",{colSpan:6,style:{background:I?V2[A.status].soft:"var(--surface)",border:"1px solid var(--border)",borderRadius:16,padding:"8px 12px"},children:y.jsxs("div",{style:{display:"flex",alignItems:"center",gap:10},children:[y.jsxs("div",{className:"conc-linhas",style:{flex:"1 1 auto",minWidth:0},children:[cabecalhoConc([D3(A.date),y.jsx("span",{className:"conc-cab-semana",children:"· "+Ji(A.date)}) /* v212: selo "sem Santander" saiu (desnecessário e sobrepunha "Aplicação" no cartão do dia). */],["Aplicação","Resgate","Saldo final"],GRADE_INV_DIA,8,"dia-data-cc"),linhaMesInvest("SANTANDER",qAppSant,A.application.expected,qRedSant,A.redemption.expected,saldoSant,!1,!0),linhaMesInvest("ACESS",qAppDia,A.application.acessTotal,qRedDia,A.redemption.acessTotal,A.saldoAcess,!1,!0),linhaMesInvest("DIF",qAppDia-qAppSant,A.application.dif,qRedDia-qRedSant,A.redemption.dif,difSaldoDia,!0,!0,notaDifSaldoInvest(difSaldoDia,A.day,jurosAcumPorDataInvest[A.date]))]}),resultadosMesInvest([A])]})})}),R&&y.jsx("tr",{className:"border-t border-[var(--border)] bg-[var(--surface-alt)]",children:y.jsx("td",{colSpan:6,className:"px-4 py-3",children:y.jsx(une,{row:A,reconciliationId:recId,busca:l,valorCent:valorCent,valorCentFim:valorCentFim})})},`${A.date}-detail`)]},A.date)}),v.length===0&&y.jsx("tr",{children:y.jsx("td",{colSpan:6,className:"px-4 py-10 text-center text-[var(--dim)]",children:"Nenhum dia com esse filtro."})})]})]})})}),lotes.temMais&&y.jsx("div",{ref:lotes.sentinelaRef,"aria-hidden":true,style:{height:1}})]})]})}function une({row:e,reconciliationId,busca,valorCent,valorCentFim,semCartoes}){let[grupoEditar,setGrupoEditar]=De.useState(null);
 /* Detalhe do dia do Investimento: sem as colunas de aplicação/resgate
    repetindo os lançamentos — cada lançamento aparece uma vez só, na
    lista completa do ACESS, sem selo INVESTIMENTO (v315:
@@ -12636,39 +12560,6 @@ let agrupamentos=[e.application,e.redemption].filter((side)=>side.grouped&&side.
 /* Mesma lista do "Selecionar tudo" (v342). */
 let acessMostrados=lancamentosMostradosDiaInvest(
   e,busca,valorCent,valorCentFim);
-/* Colar lançamento na ContaMax (v374): ACESS sem par solto
-   (pelo mesmo critério do DETALHADO ContaMax) ganha a caixa
-   "Colar lançamento" para ligar um Santander de aplicação/
-   resgate sem par solto do mesmo dia na mesma linha do
-   DETALHADO. Copiar não existe aqui. Colado continua sem
-   par; "Descolar" desfaz sem apagar lançamento nenhum. */
-let semInvest={sant:[],acess:[],divergente:false};
-try{
-  let recInvest=Fn().reconciliations.find(
-    (x)=>x.id===reconciliationId);
-  if(recInvest&&window.__apollisSemParDia)
-    semInvest=window.__apollisSemParDia(
-      recInvest,"invest",e.date);
-}catch(err){}
-let acessSemInvestIds=new Set(semInvest.acess
-  .filter((u)=>!u.__groupId).map((u)=>u.id));
-let ligacoesInvest=(window.__apollisColadosLoad
-  ?window.__apollisColadosLoad(reconciliationId):[])
-  .filter((c)=>c&&c.area==="invest"&&c.date===e.date);
-let coladoInvestPorAcess={},coladoInvestPorSant={};
-ligacoesInvest.forEach((c)=>{
-  let se=semInvest.sant.find(
-    (u)=>u.id===c.santId&&!u.__groupId);
-  let ae=semInvest.acess.find(
-    (u)=>u.id===c.acessId&&!u.__groupId);
-  if(se&&ae&&!coladoInvestPorAcess[ae.id]&&
-     !coladoInvestPorSant[se.id]){
-    coladoInvestPorAcess[ae.id]=se;
-    coladoInvestPorSant[se.id]=ae;
-  }
-});
-let candidatosSantInvest=semInvest.sant.filter(
-  (u)=>!u.__groupId&&!coladoInvestPorSant[u.id]);
 return y.jsxs("div",{children:[
   /* v320 (pedido dele, com print): saíram de toda a
      Conciliação ContaMax as duas linhas acima do
@@ -12723,55 +12614,10 @@ return y.jsxs("div",{children:[
           !r.__groupId&&y.jsx(anotacaoLancamento,{entry:r,reconciliationId:reconciliationId})
         ]})
       ]},r.id);
-      let santColado=coladoInvestPorAcess[r.id];
-      let extraColar=null;
-      if(semInvest.divergente&&!excluded&&!r.__groupId&&
-         acessSemInvestIds.has(r.id)){
-        if(santColado)
-          extraColar=y.jsxs("li",{className:"colado-sant-linha",
-            children:[
-              y.jsxs("span",{className:"min-w-0",children:[
-                y.jsx("span",{className:"mr-2 whitespace-nowrap text-xs tabular-nums text-[var(--dim)]",children:D3(santColado.date)}),
-                santColado.description||"—"]}),
-              y.jsxs("span",{className:"flex shrink-0 items-center gap-2",children:[
-                y.jsx("span",{className:`val-conc font-medium tabular-nums ${-santColado.amountCents<0?"text-[var(--faltante)]":"text-[var(--ok)]"}`,children:valorAlinhado(-santColado.amountCents,!1,!0)}),
-                y.jsx("button",{type:"button",className:"descolar-btn",
-                  "aria-label":"Descolar lançamento: "+(r.description||"lançamento"),
-                  onClick:(ev)=>{ev.preventDefault();ev.stopPropagation();
-                    if(window.__apollisDescolar)
-                      window.__apollisDescolar(reconciliationId,"invest",santColado.id,r.id);
-                    setColadosVerInvest((v)=>v+1);},
-                  children:"Descolar"})
-              ]})
-            ]},"colado-invest-"+r.id);
-        else if(candidatosSantInvest.length)
-          extraColar=y.jsx("li",{children:
-            y.jsx("button",{type:"button",
-              className:"copiar-lanc-btn colar-sant",
-              "aria-label":"Colar lançamento: "+(r.description||"lançamento")+" "+ra(-r.amountCents),
-              onClick:(ev)=>{ev.stopPropagation();
-                setEscolhaColarInvest(r);},
-              children:"Colar lançamento"})},
-            "colar-invest-"+r.id);
-      }
-      return extraColar
-        ? y.jsxs(y.Fragment,{children:[linhaAcess,extraColar]},r.id)
-        : linhaAcess;
+      return linhaAcess;
     })})
   ]}),
-  grupoEditar&&y.jsx(B3,{message:"Excluir do grupo?",confirmLabel:"Excluir",tom:"normal",extra:y.jsxs("p",{className:"confirm-excluir-texto",children:["Total antes: ",y.jsx("strong",{children:zt(-grupoEditar.grupo.amountCents)}),y.jsx("br",{}),"Total depois: ",y.jsx("strong",{children:zt(-(grupoEditar.grupo.amountCents-grupoEditar.entry.amountCents))}),grupoEditar.grupo.__components.length<=2?y.jsxs(y.Fragment,{children:[y.jsx("br",{}),"O agrupamento se desfaz."]}):null]}),onCancel:()=>setGrupoEditar(null),onConfirm:()=>{if(window.__apollisEditarGrupo)window.__apollisEditarGrupo(grupoEditar.grupo.__groupId,reconciliationId,grupoEditar.entry.id);setGrupoEditar(null);if(window.__apollisAtualizar)window.__apollisAtualizar();}}),
-  escolhaColarInvest&&y.jsx(janelaCopiarColar,{
-    etapa:"lista",podeCopiar:false,inverterValor:true,
-    candidatos:candidatosSantInvest,
-    aoCopiar:()=>{},
-    aoAbrirLista:()=>{},
-    aoColar:(se)=>{
-      if(window.__apollisColar)
-        window.__apollisColar(reconciliationId,"invest",
-          e.date,se.id,escolhaColarInvest.id);
-      setEscolhaColarInvest(null);
-      setColadosVerInvest((v)=>v+1);},
-    aoCancelar:()=>setEscolhaColarInvest(null)})
+  grupoEditar&&y.jsx(B3,{message:"Excluir do grupo?",confirmLabel:"Excluir",tom:"normal",extra:y.jsxs("p",{className:"confirm-excluir-texto",children:["Total antes: ",y.jsx("strong",{children:zt(-grupoEditar.grupo.amountCents)}),y.jsx("br",{}),"Total depois: ",y.jsx("strong",{children:zt(-(grupoEditar.grupo.amountCents-grupoEditar.entry.amountCents))}),grupoEditar.grupo.__components.length<=2?y.jsxs(y.Fragment,{children:[y.jsx("br",{}),"O agrupamento se desfaz."]}):null]}),onCancel:()=>setGrupoEditar(null),onConfirm:()=>{if(window.__apollisEditarGrupo)window.__apollisEditarGrupo(grupoEditar.grupo.__groupId,reconciliationId,grupoEditar.entry.id);setGrupoEditar(null);if(window.__apollisAtualizar)window.__apollisAtualizar();}})
 ]})}
 var P3=g(lc()),c7e=new tw;window.__apollisAtualizar=function(){Wl=null;return c7e.invalidateQueries()};var Sne=document.getElementById("root");if(!Sne)throw Error("missing root element");window.__apollisStoragePronto.then(function(){kne.createRoot(Sne).render(P3.jsx(yne.StrictMode,{children:P3.jsx(fw,{client:c7e,children:P3.jsx(pne,{})})}));});})();
 </script>
@@ -13558,27 +13404,38 @@ var ConciliacaoExcel = (function () {
        apagar anotação nenhuma. Vale para todo o DETALHADO,
        porque conta, sub-aba, empresa (Detalhado CC e CM),
        Excel e Imprimir montam as linhas aqui.
-       v374 (pedido dele): a única exceção é o sem par que ele
-       mesmo colou no aplicativo ("Copiar ou colar
-       lançamento"): esse sai na mesma linha do outro sem par
-       escolhido, os dois lados preenchidos, DIF fórmula da
+       v375 (desenho final dele): a única exceção, só no
+       DETALHADO da Conta Corrente, é o ACESS sem par que ele
+       mesmo conectou no aplicativo ("Conectar lançamento")
+       ao Santander sem par escolhido: esse sai na mesma
+       linha, os dois lados preenchidos, DIF fórmula da
        diferença entre os dois e vermelho de sem par mantido.
-       Todos os outros continuam sozinhos, como na v373.
-       Ligação que não vale mais neste dia (um dos dois ganhou
-       par, foi agrupado/ocultado/excluído ou mudou de dia) é
-       desfeita de vez aqui também, sem ressuscitar. */
+       Todos os outros continuam sozinhos, como na v373 —
+       inclusive todo o DETALHADO da ContaMax, onde não há
+       conectar. Ligação que não vale mais neste dia (um dos
+       dois ganhou par, foi agrupado/ocultado/excluído ou
+       mudou de dia) é desfeita de vez aqui também, sem
+       ressuscitar; ligação guardada da ContaMax ou do
+       desenho antigo da v374 também é apagada aqui, sem
+       efeito. */
     if (restKind === "sempar") {
-      var coladoPorAcess = {}, coladoPorSant = {};
-      var areaColado = onlyContaMax ? "invest" : "conta";
-      var ligacoesDia = (typeof window !== "undefined" &&
-          window.__apollisColadosLoad)
-        ? window.__apollisColadosLoad(rec.id).filter(
-            function (t) {
-              return t && t.area === areaColado &&
-                t.date === date;
-            })
-        : [];
-      var ligacaoInvalida = false;
+      var conectadoPorAcess = {}, conectadoPorSant = {};
+      /* v375: conectado só vale na Conta Corrente, com a marca
+         origem "conectar". No DETALHADO da ContaMax nenhuma
+         ligação entra na linha; ligação guardada fora disso
+         marca inválida para ser apagada de vez abaixo. */
+      var todasLigacoes = (typeof window !== "undefined" &&
+          window.__apollisConectadosLoad)
+        ? window.__apollisConectadosLoad(rec.id) : [];
+      var ligacoesDia = onlyContaMax ? []
+        : todasLigacoes.filter(function (t) {
+            return t && t.area === "conta" &&
+              t.origem === "conectar" && t.date === date;
+          });
+      var ligacaoInvalida = todasLigacoes.some(function (t) {
+        return !t || t.area !== "conta" ||
+          t.origem !== "conectar";
+      });
       ligacoesDia.forEach(function (t) {
         var ae = acessSemPar.filter(function (e) {
           return e.id === t.acessId && !e.__components;
@@ -13586,29 +13443,29 @@ var ConciliacaoExcel = (function () {
         var se = santSemPar.filter(function (e) {
           return e.id === t.santId && !e.__components;
         })[0];
-        if (!ae || !se || coladoPorAcess[ae.id] ||
-            coladoPorSant[se.id]) {
+        if (!ae || !se || conectadoPorAcess[ae.id] ||
+            conectadoPorSant[se.id]) {
           ligacaoInvalida = true;
           return;
         }
-        coladoPorAcess[ae.id] = se;
-        coladoPorSant[se.id] = ae;
+        conectadoPorAcess[ae.id] = se;
+        conectadoPorSant[se.id] = ae;
       });
       if (ligacaoInvalida &&
           typeof window !== "undefined" &&
-          window.__apollisLimparColados) {
-        try { window.__apollisLimparColados(null); }
+          window.__apollisLimparConectados) {
+        try { window.__apollisLimparConectados(null); }
         catch (err) {}
       }
       acessSemPar.forEach(function (e, i) {
-        var parColado = coladoPorAcess[e.id] || null;
-        lines.push({ acess: e, santander: parColado,
-          kind: "sempar", colado: !!parColado,
+        var parConectado = conectadoPorAcess[e.id] || null;
+        lines.push({ acess: e, santander: parConectado,
+          kind: "sempar", conectado: !!parConectado,
           noteLegacyA: e,
-          noteLegacyS: santSemPar[i] || parColado });
+          noteLegacyS: santSemPar[i] || parConectado });
       });
       santSemPar.forEach(function (e, i) {
-        if (coladoPorSant[e.id]) return;
+        if (conectadoPorSant[e.id]) return;
         lines.push({ acess: null, santander: e, kind: "sempar",
           noteLegacyA: acessSemPar[i] || null, noteLegacyS: e });
       });
@@ -13876,7 +13733,7 @@ var ConciliacaoExcel = (function () {
           /* noteA/noteS guardam o par original para a anotação salva
              continuar aparecendo mesmo com um lado vazio. */
           return { acess: a, santander: snt, kind: line.kind,
-            colado: !!(line.colado && a && snt),
+            conectado: !!(line.conectado && a && snt),
             agrupadoComPar: line.agrupadoComPar,
             noteA: line.acess, noteS: line.santander,
             noteLegacyA: line.noteLegacyA,
@@ -27720,25 +27577,34 @@ main .ext-table tbody td [class~="h-9"],
      antes. Anotação salva na linha antiga pareada por
      posição continua aparecendo, uma vez só, numa das
      linhas separadas, sem apagar anotação nenhuma;
-   - v374 (pedido dele com print do detalhe do dia): ele
-     decide quais sem par ficam na mesma linha de outro sem
-     par. Caixa tracejada do Santander sem par vira "Copiar ou
-     colar lançamento": copiar como sempre (confirmação
-     "Copiar lançamento no ACESS?") ou colar um sem par solto
-     do ACESS, mesmo dia, um para um. ACESS sem par ganha
-     caixa "Colar lançamento" do lado Santander quando há
-     candidato; ContaMax igual no ACESS sem par, sem inventar
-     cópia onde não existe. Colado fica ligado na mesma linha
-     no detalhe do dia, com "Descolar", e só ele sai com os
-     dois lados preenchidos no DETALHADO (Excel e Imprimir,
-     conta, sub-aba e empresa CC/CM), DIF da diferença e
-     vermelho de sem par; os outros sem par continuam
-     sozinhos como na v373. Não vira par nem agrupamento:
-     filtros, contagens e totais iguais. Ligação guardada no
+   - v375 (desenho final dele, ordem direta): desfeito de
+     vez o desenho da v374, sem nada escondido por baixo.
+     No detalhe do dia da Conta Corrente, Santander sem par
+     volta a ter só a caixa "Copiar lançamento" do lado
+     ACESS, exatamente como era antes da v374: apertar
+     pergunta só "Copiar lançamento no ACESS?" e grava
+     idêntico no ACESS. ACESS sem par ganha, do lado
+     Santander e conectada a ele, a caixa "Conectar
+     lançamento": abre a lista dos Santander sem par soltos
+     do mesmo dia, um para um, sem já conectados, agrupados,
+     ocultos ou com par, e o escolhido fica na mesma linha
+     daquele ACESS. Conectado continua sem par, não vira par
+     nem agrupamento, "Desconectar" desfaz, e no DETALHADO
+     CC (Excel e Imprimir, conta/sub-aba/empresa) só os
+     conectados saem com os dois lados preenchidos, DIF da
+     diferença e vermelho mantido; os demais sem par
+     continuam sozinhos como na v373. Escolha guardada no
      aparelho, Exportar/Importar dados e sincronização;
-     excluir, ocultar, agrupar, ganhar par exato ou mudar de
-     dia desfaz sozinha, sem ressuscitar. Seleção com um lado
-     só sai sozinho, sem arrastar o outro;
+     excluir, ocultar, agrupar, ganhar par exato ou mudar
+     de dia desfaz sozinha, sem ressuscitar. Seleção com um
+     lado só sai sozinho, sem arrastar o outro. Na ContaMax
+     saiu tudo que a v374 tinha adicionado: ContaMax volta
+     ao comportamento da v373, sem caixa nova e sem efeito
+     no DETALHADO CM/empresa CM. Ligação guardada da
+     ContaMax ou do desenho antigo é apagada de vez, sem
+     efeito na tela nem na exportação; ligação válida é só
+     ACESS sem par CC conectado a Santander sem par do
+     mesmo dia pela caixa "Conectar lançamento";
    - menu de baixar das empresas igual aos outros baixar:
      ícone antes de cada opção (Excel, Imprimir, Relatório),
      no quadradinho colorido do formato;
