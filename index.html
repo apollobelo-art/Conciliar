@@ -4988,7 +4988,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v354-2026-12-28";
+  var APOLLIS_VERSAO = "v355-2026-12-28";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -8462,17 +8462,6 @@ function cabecalhoMes(tipo){
   ];
   return y.jsx("tr",{className:"mes-cabecalho-row bg-[var(--surface-alt)] text-left text-xs uppercase tracking-wide text-[var(--dim)]",children:cols});
 }
-function cartaoMes(o){
-  return y.jsx("button",{type:"button","aria-expanded":o.aberto,
-    "aria-label":(o.aberto?"Fechar ":"Abrir ")+mesTitulo(o.mes,o.anoBase),
-    onClick:o.aoAlternar,
-    className:"mes-grupo-btn mes-grupo-card"+
-      (o.mesSelecionado?" desk-sel"
-        :o.mesParcial?" desk-parcial":""),
-    ...(o.chaveSelecao?attrsSelecao(o.chaveSelecao,"mes",
-      o.mes,!!o.mesSelecionado,!!o.mesParcial):{}),
-    children:conteudoMes(o)},"mes-"+o.mes);
-}
 function alternarMesFn(setMesesAbertos,chaveSessao){
   return (mes)=>setMesesAbertos((prev)=>{
     let s=new Set(prev);
@@ -8628,7 +8617,7 @@ function useFiltroGuardado(chave,valores){
       window.__apollisUiSet(chave,valores);
   },[chave,JSON.stringify(valores)]);
 }
-function fne({reconciliationId:e,side:t,entries:a,allEntries:allE=a,anchors:anch=[],year:recYear=2026}){let n=ps(),__fg=filtroGuardado("filtro:lista-cc:"+t+":"+e),[r,s]=De.useState(__fg.busca||""),[dataIni,setDataIni]=De.useState(__fg.dataIni||""),[dataFim,setDataFim]=De.useState(__fg.dataFim||""),[valorTxt,setValorTxt]=De.useState(__fg.valorTxt||""),[valorCent,setValorCent]=De.useState(__fg.valorCent===void 0?null:__fg.valorCent),[valorTxtFim,setValorTxtFim]=De.useState(__fg.valorTxtFim||""),[valorCentFim,setValorCentFim]=De.useState(__fg.valorCentFim===void 0?null:__fg.valorCentFim),[mesesAbertos,setMesesAbertos]=De.useState(()=>new Set(window.__apollisAbaGet?window.__apollisAbaGet("meses:lista-cc:"+t+":"+e,[]):[])),[diasAbertos,setDiasAbertos]=De.useState(()=>window.__apollisAbaGet?window.__apollisAbaGet("dias:lista-cc:"+t+":"+e,{}):{}),[u,h]=De.useState(new Set),[confirmDel,setConfirmDel]=De.useState(null),[confirmDup,setConfirmDup]=De.useState(null),[confirmTransfer,setConfirmTransfer]=De.useState(null),[transferDate,setTransferDate]=De.useState(""),[avisoTransferAno,setAvisoTransferAno]=De.useState(!1),[C,w]=De.useState(""),[x,v]=De.useState(""),k=t==="santander"?"var(--santander)":"var(--acess)",T=t==="santander"?"var(--santander-soft)":"var(--acess-soft)",A=De.useMemo(()=>[...new Set(a.map((M)=>M.date.slice(0,7)))].sort().reverse(),[a]),I=De.useMemo(()=>{let M=nrm(r.trim());return a.filter((W)=>{if(dataIni&&W.date<dataIni)return!1;if(dataFim&&W.date>dataFim)return!1;if(!valorNaFaixa(Math.abs(W.amountCents),valorCent,valorCentFim))return!1;if(!M)return!0;return buscaCasa(M,nrm(W.description)+" "+vt(W.date)+" "+ra(Math.abs(W.amountCents))+" "+(W.__groupId?"agrupados":"")+" "+((W.excludedContaCorrente||W.excludedInvestimento)?"ocultos":""))})},[a,r,dataIni,dataFim,valorCent,valorCentFim]);/* Filtro novo (v215): a seleção fica só com o que continua no filtro. */De.useEffect(()=>{let ids=new Set(I.map((M)=>M.id));h((W)=>{let P=new Set([...W].filter((id)=>ids.has(id)));return P.size===W.size?W:P})},[I]);let R=De.useMemo(()=>{let M=0,W=0,qC=0,qD=0;for(let P of I)if(P.amountCents>0){M+=P.amountCents;qC++}else{W+=P.amountCents;if(P.amountCents<0)qD++}return{cred:M,deb:W,saldo:M+W,qCred:qC,qDeb:qD}},[I]),E=nn({mutationFn:(M)=>an.deleteEntries({ids:M}),onSuccess:(M)=>{setConfirmDel(null),h(new Set),v(""),w(`${M.deleted} lançamento(s) excluído(s).`),n(e)},onError:(M)=>v(Ua(M))}),upd=nn({mutationFn:(M)=>an.updateEntry(M),onSuccess:()=>n(e),onError:(M)=>v(Ua(M))}),dup=nn({mutationFn:async(M)=>{let res=await an.addEntry({reconciliationId:e,side:t,date:M.date,description:M.description,amountCents:M.amountCents});
+function fne({reconciliationId:e,side:t,entries:a,allEntries:allE=a,anchors:anch=[],year:recYear=2026}){let n=ps(),__fg=filtroGuardado("filtro:lista-cc:"+t+":"+e),[r,s]=De.useState(__fg.busca||""),[dataIni,setDataIni]=De.useState(__fg.dataIni||""),[dataFim,setDataFim]=De.useState(__fg.dataFim||""),[valorTxt,setValorTxt]=De.useState(__fg.valorTxt||""),[valorCent,setValorCent]=De.useState(__fg.valorCent===void 0?null:__fg.valorCent),[valorTxtFim,setValorTxtFim]=De.useState(__fg.valorTxtFim||""),[valorCentFim,setValorCentFim]=De.useState(__fg.valorCentFim===void 0?null:__fg.valorCentFim),[mesesAbertos,setMesesAbertos]=De.useState(()=>new Set(window.__apollisAbaGet?window.__apollisAbaGet("meses:lista-cc:"+t+":"+e,[]):[])),[diasAbertos,setDiasAbertos]=De.useState(()=>window.__apollisAbaGet?window.__apollisAbaGet("dias:lista-cc:"+t+":"+e,{}):{}),[u,h]=De.useState(new Set),[confirmDel,setConfirmDel]=De.useState(null),[confirmDup,setConfirmDup]=De.useState(null),[confirmTransfer,setConfirmTransfer]=De.useState(null),[transferDate,setTransferDate]=De.useState(""),[avisoTransferAno,setAvisoTransferAno]=De.useState(!1),[C,w]=De.useState(""),[x,v]=De.useState(""),k=t==="santander"?"var(--santander)":"var(--acess)",T=t==="santander"?"var(--santander-soft)":"var(--acess-soft)",I=De.useMemo(()=>{let M=nrm(r.trim());return a.filter((W)=>{if(dataIni&&W.date<dataIni)return!1;if(dataFim&&W.date>dataFim)return!1;if(!valorNaFaixa(Math.abs(W.amountCents),valorCent,valorCentFim))return!1;if(!M)return!0;return buscaCasa(M,nrm(W.description)+" "+vt(W.date)+" "+ra(Math.abs(W.amountCents))+" "+(W.__groupId?"agrupados":"")+" "+((W.excludedContaCorrente||W.excludedInvestimento)?"ocultos":""))})},[a,r,dataIni,dataFim,valorCent,valorCentFim]);/* Filtro novo (v215): a seleção fica só com o que continua no filtro. */De.useEffect(()=>{let ids=new Set(I.map((M)=>M.id));h((W)=>{let P=new Set([...W].filter((id)=>ids.has(id)));return P.size===W.size?W:P})},[I]);let R=De.useMemo(()=>{let M=0,W=0,qC=0,qD=0;for(let P of I)if(P.amountCents>0){M+=P.amountCents;qC++}else{W+=P.amountCents;if(P.amountCents<0)qD++}return{cred:M,deb:W,saldo:M+W,qCred:qC,qDeb:qD}},[I]),E=nn({mutationFn:(M)=>an.deleteEntries({ids:M}),onSuccess:(M)=>{setConfirmDel(null),h(new Set),v(""),w(`${M.deleted} lançamento(s) excluído(s).`),n(e)},onError:(M)=>v(Ua(M))}),upd=nn({mutationFn:(M)=>an.updateEntry(M),onSuccess:()=>n(e),onError:(M)=>v(Ua(M))}),dup=nn({mutationFn:async(M)=>{let res=await an.addEntry({reconciliationId:e,side:t,date:M.date,description:M.description,amountCents:M.amountCents});
 if(M.entrarGrupo&&M.grupoId&&res.entry&&window.__apollisLoadGroups&&window.__apollisSaveGroups){
   let todos=window.__apollisLoadGroups();
   let g=todos.find((x)=>x&&x.id===M.grupoId&&x.reconciliationId===e);
@@ -8865,25 +8854,6 @@ if(qtd>0){let id=requestAnimationFrame(()=>rolar(0));return ()=>cancelAnimationF
 let proximo=()=>{if(!qtd)return;let idx=(atualRef.current+1)%qtd;
 atualRef.current=idx;setAtual(idx);rolar(idx);};
 return{listaRef,atual:qtd?atual%qtd:0,proximo};}
-/* v205: botão "Último" no Santander e no ACESS, da Conta
-   Corrente e da ContaMax: abre o mês do último lançamento da
-   lista (o do filtro atual) se estiver fechado e rola direto
-   até ele, marcado com data-ultimo-lancamento na linha/cartão.
-   No Santander da ContaMax há tabela (computador) e cartões
-   (celular): rola até o que estiver visível. */
-function abrirMesERolarUltimo(rootRef,gruposMes,mesesAbertos,setMesesAbertos,chave,filtroAtivo){
-let g=gruposMes[gruposMes.length-1];
-if(!g||!g.itens.length)return;
-if(!filtroAtivo&&!mesesAbertos.has(g.mes)){
-setMesesAbertos((prev)=>{let novo=new Set(prev);novo.add(g.mes);
-if(window.__apollisAbaSet)window.__apollisAbaSet(chave,[...novo]);
-return novo;});}
-requestAnimationFrame(()=>requestAnimationFrame(()=>{
-let root=rootRef.current;if(!root)return;
-let els=root.querySelectorAll("[data-ultimo-lancamento]"),el=null;
-for(let x of els)if(x.getClientRects().length){el=x;break}
-if(!el)el=els[els.length-1];
-if(el)el.scrollIntoView({block:"center",inline:"nearest"});}));}
 /* v259 (pedido dele: nao tinha a opcao "ultimo" nas conciliacoes
    para levar ao ultimo lancamento; e, ao apertar e ir ao ultimo,
    o botao vira "voltar" e o cartao de mes do ultimo lancamento
@@ -10365,8 +10335,7 @@ C=De.useMemo(()=>{let totais=nne(m);return{
   excludedCount:variantesCC.base.reduce((S,R)=>S+(R.qtdOcultosTotal||0),0)};
 },[variantesCC,m]),w=De.useMemo(()=>new Map(n.map((I)=>[I.date,I.text])),[n]),v=De.useMemo(()=>{let I=nrm(l.trim());return m.filter((R)=>{if(dataIni&&R.date<dataIni)return!1;if(dataFim&&R.date>dataFim)return!1;if(s==="impares"&&qtdImparesDiaCC(R)===0)return!1;if(s==="pares"&&!(temParDiaCC(R)&&qtdImparesDiaCC(R)===0))return!1;if(s==="excluidos"&&!((R.qtdOcultosTotal??R.excludedCount)>0))return!1;if(s==="agrupados"&&!R.agrupado)return!1;if(s!=="todos"&&s!=="impares"&&s!=="pares"&&s!=="excluidos"&&s!=="agrupados"&&!diaNoFiltroStatusCC(R,s))return!1;/* v265: filtro de valores procura só nos lançamentos, não nos
    valores do cartão do mês/dia. */
-if(faixaValorAtiva(valorCent,valorCentFim)&&![...(R.santanderEntries||[]),...(R.acessEntries||[])].some((E)=>valorBateLancamento(E,valorCent,valorCentFim)))return!1;if(!I)return!0;let E=w.get(R.date)??"";return buscaCasa(I,vt(R.date)+" "+nrm(textoStatusDiaCC(R))+" "+(qtdImparesDiaCC(R)>0?"impares":(temParDiaCC(R)?"pares":""))+" "+(R.agrupado?"agrupados":"")+" "+(((R.qtdOcultosTotal??R.excludedCount)>0)?"ocultos":"")+" "+nrm(E)+" "+[...(R.santanderEntries||[]),...(R.acessEntries||[])].map((E2)=>nrm(E2.description||"")+" "+nrm(E2.anotacao||"")+" "+ra(Math.abs(E2.amountCents))+" "+(E2.__components||[]).map((C2)=>nrm(C2.description||"")).join(" ")).join(" "))})},[m,s,l,w,dataIni,dataFim,valorCent,valorCentFim]),T=()=>{let I=(O)=>(O/100).toFixed(2).replace(".",","),R=["DATA;CRED SANTANDER;DEB SANTANDER;CRED ACESS;DEB ACESS;DIF CRED;DIF DEB;STATUS;ANOTAÇÕES",...v.map((O)=>[vt(O.date),I(O.credSantander),I(O.debSantander),I(O.credAcess),I(O.debAcess),I(O.difCred),I(O.difDeb),Gh[O.status],`"${(w.get(O.date)??"").replace(/"/g,'""')}"`].join(";"))],E=new Blob(["\uFEFF"+R.join(`\r
-`)],{type:"text/csv;charset=utf-8"}),j=URL.createObjectURL(E),q=document.createElement("a");q.href=j,q.download=`conta-corrente-${t.toLowerCase().replace(/[^a-z0-9]+/gi,"-")}.csv`,q.click(),URL.revokeObjectURL(j)};let ultimoRootRef=De.useRef(null),ultimoDiaFiltroCC=v.length?v[v.length-1]:null;
+if(faixaValorAtiva(valorCent,valorCentFim)&&![...(R.santanderEntries||[]),...(R.acessEntries||[])].some((E)=>valorBateLancamento(E,valorCent,valorCentFim)))return!1;if(!I)return!0;let E=w.get(R.date)??"";return buscaCasa(I,vt(R.date)+" "+nrm(textoStatusDiaCC(R))+" "+(qtdImparesDiaCC(R)>0?"impares":(temParDiaCC(R)?"pares":""))+" "+(R.agrupado?"agrupados":"")+" "+(((R.qtdOcultosTotal??R.excludedCount)>0)?"ocultos":"")+" "+nrm(E)+" "+[...(R.santanderEntries||[]),...(R.acessEntries||[])].map((E2)=>nrm(E2.description||"")+" "+nrm(E2.anotacao||"")+" "+ra(Math.abs(E2.amountCents))+" "+(E2.__components||[]).map((C2)=>nrm(C2.description||"")).join(" ")).join(" "))})},[m,s,l,w,dataIni,dataFim,valorCent,valorCentFim]);let ultimoRootRef=De.useRef(null),ultimoDiaFiltroCC=v.length?v[v.length-1]:null;
 let filtroAtivoCC=s!=="todos"||!!(l||dataIni||dataFim||valorCent!==null||valorCentFim!==null);let semCartoes=buscaSemCartao(l);let modoFiltroCC=modoBuscaCartao(l,valorCent!==null||valorCentFim!==null,!!(dataIni||dataFim));let assinaturaFiltroCC=[s,l,dataIni,dataFim,valorCent,valorCentFim].join("|");
 let filtroMeses=usarFiltroAbreMeses({ativo:filtroAtivoCC,modo:modoFiltroCC,assinatura:assinaturaFiltroCC,mesesResultado:[...new Set(v.map((R)=>R.date.slice(0,7)))],diasResultado:v.map((R)=>R.date),mesesAbertos:mesesAbertos,setMesesAbertos:setMesesAbertos,diasAbertos:diasAbertos,setDiasAbertos:setDiasAbertos,tipo:"obj"});
 let botaoUltimo=usarBotaoUltimo({ultimoMes:ultimoDiaFiltroCC?ultimoDiaFiltroCC.date.slice(0,7):null,ultimoDia:ultimoDiaFiltroCC?ultimoDiaFiltroCC.date:null,mesesAbertos:mesesAbertos,setMesesAbertos:setMesesAbertos,diasAbertos:diasAbertos,setDiasAbertos:setDiasAbertos,tipo:"obj",areaSelecao:"conta",fecharTodos:filtroMeses.fecharTodos});
@@ -10445,109 +10414,6 @@ y.jsx("tr",{onClick:r,
     ]})})}),
 n&&y.jsx("tr",{className:"dia-detalhe-cc border-t border-[var(--border)] bg-[var(--surface-alt)]",children:y.jsx("td",{colSpan:12,className:"px-4 py-3",children:y.jsx(wne,{row:e,reconciliationId:a,filtroAtual:filtroAtual,busca:busca,valorCent:valorCent,valorCentFim:valorCentFim})})})
 ]})}
-function bne({reconciliationId:e,date:t,obs:a}){
-  let n=ps();
-  let d=nn({mutationFn:(u)=>an.setObservation({reconciliationId:e,date:t,text:u}),
-            onSuccess:()=>n(e)});
-  return y.jsx(campoInline,{
-    texto:a,
-    exibicao:a||y.jsx("span",{className:"text-xs italic text-[var(--dim)]",children:"Anotar…"}),
-    rotulo:a?`OBS de ${vt(t)}: ${a}. Toque para editar`:`Escrever OBS de ${vt(t)}`,
-    classe:"inline-obs",classeInput:"inline-obs-input",maxLength:2000,multilinha:!0,
-    aoSalvar:(valor)=>{
-      let novo=valor.trim();
-      if(novo!==a)d.mutate(novo);
-      return!0;
-    }});
-}
-function exclBtn({entry,scope,reconciliationId,filtroAtual}){
-/* Exclui um valor só da análise desta conciliação (scope: "conta-corrente"
-   ou "investimento"): o lançamento continua no extrato/ACESS e no saldo,
-   só sai das diferenças/status daquela análise. Reversível (Restaurar).
-   Na Conta Corrente, apertar Ocultar abre a janela curta
-   "Ocultar esse lançamento de:" (v194) com todos os filtros:
-   ele marca um ou vários (o filtro atual e onde já está oculto
-   vêm marcados) e confirma — sai só dos filtros marcados e vai
-   para Ocultos; nos outros continua. Mostrar dentro de um filtro
-   traz de volta só nele; em Ocultos, traz de volta em todos.
-   Na ContaMax o Ocultar continua direto, como sempre foi. */
-let inv=ps(),[err,setErr]=De.useState(!1),
-[aberto,setAberto]=De.useState(!1),[marcados,setMarcados]=De.useState([]);
-let excluded=scope==="investimento"?!!entry.excludedInvestimento:!!entry.excludedContaCorrente;
-/* Agrupado: ocultar/mostrar vale para todos os lançamentos
-   agrupados de uma vez (o agrupamento é um lançamento só). */
-let ids=entry.__components&&entry.__components.length?entry.__components.map((c)=>c.id):[entry.id];
-let FILTROS_OCULTAR=[["todos","Todos os dias"],["impares","Ímpares"],
-["pares","Pares"],["faltante","Faltante"],["excedente","Excedente"],
-["comp-valores","CompValores"],["agrupados","Agrupados"]];
-let mut=nn({mutationFn:(filtros)=>an.setEntryExclusion({id:entry.id,ids:ids,scope:scope,
-    excluded:Array.isArray(filtros)?!0:!excluded,
-    filtro:scope==="conta-corrente"?filtroAtual:undefined,
-    filtros:Array.isArray(filtros)?filtros:undefined}),
-  onSuccess:()=>{setAberto(!1);inv(reconciliationId)},
-  onError:()=>setErr(!0)});
-let abrir=()=>{
-  let ja=new Set();
-  let fontes=entry.__components&&entry.__components.length
-    ?entry.__components:[entry];
-  fontes.forEach((c)=>{
-    (Array.isArray(c.ocultoNosFiltros)?c.ocultoNosFiltros:[])
-      .forEach((f)=>ja.add(f));
-  });
-  if(FILTROS_OCULTAR.some(([f])=>f===filtroAtual))ja.add(filtroAtual);
-  setMarcados(FILTROS_OCULTAR.map(([f])=>f).filter((f)=>ja.has(f)));
-  setErr(!1);setAberto(!0);
-};
-let alternar=(f)=>setMarcados((m)=>m.includes(f)
-  ?m.filter((x)=>x!==f):[...m,f]);
-return y.jsxs(De.Fragment,{children:[
-y.jsx("button",{type:"button",className:"excl-btn"+(excluded?" restore":""),
-  disabled:mut.isPending,
-  "aria-label":(excluded?"Mostrar na análise: ":"Ocultar: ")+(entry.description||"lançamento")+" "+ra(entry.amountCents),
-  onClick:(ev)=>{ev.stopPropagation();setErr(!1);
-    if(scope==="conta-corrente"&&!excluded)abrir();
-    else mut.mutate()},
-  children:mut.isPending?"…":err&&!aberto?"Tente de novo":excluded?"Mostrar":"Ocultar"}),
-aberto&&y.jsx("div",{role:"dialog","aria-modal":!0,
-  "aria-label":"Ocultar esse lançamento de:",
-  className:"confirm-excluir-overlay ocultar-filtros-overlay",
-  onClick:(ev)=>{ev.stopPropagation();
-    if(ev.target===ev.currentTarget&&!mut.isPending)setAberto(!1)},
-  onKeyDown:(ev)=>{if(ev.key==="Escape"&&!mut.isPending)setAberto(!1)},
-  children:y.jsxs("div",{className:"confirm-excluir-box ocultar-filtros-box",children:[
-    y.jsx("p",{className:"confirm-excluir-texto",
-      children:"Ocultar esse lançamento de:"}),
-    y.jsx("div",{className:"ocultar-filtros-lista",
-      children:FILTROS_OCULTAR.map(([f,rotulo],idx)=>
-        y.jsxs("label",{className:"ocultar-filtros-item",children:[
-          y.jsx("input",{type:"checkbox",
-            checked:marcados.includes(f),autoFocus:idx===0,
-            disabled:mut.isPending,onChange:()=>alternar(f)}),
-          rotulo
-        ]},f))}),
-    y.jsx("button",{type:"button",className:"ocultar-filtros-todos",
-      disabled:mut.isPending,
-      onClick:()=>setMarcados(
-        marcados.length===FILTROS_OCULTAR.length
-          ?[]:FILTROS_OCULTAR.map(([f])=>f)),
-      children:marcados.length===FILTROS_OCULTAR.length
-        ?"Desmarcar todos":"Marcar todos"}),
-    err&&y.jsx("p",{role:"alert",className:"ocultar-filtros-erro",
-      children:"Não deu. Tente de novo."}),
-    y.jsxs("div",{className:"confirm-excluir-acoes",children:[
-      y.jsx("button",{type:"button",disabled:mut.isPending,
-        onClick:()=>setAberto(!1),
-        className:"flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-60",
-        children:"Cancelar"}),
-      y.jsx("button",{type:"button",
-        disabled:mut.isPending||marcados.length===0,
-        onClick:()=>{setErr(!1);mut.mutate(marcados)},
-        className:"flex-1 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-60",
-        children:mut.isPending?"Ocultando…":"Ocultar"})
-    ]})
-  ]})})
-]});
-}
 function wne({row:e,reconciliationId,filtroAtual,busca,valorCent,valorCentFim,semCartoes}){
 /* Copiar lançamento (v171): lançamento Santander sem par ganha, do
    lado ACESS, a opção "Copiar lançamento". Confirmando em
@@ -10708,7 +10574,7 @@ return y.jsxs("div",{children:[
   exclTotal>0&&group("Ocultos","var(--dim)",exclSant,exclAcess,"— nenhum valor oculto neste lado"),
   !semCartoes&&i.length===0&&exclTotal===0&&y.jsx("p",{className:"mt-1.5 text-sm text-[var(--dim)]",children:"Nenhum lançamento neste dia."})
 ]})}
-function e7e({reconciliationId:e,name:t,entries:a,anchors:n,onGoToSide:r}){let[s,i]=De.useState(""),[l,o]=De.useState(""),[dataIni,setDataIni]=De.useState(""),[dataFim,setDataFim]=De.useState(""),[c,f]=De.useState(null),[d,u]=De.useState(31),h=De.useMemo(()=>rne(a,n),[a,n]),p=De.useMemo(()=>[...new Set(h.days.map((A)=>A.date.slice(0,7)))].sort().reverse(),[h]),m=De.useMemo(()=>{let A=s.trim().toLowerCase();return h.days.filter((I)=>{if(l&&!I.date.startsWith(l))return!1;if(dataIni&&I.date<dataIni)return!1;if(dataFim&&I.date>dataFim)return!1;if(!A)return!0;return vt(I.date).includes(A)||pr(I.santander.finalBalance).includes(A)||pr(I.acess.finalBalance).includes(A)})},[h,s,l,dataIni,dataFim]),C=m /* v308: todos os dias ja disponiveis rolando, sem botao de mostrar mais */,w=h.days[h.days.length-1],x=h.final.santander-h.final.acess,v=n.filter((A)=>A.date!=="").length,k=()=>{let A=(q)=>(q/100).toFixed(2).replace(".",","),I=["DATA;LADO;DESCRICAO;VALOR;SALDO APOS O LANCAMENTO"],R=(q,z)=>{let E=z==="SANTANDER"?q.santander:q.acess;I.push([vt(q.date),z,"SALDO ANTERIOR","",A(E.startBalance)].join(";"));for(let F of E.lines){I.push([vt(q.date),z,(F.entry.description||"").replace(/;/g,","),A(F.entry.amountCents),A(F.balanceAfter)].join(";"));if(F.anchor!==null)I.push([vt(q.date),z,"AJUSTE MANUAL DO SALDO (calculado: "+A(F.computedBalance)+")",A(F.adjustment),A(F.balanceAfter)].join(";"))}if(E.anchor!==null)I.push([vt(q.date),z,"AJUSTE MANUAL DO SALDO",A(E.adjustment),A(E.finalBalance)].join(";"));I.push([vt(q.date),z,"SALDO FINAL DO DIA","",A(E.finalBalance)].join(";"))};for(let q of m)R(q,"SANTANDER"),R(q,"ACESS");let E=new Blob(["\uFEFF"+I.join("\r\n")],{type:"text/csv;charset=utf-8"}),F=URL.createObjectURL(E),j=document.createElement("a");j.href=F,j.download=`saldo-${t.toLowerCase().replace(/[^a-z0-9]+/gi,"-")}.csv`,j.click(),URL.revokeObjectURL(F)},T=(A,I,R,E)=>y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5",children:[y.jsx("p",{className:"text-xs text-[var(--dim)]",children:A}),y.jsx("div",{className:"mt-0.5 text-base font-semibold tabular-nums",children:R}),E&&y.jsx("p",{className:"mt-0.5 text-[11px] text-[var(--dim)]",children:E})]});return y.jsxs("section",{"aria-label":"Área SALDO",children:[y.jsxs("div",{className:"saldo-intro",children:[y.jsx("h2",{children:"Saldo"}),y.jsx("p",{children:n.length>0?"Lançamento a lançamento. Clique num saldo para ajustar. * ajustado por você.":"Lançamento a lançamento. Clique num saldo para ajustar."})]}),y.jsxs("div",{className:"grid grid-cols-2 gap-2.5 lg:grid-cols-5",children:[T("Anterior Santander","var(--santander)",y.jsx(X2,{reconciliationId:e,side:"santander",date:"",value:h.initial.santander??0,isAnchor:h.initial.santander!==null}),null),T("Anterior ACESS","var(--acess)",y.jsx(X2,{reconciliationId:e,side:"acess",date:"",value:h.initial.acess??0,isAnchor:h.initial.acess!==null}),null),T("Final Santander","var(--santander)",y.jsx("span",{className:h.final.santander<0?"text-[var(--faltante)]":void 0,children:zt(h.final.santander)}),w?`em ${D3(w.date)}`:null),T("Final ACESS","var(--acess)",y.jsx("span",{className:h.final.acess<0?"text-[var(--faltante)]":void 0,children:zt(h.final.acess)}),w?`em ${D3(w.date)}`:null),T("Diferença","var(--accent)",y.jsx("span",{className:x===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:zt(x)}),"Santander − ACESS")]}),h.days.length===0?null:y.jsxs(y.Fragment,{children:[y.jsxs("div",{className:"mt-3 flex flex-nowrap items-center gap-1 linha-filtros",children:[y.jsxs("div",{className:"relative busca-curta",children:[y.jsx(Li,{size:15,"aria-hidden":!0,className:"pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--dim)]"}),y.jsx("input",{"aria-label":"Buscar no SALDO por data ou valor",value:s,onChange:(A)=>{i(A.target.value),u(31)},placeholder:"Buscar por data ou saldo…",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--acess)]"})]}),y.jsx(periodoFiltro,{inicio:dataIni,fim:dataFim,aoMudar:(ini,fim)=>{setDataIni(ini);setDataFim(fim);u(31)}}),y.jsxs("select",{"aria-label":"Filtrar saldo por mês",value:l,onChange:(A)=>{o(A.target.value),u(31)},className:"rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm",children:[y.jsx("option",{value:"",children:"Todos os meses"}),p.map((A)=>y.jsx("option",{value:A,children:W2(A)},A))]})]}),y.jsx("div",{className:"mt-2 hidden overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] md:block",children:y.jsx("div",{className:"overflow-x-auto",children:y.jsxs("table",{className:"w-full border-collapse text-sm",children:[y.jsxs("tbody",{children:[C.map((A,I)=>y.jsx(t7e,{day:A,reconciliationId:e,isFirst:A.date===h.days[0]?.date,initial:h.initial,showHead:I===0},A.date)),C.length===0&&y.jsx("tr",{children:y.jsx("td",{colSpan:4,className:"px-4 py-10 text-center text-[var(--dim)]",children:"Nenhum dia com esse filtro."})})]})]})})})]})]})}function hG({cents:e}){if(e===0)return y.jsx("span",{className:"text-[var(--dim)]",children:"—"});return y.jsx("span",{className:`tabular-nums ${e<0?"text-[var(--faltante)]":"text-[var(--ok)]"}`,children:ra(e)})}function Cne({cents:e}){if(e===0)return y.jsx("span",{className:"tabular-nums text-[var(--dim)]",children:"R$ 0,00"});return y.jsx("strong",{className:"tabular-nums",style:{color:e<0?"var(--faltante)":"var(--excedente)"},children:zt(e)})}function t7e({day:e,reconciliationId:t,isFirst:a,initial:n,showHead:r}){return y.jsx("tr",{className:"border-t border-[var(--border)]",children:y.jsx("td",{colSpan:4,className:"px-4 py-3",children:y.jsx(vne,{day:e,reconciliationId:t,isFirst:a,initial:n,showHead:r})})})}function X2({reconciliationId:e,side:t,date:a,value:n,isAnchor:r,alignRight:s=!1,idSuffix:g="",entryId:q=null,entryLabel:j="",travado:travado=!1,resumoEdicao}){
+function hG({cents:e}){if(e===0)return y.jsx("span",{className:"text-[var(--dim)]",children:"—"});return y.jsx("span",{className:`tabular-nums ${e<0?"text-[var(--faltante)]":"text-[var(--ok)]"}`,children:ra(e)})}function Cne({cents:e}){if(e===0)return y.jsx("span",{className:"tabular-nums text-[var(--dim)]",children:"R$ 0,00"});return y.jsx("strong",{className:"tabular-nums",style:{color:e<0?"var(--faltante)":"var(--excedente)"},children:zt(e)})}function t7e({day:e,reconciliationId:t,isFirst:a,initial:n,showHead:r}){return y.jsx("tr",{className:"border-t border-[var(--border)]",children:y.jsx("td",{colSpan:4,className:"px-4 py-3",children:y.jsx(vne,{day:e,reconciliationId:t,isFirst:a,initial:n,showHead:r})})})}function X2({reconciliationId:e,side:t,date:a,value:n,isAnchor:r,alignRight:s=!1,idSuffix:g="",entryId:q=null,entryLabel:j="",travado:travado=!1,resumoEdicao}){
   let i=ps();
   let p=nn({mutationFn:(w)=>an.setBalanceAnchor({reconciliationId:e,side:t,date:a,entryId:q,amountCents:w}),
             onSuccess:()=>i(e)});
@@ -10745,8 +10611,7 @@ function e7e({reconciliationId:e,name:t,entries:a,anchors:n,onGoToSide:r}){let[s
       return!0;
     }});
 }
-function vne({day:e,reconciliationId:u,isFirst:d,initial:c,showHead:w=!1}){let t=(a,n,r,o)=>{let l=(s)=>y.jsx("span",{className:"sc-saldo-wrap",children:y.jsx(X2,{reconciliationId:u,side:o,date:e.date,value:s,isAnchor:r.anchor!==null,alignRight:!0})});return y.jsxs("div",{className:"min-w-0",children:[w&&y.jsx("h4",{className:"sc-side",style:{color:n},children:a}),y.jsxs("ul",{className:"text-sm",children:[w&&y.jsxs("li",{className:"sc-head",children:[y.jsxs("span",{className:"sc-left",children:[y.jsx("span",{className:"sc-date",children:"Data"}),y.jsx("span",{children:"Lançamento"})]}),y.jsxs("span",{className:"flex shrink-0 items-baseline gap-3",children:[y.jsx("span",{children:"Valor"}),y.jsx("span",{className:"w-24 text-right",children:"Saldo"})]})]}),d&&y.jsxs("li",{className:"sc-row",children:[y.jsxs("span",{className:"sc-left",children:[y.jsx("span",{className:"sc-date",children:D3(e.date)}),y.jsx("span",{className:"text-[var(--dim)]",children:"Saldo anterior"})]}),y.jsx(X2,{reconciliationId:u,side:o,date:"",value:r.startBalance,isAnchor:c?.[o]!==null&&c?.[o]!==void 0,alignRight:!0,idSuffix:"-anterior"})]}),r.lines.map(({entry:s,balanceAfter:i,anchor:F},f)=>y.jsxs("li",{className:"sc-row",children:[y.jsxs("span",{className:"sc-left",children:[y.jsx("span",{className:"sc-date",children:D3(e.date)}),y.jsx("span",{className:"min-w-0 truncate",children:s.description||"—"})]}),y.jsxs("span",{className:"flex shrink-0 items-baseline gap-3 tabular-nums",children:[y.jsx("span",{className:s.amountCents<0?"text-[var(--faltante)]":"text-[var(--ok)]",children:ra(s.amountCents)}),y.jsx("span",{className:"sc-saldo-wrap",children:y.jsx(X2,{reconciliationId:u,side:o,date:e.date,entryId:s.id,entryLabel:s.description||"lançamento",value:i,isAnchor:F!==null,alignRight:!0,travado:!s.unlocked})})]})]},s.id)),r.lines.length===0&&r.anchor===null&&y.jsxs("li",{className:"sc-row",children:[y.jsxs("span",{className:"sc-left",children:[y.jsx("span",{className:"sc-date",children:D3(e.date)}),y.jsx("span",{className:"text-[var(--dim)]",children:"Sem lançamentos neste dia."})]}),l(r.finalBalance)]}),r.anchor!==null&&y.jsxs("li",{className:"sc-row",children:[y.jsxs("span",{className:"sc-left",children:[y.jsx("span",{className:"sc-date",children:D3(e.date)}),y.jsxs("span",{className:"text-[var(--dim)]",children:["Ajuste manual (calculado: ",zt(r.computedBalance),")"]})]}),y.jsxs("span",{className:"flex shrink-0 items-baseline gap-3 tabular-nums",children:[y.jsx("span",{className:"text-[var(--dim)]",children:ra(r.adjustment)}),l(r.finalBalance)]})]})]})]})};return y.jsxs("div",{children:[y.jsxs("div",{className:"grid gap-4 lg:grid-cols-2",children:[t("Santander","var(--santander)",e.santander,"santander"),t("ACESS","var(--acess)",e.acess,"acess")]}),e.difference!==0&&y.jsxs("p",{className:"sc-diff",children:["Diferença Santander − ACESS em ",D3(e.date),": ",y.jsx(Cne,{cents:e.difference})]})]})}var rc={applicationCents:"Valor da Aplicação",principalRedeemedCents:"Valor Principal Resgatado",grossRedeemedCents:"Valor Bruto Resgatado",iofWithheldCents:"IOF Retido",irWithheldCents:"IR Retido",netRedeemedCents:"Valor Líquido Resgatado",yieldGrossCents:"Rendimento Pago Principal",yieldNetCents:"Rendimento Pago Juros Líquidos",yieldParkedCents:"Rendimento Parado Líquido",yieldParkedGrossCents:"Rendimento Parado Bruto",judicialTransferCents:"Transferências Judiciais",balancePrincipalCents:"Saldo Principal",balanceGrossCents:"Saldo Bruto",taxProvisionIofCents:"Provisão Impostos IOF",taxProvisionIrCents:"Provisão Impostos IRRF",netBalanceCents:"Saldo Líquido",judicialBlockPrincipalCents:"Bloqueio Judicial Principal",judicialBlockNetInterestCents:"Bloqueio Judicial Juros Líquidos",availableBalanceCents:"Saldo Disponível"},L3=["applicationCents","principalRedeemedCents","grossRedeemedCents","iofWithheldCents","irWithheldCents","netRedeemedCents","yieldGrossCents","yieldNetCents","judicialTransferCents"],F3=["balancePrincipalCents","balanceGrossCents","taxProvisionIofCents","taxProvisionIrCents","netBalanceCents","judicialBlockPrincipalCents","judicialBlockNetInterestCents","availableBalanceCents"];function xne(e,t){let a=new Blob(["\uFEFF"+t.join(`\r
-`)],{type:"text/csv;charset=utf-8"}),n=URL.createObjectURL(a),r=document.createElement("a");r.href=n,r.download=e,r.click(),URL.revokeObjectURL(n)}function xf(e){return(e/100).toFixed(2).replace(".",",")}
+var rc={applicationCents:"Valor da Aplicação",principalRedeemedCents:"Valor Principal Resgatado",grossRedeemedCents:"Valor Bruto Resgatado",iofWithheldCents:"IOF Retido",irWithheldCents:"IR Retido",netRedeemedCents:"Valor Líquido Resgatado",yieldGrossCents:"Rendimento Pago Principal",yieldNetCents:"Rendimento Pago Juros Líquidos",yieldParkedCents:"Rendimento Parado Líquido",yieldParkedGrossCents:"Rendimento Parado Bruto",judicialTransferCents:"Transferências Judiciais",balancePrincipalCents:"Saldo Principal",balanceGrossCents:"Saldo Bruto",taxProvisionIofCents:"Provisão Impostos IOF",taxProvisionIrCents:"Provisão Impostos IRRF",netBalanceCents:"Saldo Líquido",judicialBlockPrincipalCents:"Bloqueio Judicial Principal",judicialBlockNetInterestCents:"Bloqueio Judicial Juros Líquidos",availableBalanceCents:"Saldo Disponível"},L3=["applicationCents","principalRedeemedCents","grossRedeemedCents","iofWithheldCents","irWithheldCents","netRedeemedCents","yieldGrossCents","yieldNetCents","judicialTransferCents"],F3=["balancePrincipalCents","balanceGrossCents","taxProvisionIofCents","taxProvisionIrCents","netBalanceCents","judicialBlockPrincipalCents","judicialBlockNetInterestCents","availableBalanceCents"];function xf(e){return(e/100).toFixed(2).replace(".",",")}
 /* Sub-aba ACESS do Investimento: extrato próprio do ACESS
    ContaMax (v199, a pedido dele), nas colunas DATA, HISTÓRICO,
    VALOR e SALDO. Não traz mais aplicação/resgate do ACESS da
@@ -11428,7 +11293,7 @@ b7.list.length>0&&y.jsxs("div",{className:"inv-warn-banner",role:"alert",childre
 janelaAno&&y.jsx(janelaOutroAnoImportacao,{anoRec:recYear,recId:recId,itens:outroAnoSel.map((C)=>({ano:Number(C.date.slice(0,4)),rotulo:vt(C.date)+" · extrato de investimento",valor:ra(C.applicationCents||-C.grossRedeemedCents)})),aoSalvarAno:salvarOutroAno,aoExcluir:()=>{setRemovidosAno((prev)=>{let novo=new Set(prev);outroAnoSel.forEach((C)=>novo.add(C.date));return novo});setJanelaAno(!1)},aoFechar:()=>setJanelaAno(!1)})]})}var s7e=["xlsx","xls","xlsm","ods","pdf","csv","tsv","txt"];function i7e({reconciliationId:e,days:t,onSaved:a,onError:n,onImported:r}){let s=De.useRef(null),__gi=(window.__apollisUiGet?window.__apollisUiGet("alimentar-invest:"+e,null):null)||{},[i,l]=De.useState(__gi.nome||""),[o,c]=De.useState(__gi.previa||null),[f,d]=De.useState(""),[u,h]=De.useState(!1),[p,m]=De.useState(__gi.colar||""),[C,w]=De.useState(!1),
 __efeitoInvest=De.useEffect(()=>{if(window.__apollisUiSet)window.__apollisUiSet("alimentar-invest:"+e,{nome:i,previa:o,colar:p})},[i,o,p]),x=De.useMemo(()=>ine(p),[p]),v=r7e(e,(A)=>{c(null),l(""),m(""),a(A)},n,r),k=nn({mutationFn:async(A)=>{let{dataBase64:I}=await hne(A);return an.extractInvestmentFile({fileName:A.name,dataBase64:I})},onSuccess:(A)=>{c(A),d("")},onError:(A)=>{c(null),d(Ua(A))}}),T=(A)=>{if(!A)return;let I=(A.name.split(".").pop()??"").toLowerCase();if(A.size>gne){d("Arquivo muito grande: envie no máximo 15 MB.");return}l(A.name),c(null),d(""),k.mutate(A)};return y.jsxs("div",{children:[y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4",children:[y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(Rs,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Enviar arquivo do extrato de investimento"]}),y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:"PDF ou Excel do extrato ContaMax, ou a conciliação em Excel (aba EXTRATO INVESTIMENTO). Confira na prévia. Dia que já existe é atualizado."}),y.jsx("input",{ref:s,type:"file","aria-label":"Enviar arquivo do extrato de investimento",className:"sr-only",onChange:(A)=>{T(A.target.files?.[0]),A.target.value=""}}),y.jsxs("button",{type:"button",disabled:k.isPending,onClick:()=>s.current?.click(),onDragOver:(A)=>{A.preventDefault(),h(!0)},onDragLeave:()=>h(!1),onDrop:(A)=>{A.preventDefault(),h(!1),T(A.dataTransfer.files?.[0])},className:`mt-3 flex w-full flex-col items-center gap-1 rounded-xl border-2 border-dashed px-4 py-5 text-sm font-semibold transition-colors disabled:opacity-60 ${u?"border-[var(--comp)] bg-[var(--comp-soft)]":"border-[var(--border)] bg-[var(--surface-alt)]"}`,children:[y.jsx(Rs,{size:22,"aria-hidden":!0,className:"text-[var(--dim)]"}),k.isPending?`Lendo ${i}…`:"Escolher arquivo do extrato de investimento",y.jsx("span",{className:"text-xs font-normal text-[var(--dim)]",children:"toque para escolher ou arraste o arquivo para cá"})]}),f&&y.jsx("p",{role:"alert",className:"mt-2 rounded-lg bg-[var(--faltante-soft)] px-3 py-2 text-xs font-medium text-[var(--faltante)]",children:f}),o&&y.jsxs("div",{className:"mt-3",children:[y.jsxs("p",{className:"text-sm tabular-nums",children:[y.jsx("strong",{children:o.days.length.toLocaleString("pt-BR")})," ",o.days.length===1?"dia em":"dias em"," ",y.jsx("strong",{className:"break-all",children:i}),o.sheetName&&y.jsxs("span",{className:"text-[var(--dim)]",children:[" ","· aba ",o.sheetName]})]}),o.warnings.map((A)=>y.jsx("p",{className:"mt-2 rounded-lg bg-[var(--excedente-soft)] px-3 py-2 text-xs font-medium text-[var(--excedente)]",children:A},A)),o.skippedCount>0&&y.jsxs("details",{className:"mt-2",children:[y.jsxs("summary",{className:"cursor-pointer text-xs font-medium text-[var(--excedente)]",children:[o.skippedCount,o.skippedCount===1?" linha não reconhecida — ver":" linhas não reconhecidas — ver"]}),y.jsx("ul",{className:"mt-1 max-h-28 overflow-y-auto rounded-lg bg-[var(--excedente-soft)] px-3 py-2 font-mono text-[11px]",children:[o.skipped.slice(0,50).map((A,I)=>y.jsx("li",{className:"truncate",children:A},I)),o.skippedCount>50&&y.jsxs("li",{children:["… e mais ",(o.skippedCount-50).toLocaleString("pt-BR")]})]})]}),y.jsx(dne,{days:o.days,existingDays:t,repeatedDates:o.duplicateDates,pending:v.isPending,reconciliationId:e,onConfirm:(A)=>v.mutate(A),onCancel:()=>{c(null),l("")}},`${i}-${o.days.length}-${o.days[0]?.date??""}`)]})]}),y.jsxs("div",{className:"mt-4 grid gap-4 xl:grid-cols-2",children:[y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4",children:[y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(jc,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Colar da planilha"]}),y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:"Cole as linhas da aba EXTRATO INVESTIMENTO. Pode incluir o cabeçalho."}),y.jsx("label",{htmlFor:"colar-investimento",className:"sr-only",children:"Colar linhas do extrato de investimento da planilha"}),y.jsx("textarea",{id:"colar-investimento",value:p,onChange:(A)=>m(A.target.value),rows:5,placeholder:"02/01/2026\t10.000,00\t0,00\t0,00\t0,00\t0,00\t0,00\t…",className:"mt-2.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 font-mono text-xs leading-relaxed outline-none focus:border-[var(--comp)]"}),p.trim()&&y.jsxs("div",{className:"mt-2 text-xs leading-relaxed",children:[x.days.length>0?y.jsxs("p",{className:"tabular-nums",children:[y.jsx("strong",{children:x.days.length.toLocaleString("pt-BR")})," ",x.days.length===1?"dia reconhecido":"dias reconhecidos",x.duplicateDates>0&&` · ${x.duplicateDates} repetido${x.duplicateDates===1?"":"s"} na colagem (vale o último)`,". Confira abaixo."]}):y.jsx("p",{className:"text-[var(--faltante)]",children:"Nenhum dia reconhecido. Precisa da data e das colunas do extrato."}),x.skipped.length>0&&y.jsxs("details",{className:"mt-1",children:[y.jsxs("summary",{className:"cursor-pointer font-medium text-[var(--excedente)]",children:[x.skipped.length,x.skipped.length===1?" linha não reconhecida — ver":" linhas não reconhecidas — ver"]}),y.jsx("ul",{className:"mt-1 max-h-28 overflow-y-auto rounded-lg bg-[var(--excedente-soft)] px-3 py-2 font-mono text-[11px]",children:[x.skipped.slice(0,30).map((A,I)=>y.jsx("li",{className:"truncate",children:A},I)),x.skipped.length>30&&y.jsxs("li",{children:["… e mais ",(x.skipped.length-30).toLocaleString("pt-BR")]})]})]})]}),x.days.length>0&&y.jsx(dne,{days:x.days,existingDays:t,repeatedDates:x.duplicateDateList,pending:v.isPending,reconciliationId:e,onConfirm:(A)=>{window.__apollisInvestColar=!0;v.mutate(A)}},`paste-${x.days.length}-${x.days[0]?.date??""}-${x.days[x.days.length-1]?.date??""}`)]}),y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4",children:[y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(Eo,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Lançamento manual"]}),y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:"Só dia novo. O resto fica R$ 0,00. Dia que já existe: abra o cadeado."}),C?y.jsx(Ane,{reconciliationId:e,onSaved:(A)=>{w(!1),a(A),r()},onError:n,onCancel:()=>w(!1)}):y.jsxs("button",{type:"button",onClick:()=>w(!0),className:"mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--comp)] px-4 py-2.5 text-sm font-semibold text-[var(--comp)]",children:[y.jsx(Eo,{size:16,"aria-hidden":!0})," Adicionar dia do investimento"]})]})]})]})}function Ane({reconciliationId:e,initial:t,onSaved:a,onError:n,onCancel:r}){let s=ps(),[janelaAno,setJanelaAno]=De.useState(null),[i,l]=De.useState(t?.date??lG()),[o,c]=De.useState(()=>{let m={};for(let C of Xr){let w=t?.[C]??0;m[C]=w===0?"":pr(w)}return m}),[f,d]=De.useState(""),[qtd,setQtd]=De.useState("1"),u=nn({mutationFn:async(m)=>{let res=await an.upsertInvestmentDay({reconciliationId:e,day:m.day,somenteNovo:!t});for(let k=1;k<(m.quantidade||1);k++)await an.duplicateInvestmentDay({reconciliationId:e,id:res.day.id});return res},onSuccess:(m,v)=>{s(e),d(""),setQtd("1"),a((v.quantidade||1)>1?`${v.quantidade} lançamentos de ${vt(m.day.date)} do extrato de investimento salvos.`:`Dia ${vt(m.day.date)} do extrato de investimento salvo.`)},onError:(m)=>{d(Ua(m)),n(Ua(m))}}),h=(m)=>{if(m.preventDefault(),!i){d("Informe a data.");return}let q=parseInt(qtd,10);if(!Number.isFinite(q)||q<1||q>1000){d("Quantidade de 1 a 1.000.");return}let C=fG(i);for(let w of Xr){let x=o[w].trim();if(!x)continue;let v=Kl(x);if(v===null){d(`Valor inválido em "${rc[w]}". Use o formato 1.234,56.`);return}C[w]=v}let conflitosManual=conflitosContaMax([C]);
 if(conflitosManual.length){d("Não dá para salvar: "+conflitosManual[0]);return}
-if(Number(i.slice(0,4))!==anoRecPorId(e)){setJanelaAno({day:C,quantidade:q});return}u.mutate({day:C,quantidade:q})},p="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)]";return y.jsxs("form",{onSubmit:h,className:"mt-3",children:[y.jsxs("div",{className:"max-w-52",children:[y.jsx("span",{className:"text-xs font-semibold text-[var(--dim)]",children:"Data"}),y.jsx("div",{className:"mt-1",children:y.jsx(caixaData,{rotulo:"Data",valor:i,aoMudar:l})})]}),y.jsxs("div",{className:"max-w-52 mt-2.5",children:[y.jsx("label",{htmlFor:"investimento-quantidade",className:"text-xs font-semibold text-[var(--dim)]",children:"Quantidade de lançamentos"}),y.jsx("input",{id:"investimento-quantidade",type:"number",min:1,max:1000,step:1,inputMode:"numeric",value:qtd,onChange:(m)=>setQtd(m.target.value),className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)] mt-1 text-right tabular-nums"})]}),y.jsx("p",{className:"mt-3 text-xs font-bold uppercase tracking-wide text-[var(--dim)]",children:"Aplicações / Resgate Antecipados / Vencimentos"}),y.jsx("div",{className:"mt-1.5 grid grid-cols-2 gap-2.5 lg:grid-cols-3",children:L3.map((m)=>y.jsxs("div",{children:[y.jsxs("label",{htmlFor:`investimento-${m}`,className:"text-xs font-semibold text-[var(--dim)]",children:[rc[m]," (R$)"]}),y.jsx("input",{id:`investimento-${m}`,inputMode:"decimal",value:o[m],onChange:(C)=>c((w)=>({...w,[m]:C.target.value})),placeholder:"0,00",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)] mt-1 text-right tabular-nums"})]},m))}),y.jsx("p",{className:"mt-3 text-xs font-bold uppercase tracking-wide text-[var(--dim)]",children:"Posição no Dia"}),y.jsx("div",{className:"mt-1.5 grid grid-cols-2 gap-2.5 lg:grid-cols-3",children:F3.map((m)=>y.jsxs("div",{children:[y.jsxs("label",{htmlFor:`investimento-${m}`,className:"text-xs font-semibold text-[var(--dim)]",children:[rc[m]," (R$)"]}),y.jsx("input",{id:`investimento-${m}`,inputMode:"decimal",value:o[m],onChange:(C)=>c((w)=>({...w,[m]:C.target.value})),placeholder:"0,00",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)] mt-1 text-right tabular-nums"})]},m))}),f&&y.jsx("p",{role:"alert",className:"mt-2 text-xs text-[var(--faltante)]",children:f}),y.jsxs("div",{className:"mt-3 flex flex-wrap gap-2",children:[y.jsxs("button",{type:"submit",disabled:u.isPending,className:"flex items-center gap-1.5 rounded-lg bg-[var(--comp)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60",children:[y.jsx(Es,{size:16,"aria-hidden":!0}),u.isPending?"Salvando…":"Salvar dia do investimento"]}),y.jsx("button",{type:"button",onClick:r,className:"rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold",children:"Cancelar"})]}),janelaAno&&y.jsx(janelaOutroAnoImportacao,{anoRec:anoRecPorId(e),recId:e,itens:[{ano:Number(janelaAno.day.date.slice(0,4)),rotulo:vt(janelaAno.day.date)+" · extrato de investimento",valor:ra(janelaAno.day.applicationCents||-janelaAno.day.grossRedeemedCents)}],aoSalvarAno:()=>{let dest=null;for(let k=0;k<(janelaAno.quantidade||1);k++)dest=salvarDiaOutroAno(e,janelaAno.day);setJanelaAno(null);if(!dest){d("Não existe essa conta em "+janelaAno.day.date.slice(0,4)+".");return}s(e);a(`Dia salvo em ${dest.ano}, na mesma empresa e conta.`)},aoFechar:()=>setJanelaAno(null)})]})}function l7e({reconciliationId:e,name:t,days:a,onSaved:n,onError:r,onGoFeed:s}){let i=ps(),__fg=filtroGuardado("filtro:lista-santander-invest:"+e),[l,o]=De.useState(__fg.busca||""),[dataIni,setDataIni]=De.useState(__fg.dataIni||""),[dataFim,setDataFim]=De.useState(__fg.dataFim||""),[valorTxt,setValorTxt]=De.useState(__fg.valorTxt||""),[valorCent,setValorCent]=De.useState(__fg.valorCent===void 0?null:__fg.valorCent),[valorTxtFim,setValorTxtFim]=De.useState(__fg.valorTxtFim||""),[valorCentFim,setValorCentFim]=De.useState(__fg.valorCentFim===void 0?null:__fg.valorCentFim),[d,u]=De.useState(!!__fg.soMovimento),[w,x]=De.useState(null),[v,k]=De.useState(!1),[T,A]=De.useState(null),[dupDia,setDupDia]=De.useState(null),[D,N]=De.useState(()=>new Set),[B,G]=De.useState(!1),[mesesAbertos,setMesesAbertos]=De.useState(()=>new Set(window.__apollisAbaGet?window.__apollisAbaGet("meses:lista-santander-invest:"+e,[]):[])),I=De.useMemo(()=>[...new Set(a.map((W)=>W.date.slice(0,7)))].sort().reverse(),[a]),R=De.useMemo(()=>{let W=l.trim().toLowerCase();return a.filter((P)=>{if(dataIni&&P.date<dataIni)return!1;if(dataFim&&P.date>dataFim)return!1;if(d&&!Vh(P))return!1;if(faixaValorAtiva(valorCent,valorCentFim)&&!Xr.some((fe)=>valorNaFaixa(Math.abs(P[fe]),valorCent,valorCentFim))&&!valorNaFaixa(Math.abs((P.netBalanceCents||0)-(P.balancePrincipalCents||0)),valorCent,valorCentFim))return!1;if(!W)return!0;return buscaCasa(W,vt(P.date)+" "+(P.applicationCents?"aplicacao":"")+" "+(P.grossRedeemedCents?"resgate":"")+" "+Xr.map((fe)=>pr(Math.abs(P[fe]))).join(" ")+" "+pr(Math.abs((P.netBalanceCents||0)-(P.balancePrincipalCents||0))))})},[a,l,d,dataIni,dataFim,valorCent,valorCentFim]);/* Filtro novo (v215): a seleção fica só com o que continua no filtro. */De.useEffect(()=>{let ids=new Set(R.map((W)=>W.id));N((P)=>{let fe=new Set([...P].filter((id)=>ids.has(id)));return fe.size===P.size?P:fe})},[R]);let E=R,j=De.useMemo(()=>{let W={};for(let P of Xr)W[P]=R.reduce((fe,Y)=>fe+Y[P],0);return W},[R]),q=nn({mutationFn:(W)=>an.deleteInvestmentDays({ids:W}),onSuccess:(W,P)=>{A(null),G(!1),N((fe)=>{let Y=new Set(fe);return P.forEach((ee)=>Y.delete(ee)),Y}),i(e),n(`${W.deleted} dia(s) do extrato de investimento excluído(s).`)},onError:(W)=>r(Ua(W))}),O=nn({mutationFn:()=>an.clearInvestment({reconciliationId:e}),onSuccess:()=>{k(!1),i(e),n("Extrato de investimento limpo. Os lançamentos SANTANDER e ACESS não foram tocados.")},onError:(W)=>r(Ua(W))}),upd=nn({mutationFn:(W)=>an.updateInvestmentDay(W),onSuccess:()=>i(e),onError:(W)=>r(Ua(W))}),dup=nn({mutationFn:(W)=>an.duplicateInvestmentDay({reconciliationId:e,id:W.id,day:W.day}),onSuccess:()=>{setDupDia(null),i(e),n("Lançamento duplicado.")},onError:(W)=>r(Ua(W))}),M=()=>{let P=[["DATA",...Xr.map((fe)=>rc[fe].toUpperCase())].join(";"),...R.map((fe)=>[vt(fe.date),...Xr.map((Y)=>xf(["principalRedeemedCents","grossRedeemedCents","netRedeemedCents"].includes(Y)?-fe[Y]:fe[Y]))].join(";"))];xne(`extrato-investimento-${t.toLowerCase().replace(/[^a-z0-9]+/gi,"-")}.csv`,P)};let filtroAtivo=!!(l||dataIni||dataFim||(valorCent!==null||valorCentFim!==null)),gruposMes=agruparPorMes(R).filter((grupo)=>!d||grupo.itens.some((W)=>Vh(W))),alternarMes=alternarMesFn(setMesesAbertos,"meses:lista-santander-invest:"+e),cabMes=(grupo,colSpan)=>{let apl=0,res=0,qApl=0,qRes=0;for(let W of grupo.itens){apl+=Math.abs(W.applicationCents||0);res+=Math.abs(W.grossRedeemedCents||0);if(W.applicationCents)qApl++;if(W.grossRedeemedCents)qRes++;}let ultimo=null;for(let W of a)if(W.date.startsWith(grupo.mes))ultimo=W;return{mes:grupo.mes,anoBase:grupo.anoBase,aberto:mesesAbertos.has(grupo.mes),aoAlternar:()=>alternarMes(grupo.mes),quantidade:grupo.itens.length,rotuloQtd:"dia(s)",rotuloCred:"Aplicações",rotuloDeb:"Resgates",creditos:apl,debitos:-res,totalDesktop:!0,qtdCredDesktop:qApl,qtdDebDesktop:qRes,saldoFinal:ultimo?ultimo.availableBalanceCents:0,rotuloSaldoFinal:"Saldo final disponível ",cor:"var(--comp)",colSpan:colSpan,mesSelecionado:grupo.itens.length>0&&grupo.itens.every((W)=>D.has(W.id)),mesParcial:grupo.itens.some((W)=>D.has(W.id))&&!grupo.itens.every((W)=>D.has(W.id)),chaveSelecao:"lista-santander-invest:"+e};};let U=a.filter((W)=>D.has(W.id)).map((W)=>W.id),Q=R.length>0&&D.size===R.length&&R.every((W)=>D.has(W.id));
+if(Number(i.slice(0,4))!==anoRecPorId(e)){setJanelaAno({day:C,quantidade:q});return}u.mutate({day:C,quantidade:q})},p="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)]";return y.jsxs("form",{onSubmit:h,className:"mt-3",children:[y.jsxs("div",{className:"max-w-52",children:[y.jsx("span",{className:"text-xs font-semibold text-[var(--dim)]",children:"Data"}),y.jsx("div",{className:"mt-1",children:y.jsx(caixaData,{rotulo:"Data",valor:i,aoMudar:l})})]}),y.jsxs("div",{className:"max-w-52 mt-2.5",children:[y.jsx("label",{htmlFor:"investimento-quantidade",className:"text-xs font-semibold text-[var(--dim)]",children:"Quantidade de lançamentos"}),y.jsx("input",{id:"investimento-quantidade",type:"number",min:1,max:1000,step:1,inputMode:"numeric",value:qtd,onChange:(m)=>setQtd(m.target.value),className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)] mt-1 text-right tabular-nums"})]}),y.jsx("p",{className:"mt-3 text-xs font-bold uppercase tracking-wide text-[var(--dim)]",children:"Aplicações / Resgate Antecipados / Vencimentos"}),y.jsx("div",{className:"mt-1.5 grid grid-cols-2 gap-2.5 lg:grid-cols-3",children:L3.map((m)=>y.jsxs("div",{children:[y.jsxs("label",{htmlFor:`investimento-${m}`,className:"text-xs font-semibold text-[var(--dim)]",children:[rc[m]," (R$)"]}),y.jsx("input",{id:`investimento-${m}`,inputMode:"decimal",value:o[m],onChange:(C)=>c((w)=>({...w,[m]:C.target.value})),placeholder:"0,00",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)] mt-1 text-right tabular-nums"})]},m))}),y.jsx("p",{className:"mt-3 text-xs font-bold uppercase tracking-wide text-[var(--dim)]",children:"Posição no Dia"}),y.jsx("div",{className:"mt-1.5 grid grid-cols-2 gap-2.5 lg:grid-cols-3",children:F3.map((m)=>y.jsxs("div",{children:[y.jsxs("label",{htmlFor:`investimento-${m}`,className:"text-xs font-semibold text-[var(--dim)]",children:[rc[m]," (R$)"]}),y.jsx("input",{id:`investimento-${m}`,inputMode:"decimal",value:o[m],onChange:(C)=>c((w)=>({...w,[m]:C.target.value})),placeholder:"0,00",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)] mt-1 text-right tabular-nums"})]},m))}),f&&y.jsx("p",{role:"alert",className:"mt-2 text-xs text-[var(--faltante)]",children:f}),y.jsxs("div",{className:"mt-3 flex flex-wrap gap-2",children:[y.jsxs("button",{type:"submit",disabled:u.isPending,className:"flex items-center gap-1.5 rounded-lg bg-[var(--comp)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60",children:[y.jsx(Es,{size:16,"aria-hidden":!0}),u.isPending?"Salvando…":"Salvar dia do investimento"]}),y.jsx("button",{type:"button",onClick:r,className:"rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold",children:"Cancelar"})]}),janelaAno&&y.jsx(janelaOutroAnoImportacao,{anoRec:anoRecPorId(e),recId:e,itens:[{ano:Number(janelaAno.day.date.slice(0,4)),rotulo:vt(janelaAno.day.date)+" · extrato de investimento",valor:ra(janelaAno.day.applicationCents||-janelaAno.day.grossRedeemedCents)}],aoSalvarAno:()=>{let dest=null;for(let k=0;k<(janelaAno.quantidade||1);k++)dest=salvarDiaOutroAno(e,janelaAno.day);setJanelaAno(null);if(!dest){d("Não existe essa conta em "+janelaAno.day.date.slice(0,4)+".");return}s(e);a(`Dia salvo em ${dest.ano}, na mesma empresa e conta.`)},aoFechar:()=>setJanelaAno(null)})]})}function l7e({reconciliationId:e,name:t,days:a,onSaved:n,onError:r,onGoFeed:s}){let i=ps(),__fg=filtroGuardado("filtro:lista-santander-invest:"+e),[l,o]=De.useState(__fg.busca||""),[dataIni,setDataIni]=De.useState(__fg.dataIni||""),[dataFim,setDataFim]=De.useState(__fg.dataFim||""),[valorTxt,setValorTxt]=De.useState(__fg.valorTxt||""),[valorCent,setValorCent]=De.useState(__fg.valorCent===void 0?null:__fg.valorCent),[valorTxtFim,setValorTxtFim]=De.useState(__fg.valorTxtFim||""),[valorCentFim,setValorCentFim]=De.useState(__fg.valorCentFim===void 0?null:__fg.valorCentFim),[d,u]=De.useState(!!__fg.soMovimento),[w,x]=De.useState(null),[v,k]=De.useState(!1),[T,A]=De.useState(null),[dupDia,setDupDia]=De.useState(null),[D,N]=De.useState(()=>new Set),[B,G]=De.useState(!1),[mesesAbertos,setMesesAbertos]=De.useState(()=>new Set(window.__apollisAbaGet?window.__apollisAbaGet("meses:lista-santander-invest:"+e,[]):[])),R=De.useMemo(()=>{let W=l.trim().toLowerCase();return a.filter((P)=>{if(dataIni&&P.date<dataIni)return!1;if(dataFim&&P.date>dataFim)return!1;if(d&&!Vh(P))return!1;if(faixaValorAtiva(valorCent,valorCentFim)&&!Xr.some((fe)=>valorNaFaixa(Math.abs(P[fe]),valorCent,valorCentFim))&&!valorNaFaixa(Math.abs((P.netBalanceCents||0)-(P.balancePrincipalCents||0)),valorCent,valorCentFim))return!1;if(!W)return!0;return buscaCasa(W,vt(P.date)+" "+(P.applicationCents?"aplicacao":"")+" "+(P.grossRedeemedCents?"resgate":"")+" "+Xr.map((fe)=>pr(Math.abs(P[fe]))).join(" ")+" "+pr(Math.abs((P.netBalanceCents||0)-(P.balancePrincipalCents||0))))})},[a,l,d,dataIni,dataFim,valorCent,valorCentFim]);/* Filtro novo (v215): a seleção fica só com o que continua no filtro. */De.useEffect(()=>{let ids=new Set(R.map((W)=>W.id));N((P)=>{let fe=new Set([...P].filter((id)=>ids.has(id)));return fe.size===P.size?P:fe})},[R]);let E=R,j=De.useMemo(()=>{let W={};for(let P of Xr)W[P]=R.reduce((fe,Y)=>fe+Y[P],0);return W},[R]),q=nn({mutationFn:(W)=>an.deleteInvestmentDays({ids:W}),onSuccess:(W,P)=>{A(null),G(!1),N((fe)=>{let Y=new Set(fe);return P.forEach((ee)=>Y.delete(ee)),Y}),i(e),n(`${W.deleted} dia(s) do extrato de investimento excluído(s).`)},onError:(W)=>r(Ua(W))}),O=nn({mutationFn:()=>an.clearInvestment({reconciliationId:e}),onSuccess:()=>{k(!1),i(e),n("Extrato de investimento limpo. Os lançamentos SANTANDER e ACESS não foram tocados.")},onError:(W)=>r(Ua(W))}),upd=nn({mutationFn:(W)=>an.updateInvestmentDay(W),onSuccess:()=>i(e),onError:(W)=>r(Ua(W))}),dup=nn({mutationFn:(W)=>an.duplicateInvestmentDay({reconciliationId:e,id:W.id,day:W.day}),onSuccess:()=>{setDupDia(null),i(e),n("Lançamento duplicado.")},onError:(W)=>r(Ua(W))});let filtroAtivo=!!(l||dataIni||dataFim||(valorCent!==null||valorCentFim!==null)),gruposMes=agruparPorMes(R).filter((grupo)=>!d||grupo.itens.some((W)=>Vh(W))),alternarMes=alternarMesFn(setMesesAbertos,"meses:lista-santander-invest:"+e),cabMes=(grupo,colSpan)=>{let apl=0,res=0,qApl=0,qRes=0;for(let W of grupo.itens){apl+=Math.abs(W.applicationCents||0);res+=Math.abs(W.grossRedeemedCents||0);if(W.applicationCents)qApl++;if(W.grossRedeemedCents)qRes++;}let ultimo=null;for(let W of a)if(W.date.startsWith(grupo.mes))ultimo=W;return{mes:grupo.mes,anoBase:grupo.anoBase,aberto:mesesAbertos.has(grupo.mes),aoAlternar:()=>alternarMes(grupo.mes),quantidade:grupo.itens.length,rotuloQtd:"dia(s)",rotuloCred:"Aplicações",rotuloDeb:"Resgates",creditos:apl,debitos:-res,totalDesktop:!0,qtdCredDesktop:qApl,qtdDebDesktop:qRes,saldoFinal:ultimo?ultimo.availableBalanceCents:0,rotuloSaldoFinal:"Saldo final disponível ",cor:"var(--comp)",colSpan:colSpan,mesSelecionado:grupo.itens.length>0&&grupo.itens.every((W)=>D.has(W.id)),mesParcial:grupo.itens.some((W)=>D.has(W.id))&&!grupo.itens.every((W)=>D.has(W.id)),chaveSelecao:"lista-santander-invest:"+e};};let U=a.filter((W)=>D.has(W.id)).map((W)=>W.id),Q=R.length>0&&D.size===R.length&&R.every((W)=>D.has(W.id));
 let editarDataDia=(W,valor)=>{let nova=iG(valor.trim());if(!nova)return!1;
   if(nova!==W.date){if(a.some((P)=>P.id!==W.id&&P.date===nova)){r(`Já existe um dia ${vt(nova)} no extrato de investimento.`);return!1}
   upd.mutate({id:W.id,date:nova})}return!0};
@@ -11479,7 +11344,7 @@ alternarMes=filtroMeses.alternarMes;
 let botaoUltimo=usarBotaoUltimo({ultimoMes:ultimoItem?ultimoItem.date.slice(0,7):null,ultimoDia:ultimoItem?ultimoItem.date:null,mesesAbertos:mesesAbertos,setMesesAbertos:setMesesAbertos,tipo:"set",chave:"meses:lista-santander-invest:"+e,tudoSelecionado:Q,fecharTodos:filtroMeses.fecharTodos});usarSelecaoLista("lista-santander-invest:"+e,R,N);let lotes=usarLotes(assinaturaFiltro,R.length,!botaoUltimo.noUltimo&&(semCartoes||modoFiltro==="abrir"));let diasLote=diasEmLotes(R,lotes.qtd);
 let gruposMostrados=botaoUltimo.noUltimo&&ultimoItem?agruparPorMes([ultimoItem]):gruposMes;
 let ultimoId=ultimoItem?ultimoItem.id:null,irUltimo=botaoUltimo.alternarUltimo;
-/* Sem dias alimentados: sem janela/caixa vazia — fica só o cabeçalho INVESTIMENTO com o menu Alimentar no lugar. */if(a.length===0)return null;return y.jsxs("div",{ref:ultimoRootRef,children:[y.jsxs("div",{className:"flex flex-wrap items-center gap-2 linha-filtros",children:[y.jsxs("div",{className:"relative busca-curta",children:[y.jsx(Li,{size:15,"aria-hidden":!0,className:"pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--dim)]"}),y.jsx("input",{"aria-label":"Buscar no extrato de investimento por data ou valor",value:l,onChange:(W)=>{o(W.target.value)},placeholder:"Buscar por data ou valor…",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--comp)]"})]}),y.jsx(periodoFiltro,{inicio:dataIni,fim:dataFim,aoMudar:(ini,fim)=>{setDataIni(ini);setDataFim(fim)}}),y.jsx(caixaValorBusca,{valor:valorTxt,setValor:setValorTxt,centavos:valorCent,setCentavos:setValorCent ,rotulo:"Pesquisar pelo valor inicial no extrato de investimento"}),y.jsx(caixaValorBusca,{valor:valorTxtFim,setValor:setValorTxtFim,centavos:valorCentFim,setCentavos:setValorCentFim ,tipo:"final",rotulo:"Pesquisar pelo valor final no extrato de investimento"}),y.jsx("button",{type:"button","aria-pressed":d,onClick:()=>{let ligar=!d;u(ligar);if(ligar){N((W)=>{let P=new Set(W);R.forEach((fe)=>{if(Vh(fe))P.add(fe.id)});return P});setMesesAbertos(new Set());if(window.__apollisAbaSet)window.__apollisAbaSet("meses:lista-santander-invest:"+e,[])}},className:`rounded-full border px-3 py-2 text-[13px] font-semibold ${d?"border-[var(--comp)] bg-[var(--comp)] text-white":"border-[var(--border)] bg-[var(--surface)] text-[var(--dim)]"}`,children:"Só dias com movimento"}),y.jsx("span",{className:"quebra-linha-acoes","aria-hidden":!0}),y.jsx("button",{type:"button",disabled:R.length===0||Q,onClick:()=>N(new Set(R.map((fe)=>fe.id))),className:"rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:"Selecionar tudo"}),U.length>0&&y.jsx("button",{type:"button",onClick:()=>N(new Set),className:"limpar-selecao-invest rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold",children:"Limpar seleção"}),U.length>0&&y.jsxs("button",{type:"button",disabled:q.isPending,onClick:()=>G(!0),className:"excluir-invest flex items-center gap-1.5 rounded-lg bg-[var(--faltante)] px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-50",children:[y.jsx(kl,{size:15,"aria-hidden":!0}),"Excluir (",U.length,")"]}),y.jsx("button",{type:"button",disabled:R.length===0&&!botaoUltimo.noUltimo,onClick:irUltimo,className:"ultimo-lanc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:botaoUltimo.rotuloUltimo})]}),T!==null&&y.jsx(B3,{message:"Excluir este lançamento?",confirmLabel:"Excluir",pending:q.isPending,onCancel:()=>A(null),onConfirm:()=>q.mutate([T])}),B&&U.length>0&&y.jsx(B3,{message:U.length===a.length?"Apagar tudo do Santander?":U.length===1?"Excluir este lançamento?":`Excluir ${U.length} lançamentos?`,confirmLabel:"Excluir",pending:q.isPending,onCancel:()=>G(!1),onConfirm:()=>q.mutate(U)}),dupDia&&y.jsx(janelaDuplicarDiaInvestimento,{dia:dupDia,pendente:dup.isPending,anoRec:recYear,aoCancelar:()=>setDupDia(null),aoConfirmar:(novo)=>dup.mutate({id:dupDia.id,day:novo})},dupDia.id),y.jsx("div",{className:"mt-3 hidden overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] lg:block invest-table-wrap",children:y.jsx("div",{children:y.jsxs("table",{className:"invest-table w-full border-collapse",children:[y.jsx("colgroup",{children:[0.5, 4.0, 5.9, 5.9, 4.2, 5.9, 4.2, 4.2, 4.2, 5.9, 4.2, 4.2, 5.9, 5.9, 4.2, 4.2, 6.1, 6.2, 4.4].map((W,P)=>y.jsx("col",{style:{width:W+"%"}},P))}),y.jsxs("thead",{children:[y.jsxs("tr",{className:"bg-[var(--comp)] text-left text-xs uppercase tracking-wide text-white",children:[y.jsx("th",{scope:"col",rowSpan:2,className:"px-2.5 py-2.5 align-bottom text-center",children:null}),y.jsx("th",{scope:"col",rowSpan:2,className:"px-2.5 py-2.5 align-bottom",children:"Data"}),y.jsx("th",{scope:"colgroup",colSpan:10,className:"border-l border-white/25 px-2.5 py-2 text-center",children:"Aplicações / Resgate Antecipados / Vencimentos"}),y.jsx("th",{scope:"colgroup",colSpan:6,className:"border-l border-white/25 px-2.5 py-2 text-center",children:"Posição no Dia"}),y.jsx("th",{scope:"col",rowSpan:2,style:{position:"sticky",right:0,background:"var(--comp)",boxShadow:"-10px 0 10px -10px rgba(0,0,0,.45)",zIndex:2},className:"px-2.5 py-2.5 align-bottom",children:"Ações"})]}),y.jsx("tr",{className:"bg-[var(--comp)] text-left text-[11px] uppercase tracking-wide text-white",children:XrDia.map((W)=>y.jsx("th",{scope:"col",className:"border-l border-white/15 px-2.5 py-2 text-right align-bottom font-semibold",children:{applicationCents:"Aplicação",principalRedeemedCents:"Principal Resgatado",grossRedeemedCents:"Bruto Resgatado",iofWithheldCents:"IOF Retido",irWithheldCents:"IR Retido",netRedeemedCents:"Líquido Resgatado",yieldGrossCents:"Rend. Pago Bruto Princ.",yieldNetCents:"Rend. Pago Líq.",yieldParkedCents:"Rend. Líq.",yieldParkedGrossCents:"Rend. Bruto",judicialTransferCents:"Transf. Jud.",balancePrincipalCents:"Saldo Principal",balanceGrossCents:"Saldo Bruto",taxProvisionIofCents:"Prov. IOF",taxProvisionIrCents:"Prov. IRRF",netBalanceCents:"Saldo Líquido"}[W]||rc[W]},W))})]}),y.jsxs("tbody",{children:[gruposMostrados.flatMap((grupo)=>{let cab=cabMes(grupo,XrDia.length+3);let itensRender=diasLote?grupo.itens.filter((W)=>diasLote.has(W.date)):grupo.itens;if(itensRender.length===0)return[];let linhas=itensRender.map((W)=>y.jsxs("tr",{className:`border-t border-[var(--border)] hover:bg-[var(--surface-alt)] ${Vh(W)?"":"text-[var(--dim)]"} ${D.has(W.id)?"bg-[var(--faltante-soft)] desk-sel":""}`,"data-ultimo-lancamento":W.id===ultimoId?"1":undefined,...attrsSelecao("lista-santander-invest:"+e,"dia",W.date,D.has(W.id),false),children:[y.jsx("td",{className:"px-1 py-1.5 text-center"}),y.jsx("td",{className:"whitespace-nowrap px-2.5 py-1.5 font-semibold tabular-nums",children:campoDataDia(W)}),XrDia.map((P)=>y.jsx("td",{className:`whitespace-nowrap px-2.5 py-1.5 text-right tabular-nums ${P==="netBalanceCents"?"font-semibold text-[var(--text)]":""}`,children:campoValorDia(W,P)},P)),y.jsxs("td",{style:{position:"sticky",right:0,background:"var(--surface)",boxShadow:"-10px 0 10px -10px rgba(0,0,0,.35)",zIndex:1},className:"whitespace-nowrap px-1.5 py-1 text-right",children:y.jsxs("span",{className:"invest-actions",children:[cadeadoDia(W),y.jsx("button",{type:"button","aria-label":`Duplicar lançamento de ${vt(W.date)} do extrato de investimento`,disabled:dup.isPending,onClick:()=>setDupDia(W),className:"dup-btn inline-flex h-9 items-center justify-center rounded-lg px-1 text-[var(--dim)] hover:bg-[var(--surface-alt)] hover:text-[var(--text)] disabled:opacity-50",children:y.jsxs("svg",{width:15,height:15,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":!0,children:[y.jsx("rect",{x:9,y:9,width:12,height:12,rx:2}),y.jsx("path",{d:"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"})]})}),y.jsxs("button",{type:"button","aria-label":`Excluir dia ${vt(W.date)} do extrato de investimento`,disabled:q.isPending,onClick:()=>A(W.id),className:"inline-flex h-9 items-center justify-center gap-1 rounded-lg px-1 text-[12px] font-semibold text-[var(--faltante)] hover:bg-[var(--faltante-soft)] disabled:opacity-50",children:[y.jsx(kl,{size:18,"aria-hidden":!0}),"Excluir"]})]})})]},W.id));if(semCartoes)return linhas;if(!cab.aberto)return[linhaMes(cab)];return[linhaMes(cab),...linhas];}),E.length===0&&y.jsx("tr",{children:y.jsx("td",{colSpan:XrDia.length+3,className:"px-4 py-10 text-center text-[var(--dim)]",children:"Nenhum dia com esse filtro."})})]})]})})}),lotes.temMais&&y.jsx("div",{ref:lotes.sentinelaRef,"aria-hidden":true,style:{height:1}})]})}function o7e({name:e,days:t,acessEntries:a,anchors:anchors=[],onGoFeed:n,onGoToSide:r,reconciliationId:recId}){let[groupsVersion,setGroupsVersion]=De.useState(0);De.useEffect(()=>{let fn=()=>setGroupsVersion((v)=>v+1);window.addEventListener("apollis-groups-changed",fn);return()=>window.removeEventListener("apollis-groups-changed",fn)},[]);let[s,i]=De.useState(()=>{let v=window.__apollisUiGet?window.__apollisUiGet("investFilter:"+recId,"todos"):"todos";/* CompValores/Agrupados saíram do filtro da ContaMax: filtro salvo antigo volta para Todos os dias. */return v==="divergentes"?"impares":v==="deu-certo"?"pares":(v==="comp-valores"||v==="agrupados")?"todos":v}),__fg=filtroGuardado("filtro:conc-invest:"+recId),[l,o]=De.useState(__fg.busca||""),[dataIni,setDataIni]=De.useState(__fg.dataIni||""),[dataFim,setDataFim]=De.useState(__fg.dataFim||""),[valorTxt,setValorTxt]=De.useState(__fg.valorTxt||""),[valorCent,setValorCent]=De.useState(__fg.valorCent===void 0?null:__fg.valorCent),[valorTxtFim,setValorTxtFim]=De.useState(__fg.valorTxtFim||""),[valorCentFim,setValorCentFim]=De.useState(__fg.valorCentFim===void 0?null:__fg.valorCentFim),[diasAbertos,setDiasAbertos]=De.useState(()=>{let v=window.__apollisUiGet?window.__apollisUiGet("investOpenDay:"+recId,null):null;return v&&typeof v==="object"?v:(typeof v==="string"&&v?{[v]:true}:{})}),[mesesAbertos,setMesesAbertos]=De.useState(()=>window.__apollisAbaGet?window.__apollisAbaGet("meses:conc-invest:"+recId,{}):{});De.useEffect(()=>{if(window.__apollisUiSet){window.__apollisUiSet("investFilter:"+recId,s);window.__apollisUiSet("investMonth:"+recId,"");window.__apollisUiSet("investOpenDay:"+recId,diasAbertos)}if(window.__apollisAbaSet)window.__apollisAbaSet("meses:conc-invest:"+recId,mesesAbertos)},[recId,s,diasAbertos,mesesAbertos]);let m=De.useMemo(()=>{let rows=dG(t,a,recId);let bal=saldoAcessInvestimento(a,anchors||[]);let porData=new Map(bal.days.map((d)=>[d.date,d.finalBalance]));let ultimo=bal.initial??0;rows.slice().sort((x,y)=>x.date<y.date?-1:1).forEach((r)=>{if(porData.has(r.date))ultimo=porData.get(r.date);r.saldoAcess=ultimo;r.qtdAgrupados=(r.acessEntries||[]).filter((e)=>e.__groupId).length;r.agrupado=r.qtdAgrupados>0});return rows},[t,a,anchors,groupsVersion,recId]),C=De.useMemo(()=>one(m),[m]),w=De.useMemo(()=>[...new Set(m.map((A)=>A.date.slice(0,7)))].sort().reverse(),[m]),x=De.useMemo(()=>{let A=l.trim().toLowerCase();return m.filter((I)=>{if(dataIni&&I.date<dataIni)return!1;if(dataFim&&I.date>dataFim)return!1;if(s==="impares"&&qtdImparesDiaInvest(I)===0)return!1;if(s==="pares"&&!(temParDiaInvest(I)&&qtdImparesDiaInvest(I)===0))return!1;if(s==="excluidos"&&!(I.excludedCount>0))return!1;if(s==="agrupados"&&!I.agrupado)return!1;if(s!=="todos"&&s!=="impares"&&s!=="pares"&&s!=="excluidos"&&s!=="agrupados"&&!diaNoFiltroStatusInvest(I,s))return!1;/* v265: valor procura só nos lançamentos (extrato Santander do
+/* Sem dias alimentados: sem janela/caixa vazia — fica só o cabeçalho INVESTIMENTO com o menu Alimentar no lugar. */if(a.length===0)return null;return y.jsxs("div",{ref:ultimoRootRef,children:[y.jsxs("div",{className:"flex flex-wrap items-center gap-2 linha-filtros",children:[y.jsxs("div",{className:"relative busca-curta",children:[y.jsx(Li,{size:15,"aria-hidden":!0,className:"pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--dim)]"}),y.jsx("input",{"aria-label":"Buscar no extrato de investimento por data ou valor",value:l,onChange:(W)=>{o(W.target.value)},placeholder:"Buscar por data ou valor…",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--comp)]"})]}),y.jsx(periodoFiltro,{inicio:dataIni,fim:dataFim,aoMudar:(ini,fim)=>{setDataIni(ini);setDataFim(fim)}}),y.jsx(caixaValorBusca,{valor:valorTxt,setValor:setValorTxt,centavos:valorCent,setCentavos:setValorCent ,rotulo:"Pesquisar pelo valor inicial no extrato de investimento"}),y.jsx(caixaValorBusca,{valor:valorTxtFim,setValor:setValorTxtFim,centavos:valorCentFim,setCentavos:setValorCentFim ,tipo:"final",rotulo:"Pesquisar pelo valor final no extrato de investimento"}),y.jsx("button",{type:"button","aria-pressed":d,onClick:()=>{let ligar=!d;u(ligar);if(ligar){N((W)=>{let P=new Set(W);R.forEach((fe)=>{if(Vh(fe))P.add(fe.id)});return P});setMesesAbertos(new Set());if(window.__apollisAbaSet)window.__apollisAbaSet("meses:lista-santander-invest:"+e,[])}},className:`rounded-full border px-3 py-2 text-[13px] font-semibold ${d?"border-[var(--comp)] bg-[var(--comp)] text-white":"border-[var(--border)] bg-[var(--surface)] text-[var(--dim)]"}`,children:"Só dias com movimento"}),y.jsx("span",{className:"quebra-linha-acoes","aria-hidden":!0}),y.jsx("button",{type:"button",disabled:R.length===0||Q,onClick:()=>N(new Set(R.map((fe)=>fe.id))),className:"rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:"Selecionar tudo"}),U.length>0&&y.jsx("button",{type:"button",onClick:()=>N(new Set),className:"limpar-selecao-invest rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold",children:"Limpar seleção"}),U.length>0&&y.jsxs("button",{type:"button",disabled:q.isPending,onClick:()=>G(!0),className:"excluir-invest flex items-center gap-1.5 rounded-lg bg-[var(--faltante)] px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-50",children:[y.jsx(kl,{size:15,"aria-hidden":!0}),"Excluir (",U.length,")"]}),y.jsx("button",{type:"button",disabled:R.length===0&&!botaoUltimo.noUltimo,onClick:irUltimo,className:"ultimo-lanc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:botaoUltimo.rotuloUltimo})]}),T!==null&&y.jsx(B3,{message:"Excluir este lançamento?",confirmLabel:"Excluir",pending:q.isPending,onCancel:()=>A(null),onConfirm:()=>q.mutate([T])}),B&&U.length>0&&y.jsx(B3,{message:U.length===a.length?"Apagar tudo do Santander?":U.length===1?"Excluir este lançamento?":`Excluir ${U.length} lançamentos?`,confirmLabel:"Excluir",pending:q.isPending,onCancel:()=>G(!1),onConfirm:()=>q.mutate(U)}),dupDia&&y.jsx(janelaDuplicarDiaInvestimento,{dia:dupDia,pendente:dup.isPending,anoRec:recYear,aoCancelar:()=>setDupDia(null),aoConfirmar:(novo)=>dup.mutate({id:dupDia.id,day:novo})},dupDia.id),y.jsx("div",{className:"mt-3 hidden overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] lg:block invest-table-wrap",children:y.jsx("div",{children:y.jsxs("table",{className:"invest-table w-full border-collapse",children:[y.jsx("colgroup",{children:[0.5, 4.0, 5.9, 5.9, 4.2, 5.9, 4.2, 4.2, 4.2, 5.9, 4.2, 4.2, 5.9, 5.9, 4.2, 4.2, 6.1, 6.2, 4.4].map((W,P)=>y.jsx("col",{style:{width:W+"%"}},P))}),y.jsxs("thead",{children:[y.jsxs("tr",{className:"bg-[var(--comp)] text-left text-xs uppercase tracking-wide text-white",children:[y.jsx("th",{scope:"col",rowSpan:2,className:"px-2.5 py-2.5 align-bottom text-center",children:null}),y.jsx("th",{scope:"col",rowSpan:2,className:"px-2.5 py-2.5 align-bottom",children:"Data"}),y.jsx("th",{scope:"colgroup",colSpan:10,className:"border-l border-white/25 px-2.5 py-2 text-center",children:"Aplicações / Resgate Antecipados / Vencimentos"}),y.jsx("th",{scope:"colgroup",colSpan:6,className:"border-l border-white/25 px-2.5 py-2 text-center",children:"Posição no Dia"}),y.jsx("th",{scope:"col",rowSpan:2,style:{position:"sticky",right:0,background:"var(--comp)",boxShadow:"-10px 0 10px -10px rgba(0,0,0,.45)",zIndex:2},className:"px-2.5 py-2.5 align-bottom",children:"Ações"})]}),y.jsx("tr",{className:"bg-[var(--comp)] text-left text-[11px] uppercase tracking-wide text-white",children:XrDia.map((W)=>y.jsx("th",{scope:"col",className:"border-l border-white/15 px-2.5 py-2 text-right align-bottom font-semibold",children:{applicationCents:"Aplicação",principalRedeemedCents:"Principal Resgatado",grossRedeemedCents:"Bruto Resgatado",iofWithheldCents:"IOF Retido",irWithheldCents:"IR Retido",netRedeemedCents:"Líquido Resgatado",yieldGrossCents:"Rend. Pago Bruto Princ.",yieldNetCents:"Rend. Pago Líq.",yieldParkedCents:"Rend. Líq.",yieldParkedGrossCents:"Rend. Bruto",judicialTransferCents:"Transf. Jud.",balancePrincipalCents:"Saldo Principal",balanceGrossCents:"Saldo Bruto",taxProvisionIofCents:"Prov. IOF",taxProvisionIrCents:"Prov. IRRF",netBalanceCents:"Saldo Líquido"}[W]||rc[W]},W))})]}),y.jsxs("tbody",{children:[gruposMostrados.flatMap((grupo)=>{let cab=cabMes(grupo,XrDia.length+3);let itensRender=diasLote?grupo.itens.filter((W)=>diasLote.has(W.date)):grupo.itens;if(itensRender.length===0)return[];let linhas=itensRender.map((W)=>y.jsxs("tr",{className:`border-t border-[var(--border)] hover:bg-[var(--surface-alt)] ${Vh(W)?"":"text-[var(--dim)]"} ${D.has(W.id)?"bg-[var(--faltante-soft)] desk-sel":""}`,"data-ultimo-lancamento":W.id===ultimoId?"1":undefined,...attrsSelecao("lista-santander-invest:"+e,"dia",W.date,D.has(W.id),false),children:[y.jsx("td",{className:"px-1 py-1.5 text-center"}),y.jsx("td",{className:"whitespace-nowrap px-2.5 py-1.5 font-semibold tabular-nums",children:campoDataDia(W)}),XrDia.map((P)=>y.jsx("td",{className:`whitespace-nowrap px-2.5 py-1.5 text-right tabular-nums ${P==="netBalanceCents"?"font-semibold text-[var(--text)]":""}`,children:campoValorDia(W,P)},P)),y.jsxs("td",{style:{position:"sticky",right:0,background:"var(--surface)",boxShadow:"-10px 0 10px -10px rgba(0,0,0,.35)",zIndex:1},className:"whitespace-nowrap px-1.5 py-1 text-right",children:y.jsxs("span",{className:"invest-actions",children:[cadeadoDia(W),y.jsx("button",{type:"button","aria-label":`Duplicar lançamento de ${vt(W.date)} do extrato de investimento`,disabled:dup.isPending,onClick:()=>setDupDia(W),className:"dup-btn inline-flex h-9 items-center justify-center rounded-lg px-1 text-[var(--dim)] hover:bg-[var(--surface-alt)] hover:text-[var(--text)] disabled:opacity-50",children:y.jsxs("svg",{width:15,height:15,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":!0,children:[y.jsx("rect",{x:9,y:9,width:12,height:12,rx:2}),y.jsx("path",{d:"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"})]})}),y.jsxs("button",{type:"button","aria-label":`Excluir dia ${vt(W.date)} do extrato de investimento`,disabled:q.isPending,onClick:()=>A(W.id),className:"inline-flex h-9 items-center justify-center gap-1 rounded-lg px-1 text-[12px] font-semibold text-[var(--faltante)] hover:bg-[var(--faltante-soft)] disabled:opacity-50",children:[y.jsx(kl,{size:18,"aria-hidden":!0}),"Excluir"]})]})})]},W.id));if(semCartoes)return linhas;if(!cab.aberto)return[linhaMes(cab)];return[linhaMes(cab),...linhas];}),E.length===0&&y.jsx("tr",{children:y.jsx("td",{colSpan:XrDia.length+3,className:"px-4 py-10 text-center text-[var(--dim)]",children:"Nenhum dia com esse filtro."})})]})]})})}),lotes.temMais&&y.jsx("div",{ref:lotes.sentinelaRef,"aria-hidden":true,style:{height:1}})]})}function o7e({name:e,days:t,acessEntries:a,anchors:anchors=[],onGoFeed:n,onGoToSide:r,reconciliationId:recId}){let[groupsVersion,setGroupsVersion]=De.useState(0);De.useEffect(()=>{let fn=()=>setGroupsVersion((v)=>v+1);window.addEventListener("apollis-groups-changed",fn);return()=>window.removeEventListener("apollis-groups-changed",fn)},[]);let[s,i]=De.useState(()=>{let v=window.__apollisUiGet?window.__apollisUiGet("investFilter:"+recId,"todos"):"todos";/* CompValores/Agrupados saíram do filtro da ContaMax: filtro salvo antigo volta para Todos os dias. */return v==="divergentes"?"impares":v==="deu-certo"?"pares":(v==="comp-valores"||v==="agrupados")?"todos":v}),__fg=filtroGuardado("filtro:conc-invest:"+recId),[l,o]=De.useState(__fg.busca||""),[dataIni,setDataIni]=De.useState(__fg.dataIni||""),[dataFim,setDataFim]=De.useState(__fg.dataFim||""),[valorTxt,setValorTxt]=De.useState(__fg.valorTxt||""),[valorCent,setValorCent]=De.useState(__fg.valorCent===void 0?null:__fg.valorCent),[valorTxtFim,setValorTxtFim]=De.useState(__fg.valorTxtFim||""),[valorCentFim,setValorCentFim]=De.useState(__fg.valorCentFim===void 0?null:__fg.valorCentFim),[diasAbertos,setDiasAbertos]=De.useState(()=>{let v=window.__apollisUiGet?window.__apollisUiGet("investOpenDay:"+recId,null):null;return v&&typeof v==="object"?v:(typeof v==="string"&&v?{[v]:true}:{})}),[mesesAbertos,setMesesAbertos]=De.useState(()=>window.__apollisAbaGet?window.__apollisAbaGet("meses:conc-invest:"+recId,{}):{});De.useEffect(()=>{if(window.__apollisUiSet){window.__apollisUiSet("investFilter:"+recId,s);window.__apollisUiSet("investMonth:"+recId,"");window.__apollisUiSet("investOpenDay:"+recId,diasAbertos)}if(window.__apollisAbaSet)window.__apollisAbaSet("meses:conc-invest:"+recId,mesesAbertos)},[recId,s,diasAbertos,mesesAbertos]);let m=De.useMemo(()=>{let rows=dG(t,a,recId);let bal=saldoAcessInvestimento(a,anchors||[]);let porData=new Map(bal.days.map((d)=>[d.date,d.finalBalance]));let ultimo=bal.initial??0;rows.slice().sort((x,y)=>x.date<y.date?-1:1).forEach((r)=>{if(porData.has(r.date))ultimo=porData.get(r.date);r.saldoAcess=ultimo;r.qtdAgrupados=(r.acessEntries||[]).filter((e)=>e.__groupId).length;r.agrupado=r.qtdAgrupados>0});return rows},[t,a,anchors,groupsVersion,recId]),C=De.useMemo(()=>one(m),[m]),x=De.useMemo(()=>{let A=l.trim().toLowerCase();return m.filter((I)=>{if(dataIni&&I.date<dataIni)return!1;if(dataFim&&I.date>dataFim)return!1;if(s==="impares"&&qtdImparesDiaInvest(I)===0)return!1;if(s==="pares"&&!(temParDiaInvest(I)&&qtdImparesDiaInvest(I)===0))return!1;if(s==="excluidos"&&!(I.excludedCount>0))return!1;if(s==="agrupados"&&!I.agrupado)return!1;if(s!=="todos"&&s!=="impares"&&s!=="pares"&&s!=="excluidos"&&s!=="agrupados"&&!diaNoFiltroStatusInvest(I,s))return!1;/* v265: valor procura só nos lançamentos (extrato Santander do
    dia e lançamentos ACESS), não nos totais/DIFs do cartão. */
 if(faixaValorAtiva(valorCent,valorCentFim)&&!valorBateLista([I.application.expected,I.redemption.expected,I.redemption.gross,I.redemption.iof,I.redemption.ir],valorCent,valorCentFim)&&!(I.acessEntries||[]).some((E)=>valorBateLancamento(E,valorCent,valorCentFim)))return!1;if(!A)return!0;return buscaCasa(A,vt(I.date)+" "+nrm(textoStatusDiaInvest(I))+" "+(qtdImparesDiaInvest(I)>0?"impares":(temParDiaInvest(I)?"pares":""))+" "+(I.agrupado?"agrupados":"")+" "+(I.excludedCount>0?"ocultos":"")+" "+(I.application.expected?"aplicacao":"")+" "+(I.redemption.gross?"resgate":"")+" "+(I.acessEntries||[]).map((E)=>nrm(E.description||"")+" "+nrm(E.anotacao||"")+" "+ra(Math.abs(E.amountCents))+" "+(E.__components||[]).map((C2)=>nrm(C2.description||"")).join(" ")).join(" "))})},[m,s,l,dataIni,dataFim,valorCent,valorCentFim]),v=x /* v308: todos os dias ja disponiveis rolando, sem botao de mostrar mais */;
 let publicarInvest=()=>publicarFiltradosTela("invest",recId,
@@ -11490,7 +11355,7 @@ publicarInvest();
 De.useEffect(()=>{publicarInvest();
   return ()=>limparFiltradosTela("invest",recId)},
   [recId,s,l,dataIni,dataFim,valorCent,valorCentFim,x]);
-let k=()=>{let A=["DATA;APLICACAO BRUTA SANTANDER;APLICACAO ACESS;DIF APLICACAO;RESGATE BRUTO SANTANDER;IOF RETIDO;IR RETIDO;RESGATE ACESS;DIF RESGATE;STATUS",...x.map((I)=>[vt(I.date),xf(-I.application.expected),xf(-I.application.acessTotal),xf(-I.application.dif),xf(-I.redemption.gross),xf(I.redemption.iof),xf(I.redemption.ir),xf(-I.redemption.acessTotal),xf(-I.redemption.dif),Gh[I.status]].join(";"))];xne(`conciliacao-investimento-${e.toLowerCase().replace(/[^a-z0-9]+/gi,"-")}.csv`,A)};/* v204: sem um dos lados, a conciliação mostra o que já tem (antes, sem Santander, ficava em branco). v209: a caixa do topo que avisava o lado que falta saiu; o aviso fica embaixo, no detalhe do dia. */let T=[{key:"todos",label:"Todos os dias",count:C.days},{key:"impares",label:"Ímpares",count:m.filter((R)=>qtdImparesDiaInvest(R)>0).length,color:"var(--faltante)",soft:"var(--faltante-soft)"},{key:"pares",label:"Pares",count:m.filter((R)=>temParDiaInvest(R)&&qtdImparesDiaInvest(R)===0).length,color:"var(--ok)",soft:"var(--ok-soft)"},{key:"faltante",label:"Faltante",count:C.faltante,color:"var(--faltante)",soft:"var(--faltante-soft)"},{key:"excedente",label:"Excedente",count:C.excedente,color:"var(--excedente)",soft:"var(--excedente-soft)"},{key:"excluidos",label:"Ocultos",count:m.filter((R)=>R.excludedCount>0).length,color:"var(--dim)",soft:"var(--surface-alt)"}];
+/* v204: sem um dos lados, a conciliação mostra o que já tem (antes, sem Santander, ficava em branco). v209: a caixa do topo que avisava o lado que falta saiu; o aviso fica embaixo, no detalhe do dia. */let T=[{key:"todos",label:"Todos os dias",count:C.days},{key:"impares",label:"Ímpares",count:m.filter((R)=>qtdImparesDiaInvest(R)>0).length,color:"var(--faltante)",soft:"var(--faltante-soft)"},{key:"pares",label:"Pares",count:m.filter((R)=>temParDiaInvest(R)&&qtdImparesDiaInvest(R)===0).length,color:"var(--ok)",soft:"var(--ok-soft)"},{key:"faltante",label:"Faltante",count:C.faltante,color:"var(--faltante)",soft:"var(--faltante-soft)"},{key:"excedente",label:"Excedente",count:C.excedente,color:"var(--excedente)",soft:"var(--excedente-soft)"},{key:"excluidos",label:"Ocultos",count:m.filter((R)=>R.excludedCount>0).length,color:"var(--dim)",soft:"var(--surface-alt)"}];
 useFiltroGuardado("filtro:conc-invest:"+recId,{busca:l,dataIni:dataIni,dataFim:dataFim,valorTxt:valorTxt,valorCent:valorCent,valorTxtFim:valorTxtFim,valorCentFim:valorCentFim});
 /* Conciliação da ContaMax no celular igual à Conta Corrente do
    celular: dias agrupados por mês em cartão fechado (abrem ao
@@ -11753,14 +11618,6 @@ var ConciliacaoExcel = (function () {
   function isContaMax(desc) {
     var t = String(desc || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
     return t.indexOf("contamax") !== -1 || t.indexOf("aplicac") === 0 || t.indexOf("resgat") === 0;
-  }
-  /* Valores excluídos só da análise (continuam no extrato): fora dos totais
-     e das diferenças das abas de conciliação, indicados em coluna própria. */
-  function excludedText(list) {
-    return (list || []).map(function (e) {
-      return (e.side === "santander" ? "SANTANDER " : "ACESS ") +
-        (e.description || "—") + " " + fmtBR(e.amountCents);
-    }).join("; ");
   }
 
   /* ---------- células ---------- */
@@ -13456,14 +13313,6 @@ var ConciliacaoExcel = (function () {
     }
     return (neg ? "-" : "") + intPart + grouped + "," + dec;
   }
-  function pdfText(s) {
-    return String(s == null ? "" : s)
-      .replace(/—/g, "\x97").replace(/–/g, "\x96").replace(/…/g, "\x85")
-      .replace(/‘/g, "\x91").replace(/’/g, "\x92")
-      .replace(/“/g, "\x93").replace(/”/g, "\x94").replace(/•/g, "\x95")
-      .replace(/[^\x20-\xFF]/g, "?")
-      .replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
-  }
   function textWidth(s, size) {
     var w = 0;
     for (var i = 0; i < s.length; i++) {
@@ -13779,26 +13628,7 @@ var ConciliacaoExcel = (function () {
     return String(name || "conciliacao").replace(/[\\/:*?"<>|]/g, "-").trim();
   }
 
-  function exportExcel() {
-    try {
-      var rec = loadRec();
-      var fileName = safeName(rec.name) + ".xlsx";
-      download(ConciliacaoExcel.buildXlsx(rec, null, null, loadNotes(rec)), fileName, XLSX_TYPE,
-        "Excel gerado: " + fileName + " — CONTA CORRENTE, SANTANDER, ACESS, EXTRATO CONTAMAX, ACESS CONTAMAX, CONTAMAX e DETALHADO.");
-    } catch (err) {
-      toast("Não consegui gerar o Excel agora. Tente de novo.", true);
-    }
-  }
 
-  function exportImprimir() {
-    try {
-      var rec = loadRec();
-      ConciliacaoExcel.printSheets(rec,
-        ConciliacaoExcel.sheetsFor(rec, loadNotes(rec)), rec.name);
-    } catch (err) {
-      toast("Não consegui imprimir agora. Tente de novo.", true);
-    }
-  }
 
   /* v351: baixar pelo ícone ao lado da conta no menu.
      O menu chama pelo id da conta; nada é procurado pelo
@@ -13863,68 +13693,13 @@ var ConciliacaoExcel = (function () {
     }
   }
 
-  /* Exporta só os lançamentos do dia aberto, no layout DETALHADO:
-     ACESS à esquerda, DIF no meio, Santander à direita e ANOTAÇÕES.
-     Com lançamentos marcados neste dia, só os marcados aparecem. */
-  function exportDay(isoDate, format) {
-    try {
-      var rec = loadRec();
-      var has = (rec.entries || []).some(function (e) { return e.date === isoDate; });
-      if (!has) throw new Error("dia sem lançamentos");
-      var p = isoDate.split("-");
-      var br = p[2] + "/" + p[1] + "/" + p[0];
-      var sel = selectionFor("conta", [isoDate]);
-      var marks = sel ? Object.keys(sel[isoDate]).length : 0;
-      var base = safeName(rec.name) + " - detalhado " + p[2] + "-" + p[1] + "-" + p[0] +
-        (marks ? " - " + marks + " lancamento(s) selecionado(s)" : "");
-      var what = marks
-        ? marks + " lançamento(s) selecionado(s) de " + br
-        : "lançamentos de " + br;
-      if (format === "imprimir") {
-        ConciliacaoExcel.printDay(rec, isoDate, loadNotes(rec), sel);
-      } else {
-        download(ConciliacaoExcel.buildDayXlsx(rec, isoDate, loadNotes(rec), sel), base + ".xlsx",
-          XLSX_TYPE, "Excel gerado: " + base + ".xlsx — " + what + ", par por par.");
-      }
-    } catch (err) {
-      toast("Não consegui gerar a exportação deste dia agora. Tente de novo.", true);
-    }
-  }
 
   var ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
     'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/>' +
     '<line x1="12" y1="15" x2="12" y2="3"/></svg>';
 
-  function makeBtn(id, className, label, aria, title, format, small) {
-    var btn = document.createElement("button");
-    btn.type = "button";
-    if (id) btn.id = id;
-    if (className) btn.className = className;
-    btn.setAttribute("aria-label", aria);
-    var pdf = format === "imprimir";
-    btn.style.cssText = "display:inline-flex;align-items:center;gap:6px;white-space:nowrap;" +
-      "min-height:" + (small ? "32px" : "36px") + ";padding:" + (small ? "5px 11px" : "6px 12px") + ";" +
-      "border-radius:8px;border:1px solid " + (pdf ? "color-mix(in srgb,var(--pdf,#b42318) 80%,#000)" : "color-mix(in srgb,var(--excel,#217346) 80%,#000)") + ";" +
-      "background:" + (pdf ? "var(--pdf,#b42318)" : "var(--excel,#217346)") + ";color:var(--color-white,#fff);" +
-      "font-size:" + (small ? "12.5px" : "13px") + ";font-weight:700;cursor:pointer;";
-    btn.innerHTML = ICON + "<span>" + label + "</span>";
-    return btn;
-  }
 
-  /* Data (dd/mm/aaaa) do dia ao qual o detalhe aberto pertence: na tabela,
-     a linha do dia é a anterior à do detalhe; no celular, o cartão do dia. */
-  function dayDateOf(detailRoot) {
-    var tr = detailRoot.closest("tr");
-    var text = "";
-    if (tr && tr.previousElementSibling) text = tr.previousElementSibling.textContent || "";
-    if (!/\d{2}\/\d{2}\/\d{4}/.test(text)) {
-      var article = detailRoot.closest("article");
-      if (article) text = article.textContent || "";
-    }
-    var m = text.match(/(\d{2})\/(\d{2})\/(\d{4})/);
-    return m ? { iso: m[3] + "-" + m[2] + "-" + m[1], br: m[0] } : null;
-  }
 
   /* Botões no cantinho do detalhe do dia aberto (canto superior direito,
      ao lado das contagens Exato/Compensação/Faltante): Excel e PDF do dia.
@@ -18500,13 +18275,6 @@ var ConciliacaoExcel = (function () {
     });
     return map;
   }
-  function investActiveTab(section) {
-    var tablist = section.querySelector(
-      '[role="tablist"][aria-label="Sub-áreas da ContaMax"]');
-    var activeTab = tablist
-      ? tablist.querySelector('[role="tab"][aria-selected="true"]') : null;
-    return activeTab ? activeTab.textContent.trim() : "SANTANDER";
-  }
   /* Cartões da área: no Investimento, os do extrato Santander da
      ContaMax; no ACESS da ContaMax, os da caixa azul. */
   function currentCards(section, areaKey) {
@@ -21158,27 +20926,6 @@ main section[aria-label="Área CONTA CORRENTE"]
     conta (Segurança e Login: Senhas + Conta) */
   var avisoSenha = "";
   var avisoSenhaErro = false;
-  /* Troca de e-mail aguardando o código de confirmação: o
-     Supabase manda o código para o e-mail atual e só salva o
-     e-mail novo depois de conferir o código. */
-  var emailPendente = "";
-  var avisoCodigoEmail = "";
-  var avisoCodigoEmailErro = false;
-  var codigoEmailEnviado = false;
-  var emailOcupado = false;
-  var emailConferindo = false;
-  var codigoEmailDigitado = "";
-  var avisoEmail = "";
-  /* E-mail de recuperação digitado e ainda não salvo:
-     guardado para a tela redesenhar sem apagar o que ele
-     digitou (a sincronização redesenha a mesma área). */
-  var emailRecuperacaoDigitado = null;
-  /* v243: o campo de recuperação só abre quando ele pede
-     outro e-mail; fechado, a tela mostra o e-mail uma vez
-     só (antes os dois campos iguais ficavam um embaixo do
-     outro e o Entrar/Sair não aparecia). */
-  var recuperacaoAberta = false;
-  var focarRecuperacao = false;
   /* Recuperar senha no menu: enviar código para o e-mail
      cadastrado, conferir e definir a nova senha.
      recEtapa: "" | "codigo" | "nova". */
@@ -21188,18 +20935,6 @@ main section[aria-label="Área CONTA CORRENTE"]
   var recOcupado = false;
   var recConferindo = false;
   var recCodigoDigitado = "";
-  function limparCodigoEmail() {
-    emailRecuperacaoDigitado = null;
-    recuperacaoAberta = false;
-    focarRecuperacao = false;
-    emailPendente = "";
-    avisoCodigoEmail = "";
-    avisoCodigoEmailErro = false;
-    codigoEmailEnviado = false;
-    emailOcupado = false;
-    emailConferindo = false;
-    codigoEmailDigitado = "";
-  }
   function limparRecuperacao() {
     recEtapa = "";
     recAviso = "";
@@ -21267,8 +21002,6 @@ main section[aria-label="Área CONTA CORRENTE"]
   }
   function irPara(destino) {
     avisoSenha = "";
-    avisoEmail = "";
-    limparCodigoEmail();
     limparRecuperacao();
     definirView(destino);
     if (destino === "contas-ano" || destino === "contas")
@@ -21648,151 +21381,6 @@ main section[aria-label="Área CONTA CORRENTE"]
       campo("apollis-senha-confirmar", "Confirmar nova senha",
         "new-password") +
       '<button type="submit">Salvar nova senha</button></form>';
-  }
-  function emailRecuperacaoHTML() {
-    if (emailPendente)
-      /* Etapa do código: só salva o e-mail novo depois de
-         confirmar o código enviado para o e-mail atual. */
-      return '<p class="apollis-menu-info">' +
-        "<strong>E-mail atual</strong>" +
-        esc(emailCadastrado()) + "</p>" +
-        '<p class="apollis-menu-info">' +
-        "<strong>Novo e-mail</strong>" +
-        esc(emailPendente) + "</p>" +
-        '<p class="apollis-menu-vazio">' +
-        "Para confirmar a troca, digite o código enviado " +
-        "para o e-mail atual.</p>" +
-        '<form class="apollis-menu-senha-form ' +
-        'apollis-menu-codigo-form" novalidate>' +
-        '<button type="button" data-apollis-enviar-codigo="1"' +
-        (emailOcupado ? " disabled" : "") + ">" +
-        (emailOcupado && !emailConferindo ? "Enviando\u2026"
-          : codigoEmailEnviado
-            ? "Reenviar código para o e-mail atual"
-            : "Enviar código para o e-mail atual") +
-        "</button>" +
-        '<div><label for="apollis-codigo-email">' +
-        "Código de confirmação</label>" +
-        '<input id="apollis-codigo-email" type="text" ' +
-        'inputmode="numeric" pattern="[0-9]*" maxlength="6" ' +
-        'autocomplete="one-time-code" value="' +
-        esc(codigoEmailDigitado) + '"' +
-        (codigoEmailEnviado && !emailOcupado ? "" : " disabled") +
-        "></div>" +
-        (avisoCodigoEmail
-          ? '<p class="apollis-menu-aviso' +
-            (avisoCodigoEmailErro ? " erro" : "") +
-            '" role="status">' + avisoCodigoEmail + "</p>"
-          : "") +
-        '<button type="submit"' +
-        (codigoEmailEnviado && !emailOcupado ? "" : " disabled") +
-        ">" + (emailConferindo
-          ? "Conferindo\u2026" : "Confirmar troca") + "</button>" +
-        '<button type="button" class="apollis-menu-btn-secundario" ' +
-        'data-apollis-cancelar-troca-email="1">' +
-        "Cancelar troca</button></form>";
-    return (avisoEmail
-        ? '<p class="apollis-menu-aviso" role="status">' +
-          avisoEmail + "</p>"
-        : "") +
-      '<form class="apollis-menu-senha-form ' +
-      'apollis-menu-email-form" novalidate>' +
-      '<div><label for="apollis-email-recuperacao">' +
-      "E-mail de recuperação</label>" +
-      '<input id="apollis-email-recuperacao" type="email" ' +
-      'autocomplete="email" value="' +
-      esc(emailRecuperacaoDigitado === null
-        ? emailCadastrado() : emailRecuperacaoDigitado) +
-      '"></div>' +
-      '<button type="submit">Salvar</button>' +
-      '<button type="button" ' +
-      'class="apollis-menu-btn-secundario" ' +
-      'data-apollis-conta-acao="cancelar-recuperacao">' +
-      "Cancelar</button></form>";
-  }
-  /* v243: recuperação sem repetir o e-mail. Se é o mesmo do
-     login, uma linha curta e o botão para usar outro; se é
-     outro, mostra qual é, com Trocar. O campo (com a troca
-     confirmada por código) só abre a pedido dele, ou quando
-     uma troca já está aguardando o código. */
-  function enviarCodigoEmail() {
-    if (emailOcupado || !window.apollisCodigo) return;
-    emailOcupado = true;
-    avisoCodigoEmail = "";
-    schedule();
-    window.apollisCodigo.enviar(emailCadastrado()).then(
-      function () {
-        emailOcupado = false;
-        codigoEmailEnviado = true;
-        codigoEmailDigitado = "";
-        avisoCodigoEmail = "Código enviado para " +
-          emailCadastrado() + ".";
-        avisoCodigoEmailErro = false;
-        schedule();
-      }, function (e) {
-        emailOcupado = false;
-        emailConferindo = false;
-        avisoCodigoEmail = e.message;
-        avisoCodigoEmailErro = true;
-        schedule();
-      });
-  }
-  function confirmarTrocaEmail(form) {
-    if (emailOcupado || !window.apollisCodigo) return;
-    var campo = form.querySelector("#apollis-codigo-email");
-    var codigo = campo ? campo.value.trim() : "";
-    if (!/^\d{6}$/.test(codigo)) {
-      avisoCodigoEmail =
-        "Digite o código de 6 números do e-mail.";
-      avisoCodigoEmailErro = true;
-      schedule();
-      return;
-    }
-    codigoEmailDigitado = codigo;
-    emailOcupado = true;
-    emailConferindo = true;
-    avisoCodigoEmail = "";
-    schedule();
-    window.apollisCodigo.conferir(emailCadastrado(), codigo).then(
-      function () {
-        var novo = emailPendente;
-        limparCodigoEmail();
-        if (window.apollisSenha &&
-            window.apollisSenha.definirEmail(novo))
-          avisoEmail = "E-mail alterado para " + novo + ".";
-        else
-          avisoEmail = "Código confirmado, mas não consegui " +
-            "salvar o e-mail novo neste aparelho.";
-        schedule();
-      }, function (e) {
-        emailOcupado = false;
-        avisoCodigoEmail = e.message;
-        avisoCodigoEmailErro = true;
-        schedule();
-      });
-  }
-  function salvarEmail(form) {
-    var campo = form.querySelector("#apollis-email-recuperacao");
-    var novo = campo.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(novo)) {
-      erroNoForm(form, "E-mail inválido.");
-      campo.focus(); campo.select();
-      return;
-    }
-    if (novo === emailCadastrado()) {
-      /* Já é esse: fica na mesma área (Segurança e Login),
-         sem voltar para a lista principal. */
-      limparCodigoEmail();
-      avisoEmail = "E-mail de recuperação salvo.";
-      schedule();
-      return;
-    }
-    /* E-mail diferente só salva depois do código enviado para
-       o e-mail atual: vai para a etapa de confirmação. */
-    limparCodigoEmail();
-    avisoEmail = "";
-    emailPendente = novo;
-    schedule();
   }
   function recuperarSenhaHTML() {
     var aviso = recAviso
@@ -22321,20 +21909,6 @@ main section[aria-label="Área CONTA CORRENTE"]
   function acaoConta(acao, aparelhoId) {
     /* v243: abrir/fechar o campo de recuperação não depende
        da conta; o resto, sim. */
-    if (acao === "trocar-recuperacao") {
-      recuperacaoAberta = true;
-      focarRecuperacao = true;
-      avisoEmail = "";
-      schedule();
-      return;
-    }
-    if (acao === "cancelar-recuperacao") {
-      recuperacaoAberta = false;
-      focarRecuperacao = false;
-      emailRecuperacaoDigitado = null;
-      schedule();
-      return;
-    }
     if (!window.apollisConta) return;
     if (acao === "reenviar") { enviarCodigoConta(null); return; }
     if (acao === "voltar-email") {
@@ -23667,11 +23241,7 @@ main section[aria-label="Área CONTA CORRENTE"]
     navBox.addEventListener("input", function (ev) {
       var campo = ev.target;
       if (!campo || !campo.id) return;
-      if (campo.id === "apollis-email-recuperacao")
-        emailRecuperacaoDigitado = campo.value;
-      else if (campo.id === "apollis-codigo-email")
-        codigoEmailDigitado = campo.value;
-      else if (campo.id === "apollis-conta-email")
+      if (campo.id === "apollis-conta-email")
         contaEmailDigitado = campo.value;
       else if (campo.id === "apollis-conta-codigo")
         contaCodigoDigitado = campo.value;
@@ -23697,12 +23267,6 @@ main section[aria-label="Área CONTA CORRENTE"]
         if (contaEtapa === "codigo") entrarConta(form);
         else enviarCodigoConta(form);
       }
-      else if (form.classList.contains(
-          "apollis-menu-email-form"))
-        salvarEmail(form);
-      else if (form.classList.contains(
-          "apollis-menu-codigo-form"))
-        confirmarTrocaEmail(form);
       else if (form.classList.contains(
           "apollis-menu-recuperar-form")) {
         if (recEtapa === "nova")
@@ -23765,16 +23329,12 @@ main section[aria-label="Área CONTA CORRENTE"]
     ligarNavBox(navBox);
     var assinatura = view + "|" + temaAtual() + "|" +
       senhaAtiva() + "|" + avisoSenha + "|" + emailCadastrado() +
-      "|" + emailPendente + "|" + avisoCodigoEmail + "|" +
-      avisoCodigoEmailErro + "|" + codigoEmailEnviado + "|" +
-      emailOcupado + "|" + emailConferindo + "|" + avisoEmail +
       "|" + recEtapa + "|" + recAviso + "|" + recAvisoErro +
       "|" + recOcupado + "|" + recConferindo +
       "|" + subAplicativo() + "|" + subConta() +
       "|" + contaEtapa + "|" + contaAviso + "|" +
       contaAvisoErro + "|" + contaOcupado + "|" +
       contaConfirmar + "|" + aparelhoExcluirId + "|" +
-      recuperacaoAberta + "|" +
       estadoConta().fase + "|" +
       estadoConta().ultimoEm + "|" + estadoConta().aviso +
       "|" + estadoConta().aparelhoEstado +
@@ -23839,28 +23399,12 @@ main section[aria-label="Área CONTA CORRENTE"]
         if (primeiro) primeiro.focus();
       }
       if (view === "conta") {
-        var campoCodigoEmail =
-          navBox.querySelector("#apollis-codigo-email");
-        if (campoCodigoEmail && !campoCodigoEmail.disabled)
-          campoCodigoEmail.focus();
-        else if (focarRecuperacao) {
-          /* v243: ele pediu outro e-mail de recuperação:
-             o campo já abre pronto para digitar. */
-          focarRecuperacao = false;
-          var campoRecuperacao = navBox.querySelector(
-            "#apollis-email-recuperacao");
-          if (campoRecuperacao) {
-            campoRecuperacao.focus();
-            campoRecuperacao.select();
-          }
-        } else {
-          var campoConta = navBox.querySelector(
-            contaEtapa === "codigo"
-              ? "#apollis-conta-codigo" : "#apollis-conta-email");
-          if (campoConta && !campoConta.disabled &&
-              contaEtapa === "codigo")
-            campoConta.focus();
-        }
+        var campoConta = navBox.querySelector(
+          contaEtapa === "codigo"
+            ? "#apollis-conta-codigo" : "#apollis-conta-email");
+        if (campoConta && !campoConta.disabled &&
+            contaEtapa === "codigo")
+          campoConta.focus();
       }
       if (view === "recuperar-senha") {
         var campoRec = navBox.querySelector(
@@ -27305,6 +26849,18 @@ main .ext-table tbody td [class~="h-9"],
      no Santander; a caixa de totais inteira só nasce
      no Santander, sem ficar escondida no ACESS nem na
      CONCILIAÇÃO;
+   - v355 (escondidos fora do menu, grupo das funções
+     mortas): fora de vez, com prova de nenhuma chamada,
+     a área SALDO que não existia mais na tela, os CSV
+     sem botão (Conta Corrente, extrato e conciliação
+     ContaMax), a troca de e-mail de recuperação que
+     nunca nascia na tela (funções, estados e ramos de
+     formulário dela; recuperar senha pelo e-mail
+     cadastrado continua igual), exportExcel/
+     exportImprimir/exportDay/makeBtn/dayDateOf/
+     investActiveTab/pdfText/excludedText/bne/exclBtn/
+     cartaoMes/abrirMesERolarUltimo e as listas de meses
+     que só serviam ao filtro de mês escondido;
    - menu de baixar das empresas igual aos outros baixar:
      ícone antes de cada opção (Excel, Imprimir, Relatório),
      no quadradinho colorido do formato;
