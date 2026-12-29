@@ -5860,7 +5860,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v379-2026-12-29";
+  var APOLLIS_VERSAO = "v380-2026-12-29";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -11035,49 +11035,23 @@ function linhaMesCC(rotulo,qCred,totCred,qDeb,totDeb,saldo,isDif,compacto){
    ContaMax, todas as contas, meses e dias): o resgate do
    Santander é o líquido (líq. resg., o mesmo do ACESS), sem o
    "(+IOF/IR R$ …)" ao lado do resgate ACESS, e a DIF de resgate
-   zera quando fecha; o saldo do Santander é o disponível, com a
-   DIF de saldo correspondente. */
-/* v323 (pedido dele, com print da coluna Saldo final): ao lado
-   da diferença de saldo dos cartões de mês e de dia da
-   Conciliação ContaMax (todas as contas, meses e dias), um
-   texto curto dizendo de onde a diferença vem, só quando ela
-   bate no centavo com a composição:
-   - resgate: "rend.juros + rend.parado líq." (06/01: diferença
-     -R$ 23,28 = rend. juros R$ 13,06 + rend. parado líq.
-     R$ 10,22, que é saldo líquido - saldo principal);
-   - só rend. juros, sem rend. parado: "rend.juros";
-   - sem rend. juros, só o rend. parado: "rend.parado líq."
-     (exemplos dele: 02/01, diferença -R$ 18,97, e 05/01,
-     -R$ 21,39, dias de aplicação; v333 corrigiu o texto,
-     que dizia "rend.parado bruto" com o valor do líq.).
-   O rend. juros entra acumulado até o dia (todos os resgates
-   até ali), porque o saldo do ACESS já descontou o rend.
-   juros de cada resgate; no cartão do mês vale o último dia
-   do Santander do mês, o mesmo dia do saldo final do mês.
-   Diferença que não bate com nenhuma composição não ganha
-   texto: é divergência de verdade, não rendimento. */
-function notaDifSaldoInvest(dif,dia,jurosAcum){
-  if(dif==null||dif===0||!dia)return null;
-  let alvo=-dif;
-  let paradoLiq=(dia.netBalanceCents||0)-(dia.balancePrincipalCents||0);
-  let paradoBruto=(dia.balanceGrossCents||0)-(dia.balancePrincipalCents||0);
-  let juros=jurosAcum||0;
-  /* v326 (pedido dele, com print): cada parte com o valor
-     dela no final, ex.: "rend.pago líq. R$ 37,09 +
-     rend.líq. R$ 21,22". */
-  if(juros!==0&&paradoLiq!==0&&juros+paradoLiq===alvo)
-    return "rend.pago líq. "+zt(juros)+
-      " + rend.l\u00edq. "+zt(paradoLiq);
-  if(juros!==0&&paradoBruto!==0&&juros+paradoBruto===alvo)
-    return "rend.pago líq. "+zt(juros)+
-      " + rend.bruto "+zt(paradoBruto);
-  if(juros!==0&&juros===alvo)
-    return "rend.pago líq. "+zt(juros);
-  if(paradoBruto!==0&&paradoBruto===alvo)
-    return "rend.bruto "+zt(paradoBruto);
-  if(paradoLiq!==0&&paradoLiq===alvo)
-    return "rend.l\u00edq. "+zt(paradoLiq);
-  return null;
+   zera quando fecha; o saldo do Santander é o principal, com a
+   DIF de saldo correspondente (v380). */
+/* v380 (pedido dele): a dif. de saldo da Conciliação ContaMax
+   compara o saldo principal do Santander com o saldo do
+   ACESS (principal − ACESS), sem o rend. líq. que ainda
+   está dentro; sobra só o rend. pago líq. acumulado.
+   Ao lado da dif. dos cartões de mês e de dia vai só o
+   texto, sem repetir valor: "rend. pago líq." quando a
+   dif. de aplicação e a de resgate acumuladas até ali
+   são 0; se qualquer uma não for 0, "inclui dif. de
+   aplicação/resgate". A composição antiga com
+   rend. líq./rend. bruto e o valor de cada parte saiu de
+   vez. */
+function notaDifSaldoInvest(difAplicacaoAcum,difResgateAcum){
+  return difAplicacaoAcum===0&&difResgateAcum===0
+    ?"rend. pago líq."
+    :"inclui dif. de aplicação/resgate";
 }
 function linhaMesInvest(rotulo,qApp,totApp,qRed,totRed,saldo,isDif,compacto,notaSaldo){
   let corDif=(v)=>v==null?"var(--dim)":v===0?"var(--ok)":"var(--faltante)";
@@ -12496,13 +12470,16 @@ let pesoDiaInvest=(R)=>(R.acessEntries||[]).length+1;
 let lotes=usarLotes(assinaturaFiltroInvest,x.reduce((tot,R)=>tot+pesoDiaInvest(R),0),!botaoUltimoNovo.noUltimo&&(semCartoes||modoFiltroInvest==="abrir"));
 let diasLote=diasEmLotes(x,lotes.qtd,pesoDiaInvest);
 let xMostrados=botaoUltimoNovo.noUltimo&&ultimoDiaFiltroInvestNovo?[ultimoDiaFiltroInvestNovo]:x;
-/* Saldo final do mês vem do mês inteiro, sem filtro (v265). */
-let saldoMesSemFiltroInvest={};
-m.forEach((R)=>{let mes=R.date.slice(0,7);let atual=saldoMesSemFiltroInvest[mes]||{acess:0,sant:null,dia:null};atual.acess=R.saldoAcess;if(R.day){atual.sant=R.day.availableBalanceCents;atual.dia=R.day}saldoMesSemFiltroInvest[mes]=atual});
-/* v323: rend. juros acumulado até cada dia do Santander, para
-   o texto ao lado da diferença de saldo (notaDifSaldoInvest). */
-let jurosAcumPorDataInvest={};
-{let somaJuros=0;for(let dy of [...(t||[])].sort((x,y)=>x.date<y.date?-1:1)){somaJuros+=dy.yieldNetCents||0;jurosAcumPorDataInvest[dy.date]=somaJuros}}
+/* Saldo final do mês vem do mês inteiro, sem filtro (v265).
+   v380: o saldo do Santander do cartão é o principal e a
+   dif. de saldo é principal − ACESS. As difs. de aplicação
+   e de resgate acumuladas até cada dia/mês dizem o texto ao
+   lado da dif. de saldo (notaDifSaldoInvest): o saldo é
+   acumulado, então o texto olha o acumulado até ali, não só
+   o mês ou o dia. */
+let saldoMesSemFiltroInvest={},difAcumPorDataInvest={};
+{let difAppAcum=0,difRedAcum=0;
+m.forEach((R)=>{difAppAcum+=R.application.dif;difRedAcum+=R.redemption.dif;difAcumPorDataInvest[R.date]={aplicacao:difAppAcum,resgate:difRedAcum};let mes=R.date.slice(0,7);let atual=saldoMesSemFiltroInvest[mes]||{acess:0,sant:null};atual.acess=R.saldoAcess;if(R.day)atual.sant=R.day.balancePrincipalCents;atual.difAplicacaoAcum=difAppAcum;atual.difResgateAcum=difRedAcum;saldoMesSemFiltroInvest[mes]=atual})}
 let anoBaseInvest=anoBaseDe(m.map((R)=>R.date));
 let ultimoRootRef=De.useRef(null),ultimoDiaFiltroInvest=ultimoDiaFiltroInvestNovo,botaoUltimo=botaoUltimoNovo;
 let vMostradosInvest=botaoUltimo.noUltimo&&ultimoDiaFiltroInvest?[ultimoDiaFiltroInvest]:v;
@@ -12516,7 +12493,7 @@ if(qSantInv===0||qAcessInv===0){
     y.jsx("p",{className:"conc-vazia-aviso",children:qSantInv===0&&qAcessInv===0?"Não há lançamento no Santander nem no ACESS.":qSantInv===0?"Não há lançamento no Santander.":"Não há lançamento no ACESS."})
   ]});
 }
-return y.jsxs("div",{ref:ultimoRootRef,children:[/* v209: sem a caixa no topo avisando o lado que falta; embaixo, no detalhe do dia, ja tem o aviso com o valor. */y.jsx("div",{className:"mt-3 flex flex-wrap items-center gap-2",children:T.map((A)=>{let I=s===A.key;return y.jsxs("button",{type:"button","aria-pressed":I,onClick:()=>{i(A.key)},className:"rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors",style:I?{backgroundColor:A.color??"var(--accent)",borderColor:A.color??"var(--accent)",color:"#fff"}:{backgroundColor:A.soft??"var(--surface)",borderColor:"var(--border)",color:A.color??"var(--text)"},children:[A.label," · ",A.count]},A.key)})}),y.jsxs("div",{className:"mt-3 flex flex-wrap items-center gap-2 linha-filtros",children:[y.jsxs("div",{className:"relative busca-curta",children:[y.jsx(Li,{size:15,"aria-hidden":!0,className:"pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--dim)]"}),y.jsx("input",{"aria-label":"Buscar na conciliação do investimento por data, status ou histórico",value:l,onChange:(A)=>{o(A.target.value)},placeholder:"Buscar por data, status ou histórico…",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--comp)]"})]}),y.jsx(periodoFiltro,{inicio:dataIni,fim:dataFim,aoMudar:(ini,fim)=>{setDataIni(ini);setDataFim(fim)}}),y.jsx(caixaValorBusca,{valor:valorTxt,setValor:setValorTxt,centavos:valorCent,setCentavos:setValorCent,rotulo:"Pesquisar pelo valor inicial na conciliação da ContaMax"}),y.jsx(caixaValorBusca,{valor:valorTxtFim,setValor:setValorTxtFim,centavos:valorCentFim,setCentavos:setValorCentFim,tipo:"final",rotulo:"Pesquisar pelo valor final na conciliação da ContaMax"}),y.jsx("button",{type:"button",disabled:x.length===0&&!botaoUltimo.noUltimo,onClick:botaoUltimo.alternarUltimo,className:"ultimo-lanc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:botaoUltimo.rotuloUltimo})]}),/* v328 (pedido dele, com print): na Conciliação ContaMax os totais são DIF APLICAÇÃO e DIF RESGATE, não DIF CRED/DEB (esses ficam só na Conta Corrente). Aplicação = -application.dif e resgate = -redemption.dif, o mesmo sinal da linha DIF do mês/dia e da exportação; antes aplicação estava no DIF DEB e resgate no DIF CRED. */(()=>{let difAplicacao=-m.reduce((S,R)=>S+R.application.dif,0),difResgate=-m.reduce((S,R)=>S+R.redemption.dif,0),ultimo=m.length?m[m.length-1]:null,saldoSant=null;for(let R of m)if(R.day)saldoSant=R.day.availableBalanceCents;let difSaldo=ultimo&&saldoSant!==null?ultimo.saldoAcess-saldoSant:null;return m.length===0?null:y.jsxs("p",{className:"dif-totais-contamax",children:["DIF APLICAÇÃO total"," ",y.jsx("strong",{className:difAplicacao===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:zt(difAplicacao)})," ","· DIF RESGATE total"," ",y.jsx("strong",{className:difResgate===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:zt(difResgate)})," ","· DIF SALDO total"," ",y.jsx("strong",{className:difSaldo===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:difSaldo===null?"—":zt(difSaldo)})]})})(),m.length===0?null:y.jsxs(y.Fragment,{children:[y.jsx("div",{className:"mt-2 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]",children:y.jsx("div",{className:"overflow-x-auto tbl-scroll",tabIndex:0,children:y.jsxs("table",{className:"conc-table conc-invest-table w-full min-w-[1020px] border-collapse text-sm",children:[y.jsxs("tbody",{children:[vMostradosInvest.map((A,idx)=>{let mes=A.date.slice(0,7),primeiro=idx===0||vMostradosInvest[idx-1].date.slice(0,7)!==mes,aberto=!!mesesAbertos[mes],diasMes=xMostrados.filter((R)=>R.date.slice(0,7)===mes),qApp=diasMes.filter((R)=>R.application.expected!==0).length,totApp=diasMes.reduce((S,R)=>S+R.application.expected,0),qRed=diasMes.filter((R)=>R.redemption.expected!==0).length,totRed=diasMes.reduce((S,R)=>S+R.redemption.expected,0),qAppAcess=diasMes.reduce((S,R)=>S+R.application.matched.length+R.application.extras.length,0),totAppAcess=diasMes.reduce((S,R)=>S+R.application.acessTotal,0),qRedAcess=diasMes.reduce((S,R)=>S+R.redemption.matched.length+R.redemption.extras.length,0),totRedAcess=diasMes.reduce((S,R)=>S+R.redemption.acessTotal,0),difApp=diasMes.reduce((S,R)=>S+R.application.dif,0),difRed=diasMes.reduce((S,R)=>S+R.redemption.dif,0),saldoFinal=(saldoMesSemFiltroInvest[mes]||{}).acess??0,saldoSantMes=(saldoMesSemFiltroInvest[mes]||{}).sant??null,difSaldoMes=saldoSantMes==null?null:saldoFinal-saldoSantMes,nomesMes=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"],cabMes=!semCartoes&&primeiro?y.jsxs("tr",{className:"cursor-pointer mes-cartao",...attrsSelecao("conc-invest","mes",mes,false,false),onClick:()=>filtroMeses.alternarMes(mes),children:[y.jsx("td",{colSpan:6,style:{background:"var(--surface-alt)",fontWeight:600,padding:"10px 12px",borderRadius:16,border:"1px solid var(--border)",boxShadow:"0 1px 4px rgba(0,0,0,.08)"},children:y.jsxs("div",{style:{display:"flex",alignItems:"center",gap:10},children:[y.jsxs("div",{className:"conc-linhas",style:{flex:"1 1 auto",minWidth:0},children:[cabecalhoConc([y.jsx("span",{className:"conc-cab-seta","aria-hidden":!0,children:aberto?"▼":"▶"}),tituloMesConc(mes,anoBaseInvest,nomesMes)],["Aplicação","Resgate","Saldo final"],GRADE_INV_MES,8),linhaMesInvest("SANTANDER",qApp,totApp,qRed,totRed,saldoSantMes),linhaMesInvest("ACESS",qAppAcess,totAppAcess,qRedAcess,totRedAcess,saldoFinal),linhaMesInvest("DIF",qAppAcess-qApp,difApp,qRedAcess-qRed,difRed,difSaldoMes,!0,!1,notaDifSaldoInvest(difSaldoMes,(saldoMesSemFiltroInvest[mes]||{}).dia,jurosAcumPorDataInvest[((saldoMesSemFiltroInvest[mes]||{}).dia||{}).date]))]}),resultadosMesInvest(diasMes)]})})]}):null;if(diasLote&&!diasLote.has(A.date))return null;if(semCartoes)return y.jsx("tr",{className:"border-t border-[var(--border)] bg-[var(--surface-alt)]",children:y.jsx("td",{colSpan:6,className:"px-4 py-3",children:y.jsx(une,{row:A,reconciliationId:recId,busca:l,valorCent:valorCent,valorCentFim:valorCentFim,semCartoes:true})})},A.date+"-detail");if(!aberto)return y.jsx(De.Fragment,{children:cabMes},A.date);let I=A.status!=="deu-certo",R=!!diasAbertos[A.date],qAppSant=A.application.expected!==0?1:0,qRedSant=A.redemption.expected!==0?1:0,qAppDia=A.application.matched.length+A.application.extras.length,qRedDia=A.redemption.matched.length+A.redemption.extras.length,saldoSant=A.day?A.day.availableBalanceCents:null,difSaldoDia=saldoSant==null?null:A.saldoAcess-saldoSant;return y.jsxs(De.Fragment,{children:[cabMes,y.jsx("tr",{onClick:()=>filtroMeses.alternarDia(A.date),tabIndex:0,role:"button","aria-expanded":R,"aria-label":`${R?"Fechar":"Ver"} lançamentos ACESS de ${vt(A.date)}`,onKeyDown:(ev)=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();filtroMeses.alternarDia(A.date)}},"data-ultimo-lancamento":ultimoDiaFiltroInvest&&A.date===ultimoDiaFiltroInvest.date?"1":undefined,...attrsSelecao("conc-invest","dia",A.date,false,false),className:"cursor-pointer dia-cartao-invest"+(I?" dia-divergente":" dia-exato"),children:y.jsx("td",{colSpan:6,style:{background:I?V2[A.status].soft:"var(--surface)",border:"1px solid var(--border)",borderRadius:16,padding:"8px 12px"},children:y.jsxs("div",{style:{display:"flex",alignItems:"center",gap:10},children:[y.jsxs("div",{className:"conc-linhas",style:{flex:"1 1 auto",minWidth:0},children:[cabecalhoConc([D3(A.date),y.jsx("span",{className:"conc-cab-semana",children:"· "+Ji(A.date)}) /* v212: selo "sem Santander" saiu (desnecessário e sobrepunha "Aplicação" no cartão do dia). */],["Aplicação","Resgate","Saldo final"],GRADE_INV_DIA,8,"dia-data-cc"),linhaMesInvest("SANTANDER",qAppSant,A.application.expected,qRedSant,A.redemption.expected,saldoSant,!1,!0),linhaMesInvest("ACESS",qAppDia,A.application.acessTotal,qRedDia,A.redemption.acessTotal,A.saldoAcess,!1,!0),linhaMesInvest("DIF",qAppDia-qAppSant,A.application.dif,qRedDia-qRedSant,A.redemption.dif,difSaldoDia,!0,!0,notaDifSaldoInvest(difSaldoDia,A.day,jurosAcumPorDataInvest[A.date]))]}),resultadosMesInvest([A])]})})}),R&&y.jsx("tr",{className:"border-t border-[var(--border)] bg-[var(--surface-alt)]",children:y.jsx("td",{colSpan:6,className:"px-4 py-3",children:y.jsx(une,{row:A,reconciliationId:recId,busca:l,valorCent:valorCent,valorCentFim:valorCentFim})})},`${A.date}-detail`)]},A.date)}),v.length===0&&y.jsx("tr",{children:y.jsx("td",{colSpan:6,className:"px-4 py-10 text-center text-[var(--dim)]",children:"Nenhum dia com esse filtro."})})]})]})})}),lotes.temMais&&y.jsx("div",{ref:lotes.sentinelaRef,"aria-hidden":true,style:{height:1}})]})]})}function une({row:e,reconciliationId,busca,valorCent,valorCentFim,semCartoes}){let[grupoEditar,setGrupoEditar]=De.useState(null);
+return y.jsxs("div",{ref:ultimoRootRef,children:[/* v209: sem a caixa no topo avisando o lado que falta; embaixo, no detalhe do dia, ja tem o aviso com o valor. */y.jsx("div",{className:"mt-3 flex flex-wrap items-center gap-2",children:T.map((A)=>{let I=s===A.key;return y.jsxs("button",{type:"button","aria-pressed":I,onClick:()=>{i(A.key)},className:"rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors",style:I?{backgroundColor:A.color??"var(--accent)",borderColor:A.color??"var(--accent)",color:"#fff"}:{backgroundColor:A.soft??"var(--surface)",borderColor:"var(--border)",color:A.color??"var(--text)"},children:[A.label," · ",A.count]},A.key)})}),y.jsxs("div",{className:"mt-3 flex flex-wrap items-center gap-2 linha-filtros",children:[y.jsxs("div",{className:"relative busca-curta",children:[y.jsx(Li,{size:15,"aria-hidden":!0,className:"pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--dim)]"}),y.jsx("input",{"aria-label":"Buscar na conciliação do investimento por data, status ou histórico",value:l,onChange:(A)=>{o(A.target.value)},placeholder:"Buscar por data, status ou histórico…",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--comp)]"})]}),y.jsx(periodoFiltro,{inicio:dataIni,fim:dataFim,aoMudar:(ini,fim)=>{setDataIni(ini);setDataFim(fim)}}),y.jsx(caixaValorBusca,{valor:valorTxt,setValor:setValorTxt,centavos:valorCent,setCentavos:setValorCent,rotulo:"Pesquisar pelo valor inicial na conciliação da ContaMax"}),y.jsx(caixaValorBusca,{valor:valorTxtFim,setValor:setValorTxtFim,centavos:valorCentFim,setCentavos:setValorCentFim,tipo:"final",rotulo:"Pesquisar pelo valor final na conciliação da ContaMax"}),y.jsx("button",{type:"button",disabled:x.length===0&&!botaoUltimo.noUltimo,onClick:botaoUltimo.alternarUltimo,className:"ultimo-lanc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:botaoUltimo.rotuloUltimo})]}),/* v328 (pedido dele, com print): na Conciliação ContaMax os totais são DIF APLICAÇÃO e DIF RESGATE, não DIF CRED/DEB (esses ficam só na Conta Corrente). Aplicação = -application.dif e resgate = -redemption.dif, o mesmo sinal da linha DIF do mês/dia e da exportação; antes aplicação estava no DIF DEB e resgate no DIF CRED. */(()=>{let difAplicacao=-m.reduce((S,R)=>S+R.application.dif,0),difResgate=-m.reduce((S,R)=>S+R.redemption.dif,0),ultimo=m.length?m[m.length-1]:null,saldoSant=null;for(let R of m)if(R.day)saldoSant=R.day.balancePrincipalCents;let difSaldo=ultimo&&saldoSant!==null?saldoSant-ultimo.saldoAcess:null;return m.length===0?null:y.jsxs("p",{className:"dif-totais-contamax",children:["DIF APLICAÇÃO total"," ",y.jsx("strong",{className:difAplicacao===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:zt(difAplicacao)})," ","· DIF RESGATE total"," ",y.jsx("strong",{className:difResgate===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:zt(difResgate)})," ","· DIF SALDO total"," ",y.jsx("strong",{className:difSaldo===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:difSaldo===null?"—":zt(difSaldo)})]})})(),m.length===0?null:y.jsxs(y.Fragment,{children:[y.jsx("div",{className:"mt-2 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]",children:y.jsx("div",{className:"overflow-x-auto tbl-scroll",tabIndex:0,children:y.jsxs("table",{className:"conc-table conc-invest-table w-full min-w-[1020px] border-collapse text-sm",children:[y.jsxs("tbody",{children:[vMostradosInvest.map((A,idx)=>{let mes=A.date.slice(0,7),primeiro=idx===0||vMostradosInvest[idx-1].date.slice(0,7)!==mes,aberto=!!mesesAbertos[mes],diasMes=xMostrados.filter((R)=>R.date.slice(0,7)===mes),qApp=diasMes.filter((R)=>R.application.expected!==0).length,totApp=diasMes.reduce((S,R)=>S+R.application.expected,0),qRed=diasMes.filter((R)=>R.redemption.expected!==0).length,totRed=diasMes.reduce((S,R)=>S+R.redemption.expected,0),qAppAcess=diasMes.reduce((S,R)=>S+R.application.matched.length+R.application.extras.length,0),totAppAcess=diasMes.reduce((S,R)=>S+R.application.acessTotal,0),qRedAcess=diasMes.reduce((S,R)=>S+R.redemption.matched.length+R.redemption.extras.length,0),totRedAcess=diasMes.reduce((S,R)=>S+R.redemption.acessTotal,0),difApp=diasMes.reduce((S,R)=>S+R.application.dif,0),difRed=diasMes.reduce((S,R)=>S+R.redemption.dif,0),saldoFinal=(saldoMesSemFiltroInvest[mes]||{}).acess??0,saldoSantMes=(saldoMesSemFiltroInvest[mes]||{}).sant??null,difSaldoMes=saldoSantMes==null?null:saldoSantMes-saldoFinal,nomesMes=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"],cabMes=!semCartoes&&primeiro?y.jsxs("tr",{className:"cursor-pointer mes-cartao",...attrsSelecao("conc-invest","mes",mes,false,false),onClick:()=>filtroMeses.alternarMes(mes),children:[y.jsx("td",{colSpan:6,style:{background:"var(--surface-alt)",fontWeight:600,padding:"10px 12px",borderRadius:16,border:"1px solid var(--border)",boxShadow:"0 1px 4px rgba(0,0,0,.08)"},children:y.jsxs("div",{style:{display:"flex",alignItems:"center",gap:10},children:[y.jsxs("div",{className:"conc-linhas",style:{flex:"1 1 auto",minWidth:0},children:[cabecalhoConc([y.jsx("span",{className:"conc-cab-seta","aria-hidden":!0,children:aberto?"▼":"▶"}),tituloMesConc(mes,anoBaseInvest,nomesMes)],["Aplicação","Resgate","Saldo final"],GRADE_INV_MES,8),linhaMesInvest("SANTANDER",qApp,totApp,qRed,totRed,saldoSantMes),linhaMesInvest("ACESS",qAppAcess,totAppAcess,qRedAcess,totRedAcess,saldoFinal),linhaMesInvest("DIF",qAppAcess-qApp,difApp,qRedAcess-qRed,difRed,difSaldoMes,!0,!1,difSaldoMes==null?null:notaDifSaldoInvest((saldoMesSemFiltroInvest[mes]||{}).difAplicacaoAcum??0,(saldoMesSemFiltroInvest[mes]||{}).difResgateAcum??0))]}),resultadosMesInvest(diasMes)]})})]}):null;if(diasLote&&!diasLote.has(A.date))return null;if(semCartoes)return y.jsx("tr",{className:"border-t border-[var(--border)] bg-[var(--surface-alt)]",children:y.jsx("td",{colSpan:6,className:"px-4 py-3",children:y.jsx(une,{row:A,reconciliationId:recId,busca:l,valorCent:valorCent,valorCentFim:valorCentFim,semCartoes:true})})},A.date+"-detail");if(!aberto)return y.jsx(De.Fragment,{children:cabMes},A.date);let I=A.status!=="deu-certo",R=!!diasAbertos[A.date],qAppSant=A.application.expected!==0?1:0,qRedSant=A.redemption.expected!==0?1:0,qAppDia=A.application.matched.length+A.application.extras.length,qRedDia=A.redemption.matched.length+A.redemption.extras.length,saldoSant=A.day?A.day.balancePrincipalCents:null,difSaldoDia=saldoSant==null?null:saldoSant-A.saldoAcess;return y.jsxs(De.Fragment,{children:[cabMes,y.jsx("tr",{onClick:()=>filtroMeses.alternarDia(A.date),tabIndex:0,role:"button","aria-expanded":R,"aria-label":`${R?"Fechar":"Ver"} lançamentos ACESS de ${vt(A.date)}`,onKeyDown:(ev)=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();filtroMeses.alternarDia(A.date)}},"data-ultimo-lancamento":ultimoDiaFiltroInvest&&A.date===ultimoDiaFiltroInvest.date?"1":undefined,...attrsSelecao("conc-invest","dia",A.date,false,false),className:"cursor-pointer dia-cartao-invest"+(I?" dia-divergente":" dia-exato"),children:y.jsx("td",{colSpan:6,style:{background:I?V2[A.status].soft:"var(--surface)",border:"1px solid var(--border)",borderRadius:16,padding:"8px 12px"},children:y.jsxs("div",{style:{display:"flex",alignItems:"center",gap:10},children:[y.jsxs("div",{className:"conc-linhas",style:{flex:"1 1 auto",minWidth:0},children:[cabecalhoConc([D3(A.date),y.jsx("span",{className:"conc-cab-semana",children:"· "+Ji(A.date)}) /* v212: selo "sem Santander" saiu (desnecessário e sobrepunha "Aplicação" no cartão do dia). */],["Aplicação","Resgate","Saldo final"],GRADE_INV_DIA,8,"dia-data-cc"),linhaMesInvest("SANTANDER",qAppSant,A.application.expected,qRedSant,A.redemption.expected,saldoSant,!1,!0),linhaMesInvest("ACESS",qAppDia,A.application.acessTotal,qRedDia,A.redemption.acessTotal,A.saldoAcess,!1,!0),linhaMesInvest("DIF",qAppDia-qAppSant,A.application.dif,qRedDia-qRedSant,A.redemption.dif,difSaldoDia,!0,!0,difSaldoDia==null?null:notaDifSaldoInvest((difAcumPorDataInvest[A.date]||{}).aplicacao??0,(difAcumPorDataInvest[A.date]||{}).resgate??0))]}),resultadosMesInvest([A])]})})}),R&&y.jsx("tr",{className:"border-t border-[var(--border)] bg-[var(--surface-alt)]",children:y.jsx("td",{colSpan:6,className:"px-4 py-3",children:y.jsx(une,{row:A,reconciliationId:recId,busca:l,valorCent:valorCent,valorCentFim:valorCentFim})})},`${A.date}-detail`)]},A.date)}),v.length===0&&y.jsx("tr",{children:y.jsx("td",{colSpan:6,className:"px-4 py-10 text-center text-[var(--dim)]",children:"Nenhum dia com esse filtro."})})]})]})})}),lotes.temMais&&y.jsx("div",{ref:lotes.sentinelaRef,"aria-hidden":true,style:{height:1}})]})]})}function une({row:e,reconciliationId,busca,valorCent,valorCentFim,semCartoes}){let[grupoEditar,setGrupoEditar]=De.useState(null);
 /* Detalhe do dia do Investimento: sem as colunas de aplicação/resgate
    repetindo os lançamentos — cada lançamento aparece uma vez só, na
    lista completa do ACESS, sem selo INVESTIMENTO (v315:
@@ -13143,8 +13120,9 @@ var ConciliacaoExcel = (function () {
     var dates = Object.keys(dateSet).sort();
     /* Saldo final do investimento em cada dia, dos dois lados, ao
        lado dos valores (mesmos saldos do DETALHADO ContaMax:
-       Santander pelo saldo disponível do extrato (v319), ACESS
-       pelo saldo inicial/ajustes do investimento). */
+       Santander pelo saldo principal do extrato (v380, igual
+       à tela da conciliação), ACESS pelo saldo
+       inicial/ajustes do investimento). */
     var saldosSantInv = saldoSantanderContaMax(rec);
     var saldosAcessInv2 = saldoAcessContaMax(rec);
     var rows = [headerRow(["DATA", "APLICAÇÃO BRUTA SANTANDER", "APLICAÇÃO ACESS", "DIF APLICAÇÃO",
@@ -13500,8 +13478,8 @@ var ConciliacaoExcel = (function () {
      investimento (âncoras acess-investimento/-inv, as antigas
      com sinal trocado), sem os lançamentos ocultos da lista do
      ACESS/ContaMax (o saldo deles não se move). Santander: o
-     saldo disponível do extrato de investimento fecha cada dia
-     (v319, igual à tela da conciliação);
+     saldo principal do extrato de investimento fecha cada dia
+     (v380, igual à tela da conciliação);
      dentro do dia, o saldo de cada lançamento volta a partir
      desse fechamento, e dia sem extrato segue acumulando a
      partir do último fechamento. */
@@ -13606,7 +13584,7 @@ var ConciliacaoExcel = (function () {
   function saldoSantanderContaMax(rec) {
     var investByDate = {};
     (rec.investmentDays || []).forEach(function (d) {
-      investByDate[d.date] = d.availableBalanceCents || 0;
+      investByDate[d.date] = d.balancePrincipalCents || 0;
     });
     var byDate = {};
     ordenarLancamentos((rec.entries || []).filter(function (e) {
@@ -27616,6 +27594,20 @@ main .ext-table tbody td [class~="h-9"],
      agrupamento, troca ou anotação. Excluir conta continua
      excluindo a mesma conta da mesma empresa nos outros
      anos. A marca antiga sai dos dados na leitura;
+   - v380 (pedido dele): na Conciliação ContaMax, a dif. de
+     saldo compara o saldo principal do Santander com o
+     saldo do ACESS (principal − ACESS), sem o rend. líq.
+     que ainda está dentro; sobra só o rend. pago líq.
+     acumulado. Vale nos cartões de mês e de dia, no DIF
+     SALDO total e no saldo do Santander da exportação
+     (CONTAMAX e DETALHADO ContaMax). Ao lado da dif. dos
+     cartões vai só o texto, sem repetir valor: "rend. pago
+     líq." quando a dif. de aplicação e a de resgate
+     acumuladas até ali são 0; se qualquer uma não for 0,
+     "inclui dif. de aplicação/resgate". A composição antiga
+     com rend. líq./rend. bruto e o valor de cada parte
+     saiu de vez. Santander e ACESS ContaMax (listas) e o
+     Guia do Santander como estavam;
    - menu de baixar das empresas igual aos outros baixar:
      ícone antes de cada opção (Excel, Imprimir, Relatório),
      no quadradinho colorido do formato;
