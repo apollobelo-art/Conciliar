@@ -5860,7 +5860,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v375-2026-12-28";
+  var APOLLIS_VERSAO = "v376-2026-12-28";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -11097,23 +11097,6 @@ function linhaMesInvest(rotulo,qApp,totApp,qRed,totRed,saldo,isDif,compacto,nota
         children:notaSaldo}):null]}),
   ]});
 }
-/* Contagem dos 6 status de UM dia (mês e dia usam a mesma conta;
-   no mês, soma a contagem de todos os dias do mês). Não é 1 por
-   dia: Pares conta os pares do dia; Ímpares, os lançamentos
-   sem par de agora; Faltantes e Excedentes, só os lançamentos
-   ímpares de dia em que a soma NÃO fecha (faltante: ímpares do
-   Santander; excedente: ímpares do ACESS); CompValores é a
-   marca histórica do dia (v193): conta os lançamentos
-   originais sem par do dia CompValores e continua igual
-   depois de agrupar, mesmo com par formado — Pares e Ímpares
-   não tiram o CompValores, e ele nunca vira Faltantes nem
-   Excedentes; Agrupados, a quantidade de agrupamentos do dia;
-   Ocultos, a quantidade de lançamentos ocultos do dia.
-   Dia que fecha no total mas tem lançamento sem par, sem
-   CompValores nos originais, não conta como Faltantes nem
-   Excedentes: os ímpares dele só entram no Ímpares.
-   Lançamento agrupado conta como um lançamento só, igual ao
-   resto da tela. */
 /* Filtro Faltante/Excedente (v264, pedido dele: "se é um
    faltante de débito ou crédito tem que ter no filtro
    faltante, se é um excedente de crédito tem que ter no
@@ -11166,7 +11149,8 @@ function textoStatusDiaInvest(R){
 }
 /* v265 (pedido dele): o número de todos os filtros conta só
    DIAS com aquele status — não importa quantos lançamentos do
-   dia estão com o status, importa se o dia está com ele.
+   dia estão com o status, importa se o dia está com ele:
+   cada dia devolve 0 ou 1 por status.
    Faltantes/Excedentes só do lado em que a soma não fecha
    (DIF negativa = faltante, positiva = excedente); o resto
    fica só em Ímpares. Dia com par e ímpar conta nos dois. */
@@ -11278,9 +11262,9 @@ function resultadosMesInvest(dias){
 /* Resultados do mês no espaço à direita do cabeçalho (só computador):
    6 tipos em 2 colunas x 3 linhas, no estilo da legenda do dia
    (bolinha colorida + nome · quantidade), com as cores dos
-   filtros. O mês soma a contagem de cada dia (pares exatos,
-   lançamentos sem par de cada tipo, compensação, agrupamentos e
-   ocultos); no dia, a mesma conta com um dia só. */
+   filtros. O mês soma os dias com cada status (cada dia
+   devolve 0 ou 1 por status); no dia, a mesma conta com um
+   dia só. */
 function resultadosMesCC(G){
   let c={exatos:0,faltantes:0,excedentes:0,comp:0,impares:0,agrupados:0,desconsiderados:0};
   for(let R of G.dias)somarContagemStatus(c,contagemStatusDiaCC(R));
@@ -11318,8 +11302,8 @@ function resultadosMesCC(G){
    de cifrão nas três colunas. Só celular; computador não muda. */
 /* Os mesmos 6 status do computador no cartão do mês e do dia no
    celular (2 colunas x 3 linhas, bolinha + nome · quantidade, cores
-   dos filtros). A conta é a mesma: quantidade total de lançamentos
-   de cada status no dia; no mês, soma todos os dias do mês. */
+   dos filtros). A conta é a mesma: cada dia devolve 0 ou 1 por
+   status; no mês, soma os dias com aquele status. */
 /* Conciliação da ContaMax no celular, igual à Conta Corrente do
    celular: mês e dia com três linhas — Santander, ACESS e DIF —
    cada uma com aplicação (quantidade e total), resgate (quantidade
@@ -27605,6 +27589,13 @@ main .ext-table tbody td [class~="h-9"],
      efeito na tela nem na exportação; ligação válida é só
      ACESS sem par CC conectado a Santander sem par do
      mesmo dia pela caixa "Conectar lançamento";
+   - v376 (pedido dele): só anotação no código. Saiu de vez o
+     comentário antigo que descrevia a contagem dos filtros
+     por lançamento; a anotação atual diz a regra dele: o
+     número de todos os filtros conta só dias com aquele
+     status, não importa quantos lançamentos do dia estão
+     com o status, e cada dia devolve 0 ou 1 por status.
+     Nenhuma conta, tela, texto visível ou dado mudou;
    - menu de baixar das empresas igual aos outros baixar:
      ícone antes de cada opção (Excel, Imprimir, Relatório),
      no quadradinho colorido do formato;
