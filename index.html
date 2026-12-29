@@ -5883,7 +5883,11 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      arquivo, editável antes de importar; linha barrada
      fica no texto para corrigir ali. Vale Santander,
      ACESS, ACESS ContaMax e extrato de investimento. */
-  var APOLLIS_VERSAO = "v386-2026-12-29";
+  /* v387 (pedido dele): na janela de outro ano da
+     importação, aparecem todos os lançamentos de outro
+     ano na lista rolável — sem corte em 12 e sem
+     "e mais N". Nada mais muda. */
+  var APOLLIS_VERSAO = "v387-2026-12-29";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -11004,6 +11008,9 @@ function anoRecPorId(recId){
   }catch(e){return 2026}
 }
 function janelaOutroAnoImportacao({itens,anoRec,recId,aoSalvarAno,aoExcluir,aoFechar}){
+  /* v387 (pedido dele): a janela lista TODOS os lançamentos
+     de outro ano, rolando na lista — sem corte e sem
+     "e mais N" escondendo o resto. */
   let anos=[...new Set(itens.map((item)=>item.ano))].sort();
   /* v336: sem a mesma conta na mesma empresa no ano da
      data, não salva e nada é criado: só Voltar (e excluir
@@ -11021,15 +11028,13 @@ function janelaOutroAnoImportacao({itens,anoRec,recId,aoSalvarAno,aoExcluir,aoFe
           (itens.length===1?"Este lançamento é":"Estes lançamentos são")+
           " de "+anos.join(", ")+":"}),
       y.jsx("div",{className:"previa-grupo",children:
-        itens.slice(0,12).map((item,idx)=>
+        itens.map((item,idx)=>
           y.jsxs("div",{className:"previa-grupo-linha",children:[
             y.jsx("span",{className:"previa-grupo-desc",
               children:item.rotulo}),
             y.jsx("span",{className:"previa-grupo-valor",
               children:item.valor||""})
           ]},idx))}),
-      itens.length>12&&y.jsx("p",{className:"outro-ano-texto",
-        children:"e mais "+(itens.length-12).toLocaleString("pt-BR")+"."}),
       y.jsxs("div",{className:"confirm-excluir-acoes outro-ano-acoes",children:[
         y.jsx("button",{type:"button",onClick:aoFechar,
           className:"flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold",
