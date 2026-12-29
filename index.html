@@ -5860,7 +5860,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v380-2026-12-29";
+  var APOLLIS_VERSAO = "v381-2026-12-29";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -12484,16 +12484,18 @@ let anoBaseInvest=anoBaseDe(m.map((R)=>R.date));
 let ultimoRootRef=De.useRef(null),ultimoDiaFiltroInvest=ultimoDiaFiltroInvestNovo,botaoUltimo=botaoUltimoNovo;
 let vMostradosInvest=botaoUltimo.noUltimo&&ultimoDiaFiltroInvest?[ultimoDiaFiltroInvest]:v;
 /* v265: sem lançamento no Santander ou no ACESS, só os totais
-   zerados e o aviso — sem botão nem filtro. */
+   zerados e o aviso — sem botão nem filtro. Exceção v381:
+   o valor do DIF SALDO total (zerado) fica sublinhado e
+   abre o Guia, igual ao total com lançamentos. */
 let qSantInv=(t||[]).length;
 let qAcessInv=(a||[]).length;
 if(qSantInv===0||qAcessInv===0){
   return y.jsxs("div",{ref:ultimoRootRef,className:"conc-vazia",children:[
-    y.jsxs("div",{className:"dif-totais-vazia",children:["DIF APLICAÇÃO total ",y.jsx("strong",{children:zt(0)})," · DIF RESGATE total ",y.jsx("strong",{children:zt(0)})," · DIF SALDO total ",y.jsx("strong",{children:zt(0)})]}),
+    y.jsxs("div",{className:"dif-totais-vazia",children:["DIF APLICAÇÃO total ",y.jsx("strong",{children:zt(0)})," · DIF RESGATE total ",y.jsx("strong",{children:zt(0)})," · DIF SALDO total ",y.jsx("button",{type:"button","aria-haspopup":"dialog",className:"dif-saldo-total-guia text-[var(--ok)]",onClick:(ev)=>{if(window.__apollisGuiaDifSaldoContaMax)window.__apollisGuiaDifSaldoContaMax(ev.currentTarget)},children:zt(0)})]}),
     y.jsx("p",{className:"conc-vazia-aviso",children:qSantInv===0&&qAcessInv===0?"Não há lançamento no Santander nem no ACESS.":qSantInv===0?"Não há lançamento no Santander.":"Não há lançamento no ACESS."})
   ]});
 }
-return y.jsxs("div",{ref:ultimoRootRef,children:[/* v209: sem a caixa no topo avisando o lado que falta; embaixo, no detalhe do dia, ja tem o aviso com o valor. */y.jsx("div",{className:"mt-3 flex flex-wrap items-center gap-2",children:T.map((A)=>{let I=s===A.key;return y.jsxs("button",{type:"button","aria-pressed":I,onClick:()=>{i(A.key)},className:"rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors",style:I?{backgroundColor:A.color??"var(--accent)",borderColor:A.color??"var(--accent)",color:"#fff"}:{backgroundColor:A.soft??"var(--surface)",borderColor:"var(--border)",color:A.color??"var(--text)"},children:[A.label," · ",A.count]},A.key)})}),y.jsxs("div",{className:"mt-3 flex flex-wrap items-center gap-2 linha-filtros",children:[y.jsxs("div",{className:"relative busca-curta",children:[y.jsx(Li,{size:15,"aria-hidden":!0,className:"pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--dim)]"}),y.jsx("input",{"aria-label":"Buscar na conciliação do investimento por data, status ou histórico",value:l,onChange:(A)=>{o(A.target.value)},placeholder:"Buscar por data, status ou histórico…",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--comp)]"})]}),y.jsx(periodoFiltro,{inicio:dataIni,fim:dataFim,aoMudar:(ini,fim)=>{setDataIni(ini);setDataFim(fim)}}),y.jsx(caixaValorBusca,{valor:valorTxt,setValor:setValorTxt,centavos:valorCent,setCentavos:setValorCent,rotulo:"Pesquisar pelo valor inicial na conciliação da ContaMax"}),y.jsx(caixaValorBusca,{valor:valorTxtFim,setValor:setValorTxtFim,centavos:valorCentFim,setCentavos:setValorCentFim,tipo:"final",rotulo:"Pesquisar pelo valor final na conciliação da ContaMax"}),y.jsx("button",{type:"button",disabled:x.length===0&&!botaoUltimo.noUltimo,onClick:botaoUltimo.alternarUltimo,className:"ultimo-lanc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:botaoUltimo.rotuloUltimo})]}),/* v328 (pedido dele, com print): na Conciliação ContaMax os totais são DIF APLICAÇÃO e DIF RESGATE, não DIF CRED/DEB (esses ficam só na Conta Corrente). Aplicação = -application.dif e resgate = -redemption.dif, o mesmo sinal da linha DIF do mês/dia e da exportação; antes aplicação estava no DIF DEB e resgate no DIF CRED. */(()=>{let difAplicacao=-m.reduce((S,R)=>S+R.application.dif,0),difResgate=-m.reduce((S,R)=>S+R.redemption.dif,0),ultimo=m.length?m[m.length-1]:null,saldoSant=null;for(let R of m)if(R.day)saldoSant=R.day.balancePrincipalCents;let difSaldo=ultimo&&saldoSant!==null?saldoSant-ultimo.saldoAcess:null;return m.length===0?null:y.jsxs("p",{className:"dif-totais-contamax",children:["DIF APLICAÇÃO total"," ",y.jsx("strong",{className:difAplicacao===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:zt(difAplicacao)})," ","· DIF RESGATE total"," ",y.jsx("strong",{className:difResgate===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:zt(difResgate)})," ","· DIF SALDO total"," ",y.jsx("strong",{className:difSaldo===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:difSaldo===null?"—":zt(difSaldo)})]})})(),m.length===0?null:y.jsxs(y.Fragment,{children:[y.jsx("div",{className:"mt-2 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]",children:y.jsx("div",{className:"overflow-x-auto tbl-scroll",tabIndex:0,children:y.jsxs("table",{className:"conc-table conc-invest-table w-full min-w-[1020px] border-collapse text-sm",children:[y.jsxs("tbody",{children:[vMostradosInvest.map((A,idx)=>{let mes=A.date.slice(0,7),primeiro=idx===0||vMostradosInvest[idx-1].date.slice(0,7)!==mes,aberto=!!mesesAbertos[mes],diasMes=xMostrados.filter((R)=>R.date.slice(0,7)===mes),qApp=diasMes.filter((R)=>R.application.expected!==0).length,totApp=diasMes.reduce((S,R)=>S+R.application.expected,0),qRed=diasMes.filter((R)=>R.redemption.expected!==0).length,totRed=diasMes.reduce((S,R)=>S+R.redemption.expected,0),qAppAcess=diasMes.reduce((S,R)=>S+R.application.matched.length+R.application.extras.length,0),totAppAcess=diasMes.reduce((S,R)=>S+R.application.acessTotal,0),qRedAcess=diasMes.reduce((S,R)=>S+R.redemption.matched.length+R.redemption.extras.length,0),totRedAcess=diasMes.reduce((S,R)=>S+R.redemption.acessTotal,0),difApp=diasMes.reduce((S,R)=>S+R.application.dif,0),difRed=diasMes.reduce((S,R)=>S+R.redemption.dif,0),saldoFinal=(saldoMesSemFiltroInvest[mes]||{}).acess??0,saldoSantMes=(saldoMesSemFiltroInvest[mes]||{}).sant??null,difSaldoMes=saldoSantMes==null?null:saldoSantMes-saldoFinal,nomesMes=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"],cabMes=!semCartoes&&primeiro?y.jsxs("tr",{className:"cursor-pointer mes-cartao",...attrsSelecao("conc-invest","mes",mes,false,false),onClick:()=>filtroMeses.alternarMes(mes),children:[y.jsx("td",{colSpan:6,style:{background:"var(--surface-alt)",fontWeight:600,padding:"10px 12px",borderRadius:16,border:"1px solid var(--border)",boxShadow:"0 1px 4px rgba(0,0,0,.08)"},children:y.jsxs("div",{style:{display:"flex",alignItems:"center",gap:10},children:[y.jsxs("div",{className:"conc-linhas",style:{flex:"1 1 auto",minWidth:0},children:[cabecalhoConc([y.jsx("span",{className:"conc-cab-seta","aria-hidden":!0,children:aberto?"▼":"▶"}),tituloMesConc(mes,anoBaseInvest,nomesMes)],["Aplicação","Resgate","Saldo final"],GRADE_INV_MES,8),linhaMesInvest("SANTANDER",qApp,totApp,qRed,totRed,saldoSantMes),linhaMesInvest("ACESS",qAppAcess,totAppAcess,qRedAcess,totRedAcess,saldoFinal),linhaMesInvest("DIF",qAppAcess-qApp,difApp,qRedAcess-qRed,difRed,difSaldoMes,!0,!1,difSaldoMes==null?null:notaDifSaldoInvest((saldoMesSemFiltroInvest[mes]||{}).difAplicacaoAcum??0,(saldoMesSemFiltroInvest[mes]||{}).difResgateAcum??0))]}),resultadosMesInvest(diasMes)]})})]}):null;if(diasLote&&!diasLote.has(A.date))return null;if(semCartoes)return y.jsx("tr",{className:"border-t border-[var(--border)] bg-[var(--surface-alt)]",children:y.jsx("td",{colSpan:6,className:"px-4 py-3",children:y.jsx(une,{row:A,reconciliationId:recId,busca:l,valorCent:valorCent,valorCentFim:valorCentFim,semCartoes:true})})},A.date+"-detail");if(!aberto)return y.jsx(De.Fragment,{children:cabMes},A.date);let I=A.status!=="deu-certo",R=!!diasAbertos[A.date],qAppSant=A.application.expected!==0?1:0,qRedSant=A.redemption.expected!==0?1:0,qAppDia=A.application.matched.length+A.application.extras.length,qRedDia=A.redemption.matched.length+A.redemption.extras.length,saldoSant=A.day?A.day.balancePrincipalCents:null,difSaldoDia=saldoSant==null?null:saldoSant-A.saldoAcess;return y.jsxs(De.Fragment,{children:[cabMes,y.jsx("tr",{onClick:()=>filtroMeses.alternarDia(A.date),tabIndex:0,role:"button","aria-expanded":R,"aria-label":`${R?"Fechar":"Ver"} lançamentos ACESS de ${vt(A.date)}`,onKeyDown:(ev)=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();filtroMeses.alternarDia(A.date)}},"data-ultimo-lancamento":ultimoDiaFiltroInvest&&A.date===ultimoDiaFiltroInvest.date?"1":undefined,...attrsSelecao("conc-invest","dia",A.date,false,false),className:"cursor-pointer dia-cartao-invest"+(I?" dia-divergente":" dia-exato"),children:y.jsx("td",{colSpan:6,style:{background:I?V2[A.status].soft:"var(--surface)",border:"1px solid var(--border)",borderRadius:16,padding:"8px 12px"},children:y.jsxs("div",{style:{display:"flex",alignItems:"center",gap:10},children:[y.jsxs("div",{className:"conc-linhas",style:{flex:"1 1 auto",minWidth:0},children:[cabecalhoConc([D3(A.date),y.jsx("span",{className:"conc-cab-semana",children:"· "+Ji(A.date)}) /* v212: selo "sem Santander" saiu (desnecessário e sobrepunha "Aplicação" no cartão do dia). */],["Aplicação","Resgate","Saldo final"],GRADE_INV_DIA,8,"dia-data-cc"),linhaMesInvest("SANTANDER",qAppSant,A.application.expected,qRedSant,A.redemption.expected,saldoSant,!1,!0),linhaMesInvest("ACESS",qAppDia,A.application.acessTotal,qRedDia,A.redemption.acessTotal,A.saldoAcess,!1,!0),linhaMesInvest("DIF",qAppDia-qAppSant,A.application.dif,qRedDia-qRedSant,A.redemption.dif,difSaldoDia,!0,!0,difSaldoDia==null?null:notaDifSaldoInvest((difAcumPorDataInvest[A.date]||{}).aplicacao??0,(difAcumPorDataInvest[A.date]||{}).resgate??0))]}),resultadosMesInvest([A])]})})}),R&&y.jsx("tr",{className:"border-t border-[var(--border)] bg-[var(--surface-alt)]",children:y.jsx("td",{colSpan:6,className:"px-4 py-3",children:y.jsx(une,{row:A,reconciliationId:recId,busca:l,valorCent:valorCent,valorCentFim:valorCentFim})})},`${A.date}-detail`)]},A.date)}),v.length===0&&y.jsx("tr",{children:y.jsx("td",{colSpan:6,className:"px-4 py-10 text-center text-[var(--dim)]",children:"Nenhum dia com esse filtro."})})]})]})})}),lotes.temMais&&y.jsx("div",{ref:lotes.sentinelaRef,"aria-hidden":true,style:{height:1}})]})]})}function une({row:e,reconciliationId,busca,valorCent,valorCentFim,semCartoes}){let[grupoEditar,setGrupoEditar]=De.useState(null);
+return y.jsxs("div",{ref:ultimoRootRef,children:[/* v209: sem a caixa no topo avisando o lado que falta; embaixo, no detalhe do dia, ja tem o aviso com o valor. */y.jsx("div",{className:"mt-3 flex flex-wrap items-center gap-2",children:T.map((A)=>{let I=s===A.key;return y.jsxs("button",{type:"button","aria-pressed":I,onClick:()=>{i(A.key)},className:"rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors",style:I?{backgroundColor:A.color??"var(--accent)",borderColor:A.color??"var(--accent)",color:"#fff"}:{backgroundColor:A.soft??"var(--surface)",borderColor:"var(--border)",color:A.color??"var(--text)"},children:[A.label," · ",A.count]},A.key)})}),y.jsxs("div",{className:"mt-3 flex flex-wrap items-center gap-2 linha-filtros",children:[y.jsxs("div",{className:"relative busca-curta",children:[y.jsx(Li,{size:15,"aria-hidden":!0,className:"pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--dim)]"}),y.jsx("input",{"aria-label":"Buscar na conciliação do investimento por data, status ou histórico",value:l,onChange:(A)=>{o(A.target.value)},placeholder:"Buscar por data, status ou histórico…",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--comp)]"})]}),y.jsx(periodoFiltro,{inicio:dataIni,fim:dataFim,aoMudar:(ini,fim)=>{setDataIni(ini);setDataFim(fim)}}),y.jsx(caixaValorBusca,{valor:valorTxt,setValor:setValorTxt,centavos:valorCent,setCentavos:setValorCent,rotulo:"Pesquisar pelo valor inicial na conciliação da ContaMax"}),y.jsx(caixaValorBusca,{valor:valorTxtFim,setValor:setValorTxtFim,centavos:valorCentFim,setCentavos:setValorCentFim,tipo:"final",rotulo:"Pesquisar pelo valor final na conciliação da ContaMax"}),y.jsx("button",{type:"button",disabled:x.length===0&&!botaoUltimo.noUltimo,onClick:botaoUltimo.alternarUltimo,className:"ultimo-lanc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:botaoUltimo.rotuloUltimo})]}),/* v328 (pedido dele, com print): na Conciliação ContaMax os totais são DIF APLICAÇÃO e DIF RESGATE, não DIF CRED/DEB (esses ficam só na Conta Corrente). Aplicação = -application.dif e resgate = -redemption.dif, o mesmo sinal da linha DIF do mês/dia e da exportação; antes aplicação estava no DIF DEB e resgate no DIF CRED. */(()=>{let difAplicacao=-m.reduce((S,R)=>S+R.application.dif,0),difResgate=-m.reduce((S,R)=>S+R.redemption.dif,0),ultimo=m.length?m[m.length-1]:null,saldoSant=null;for(let R of m)if(R.day)saldoSant=R.day.balancePrincipalCents;let difSaldo=ultimo&&saldoSant!==null?saldoSant-ultimo.saldoAcess:null;return m.length===0?null:y.jsxs("p",{className:"dif-totais-contamax",children:["DIF APLICAÇÃO total"," ",y.jsx("strong",{className:difAplicacao===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:zt(difAplicacao)})," ","· DIF RESGATE total"," ",y.jsx("strong",{className:difResgate===0?"text-[var(--ok)]":"text-[var(--faltante)]",children:zt(difResgate)})," ","· DIF SALDO total"," ",y.jsx("button",{type:"button","aria-haspopup":"dialog",className:"dif-saldo-total-guia "+(difSaldo===0?"text-[var(--ok)]":"text-[var(--faltante)]"),onClick:(ev)=>{if(window.__apollisGuiaDifSaldoContaMax)window.__apollisGuiaDifSaldoContaMax(ev.currentTarget)},children:difSaldo===null?"—":zt(difSaldo)})]})})(),m.length===0?null:y.jsxs(y.Fragment,{children:[y.jsx("div",{className:"mt-2 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]",children:y.jsx("div",{className:"overflow-x-auto tbl-scroll",tabIndex:0,children:y.jsxs("table",{className:"conc-table conc-invest-table w-full min-w-[1020px] border-collapse text-sm",children:[y.jsxs("tbody",{children:[vMostradosInvest.map((A,idx)=>{let mes=A.date.slice(0,7),primeiro=idx===0||vMostradosInvest[idx-1].date.slice(0,7)!==mes,aberto=!!mesesAbertos[mes],diasMes=xMostrados.filter((R)=>R.date.slice(0,7)===mes),qApp=diasMes.filter((R)=>R.application.expected!==0).length,totApp=diasMes.reduce((S,R)=>S+R.application.expected,0),qRed=diasMes.filter((R)=>R.redemption.expected!==0).length,totRed=diasMes.reduce((S,R)=>S+R.redemption.expected,0),qAppAcess=diasMes.reduce((S,R)=>S+R.application.matched.length+R.application.extras.length,0),totAppAcess=diasMes.reduce((S,R)=>S+R.application.acessTotal,0),qRedAcess=diasMes.reduce((S,R)=>S+R.redemption.matched.length+R.redemption.extras.length,0),totRedAcess=diasMes.reduce((S,R)=>S+R.redemption.acessTotal,0),difApp=diasMes.reduce((S,R)=>S+R.application.dif,0),difRed=diasMes.reduce((S,R)=>S+R.redemption.dif,0),saldoFinal=(saldoMesSemFiltroInvest[mes]||{}).acess??0,saldoSantMes=(saldoMesSemFiltroInvest[mes]||{}).sant??null,difSaldoMes=saldoSantMes==null?null:saldoSantMes-saldoFinal,nomesMes=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"],cabMes=!semCartoes&&primeiro?y.jsxs("tr",{className:"cursor-pointer mes-cartao",...attrsSelecao("conc-invest","mes",mes,false,false),onClick:()=>filtroMeses.alternarMes(mes),children:[y.jsx("td",{colSpan:6,style:{background:"var(--surface-alt)",fontWeight:600,padding:"10px 12px",borderRadius:16,border:"1px solid var(--border)",boxShadow:"0 1px 4px rgba(0,0,0,.08)"},children:y.jsxs("div",{style:{display:"flex",alignItems:"center",gap:10},children:[y.jsxs("div",{className:"conc-linhas",style:{flex:"1 1 auto",minWidth:0},children:[cabecalhoConc([y.jsx("span",{className:"conc-cab-seta","aria-hidden":!0,children:aberto?"▼":"▶"}),tituloMesConc(mes,anoBaseInvest,nomesMes)],["Aplicação","Resgate","Saldo final"],GRADE_INV_MES,8),linhaMesInvest("SANTANDER",qApp,totApp,qRed,totRed,saldoSantMes),linhaMesInvest("ACESS",qAppAcess,totAppAcess,qRedAcess,totRedAcess,saldoFinal),linhaMesInvest("DIF",qAppAcess-qApp,difApp,qRedAcess-qRed,difRed,difSaldoMes,!0,!1,difSaldoMes==null?null:notaDifSaldoInvest((saldoMesSemFiltroInvest[mes]||{}).difAplicacaoAcum??0,(saldoMesSemFiltroInvest[mes]||{}).difResgateAcum??0))]}),resultadosMesInvest(diasMes)]})})]}):null;if(diasLote&&!diasLote.has(A.date))return null;if(semCartoes)return y.jsx("tr",{className:"border-t border-[var(--border)] bg-[var(--surface-alt)]",children:y.jsx("td",{colSpan:6,className:"px-4 py-3",children:y.jsx(une,{row:A,reconciliationId:recId,busca:l,valorCent:valorCent,valorCentFim:valorCentFim,semCartoes:true})})},A.date+"-detail");if(!aberto)return y.jsx(De.Fragment,{children:cabMes},A.date);let I=A.status!=="deu-certo",R=!!diasAbertos[A.date],qAppSant=A.application.expected!==0?1:0,qRedSant=A.redemption.expected!==0?1:0,qAppDia=A.application.matched.length+A.application.extras.length,qRedDia=A.redemption.matched.length+A.redemption.extras.length,saldoSant=A.day?A.day.balancePrincipalCents:null,difSaldoDia=saldoSant==null?null:saldoSant-A.saldoAcess;return y.jsxs(De.Fragment,{children:[cabMes,y.jsx("tr",{onClick:()=>filtroMeses.alternarDia(A.date),tabIndex:0,role:"button","aria-expanded":R,"aria-label":`${R?"Fechar":"Ver"} lançamentos ACESS de ${vt(A.date)}`,onKeyDown:(ev)=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();filtroMeses.alternarDia(A.date)}},"data-ultimo-lancamento":ultimoDiaFiltroInvest&&A.date===ultimoDiaFiltroInvest.date?"1":undefined,...attrsSelecao("conc-invest","dia",A.date,false,false),className:"cursor-pointer dia-cartao-invest"+(I?" dia-divergente":" dia-exato"),children:y.jsx("td",{colSpan:6,style:{background:I?V2[A.status].soft:"var(--surface)",border:"1px solid var(--border)",borderRadius:16,padding:"8px 12px"},children:y.jsxs("div",{style:{display:"flex",alignItems:"center",gap:10},children:[y.jsxs("div",{className:"conc-linhas",style:{flex:"1 1 auto",minWidth:0},children:[cabecalhoConc([D3(A.date),y.jsx("span",{className:"conc-cab-semana",children:"· "+Ji(A.date)}) /* v212: selo "sem Santander" saiu (desnecessário e sobrepunha "Aplicação" no cartão do dia). */],["Aplicação","Resgate","Saldo final"],GRADE_INV_DIA,8,"dia-data-cc"),linhaMesInvest("SANTANDER",qAppSant,A.application.expected,qRedSant,A.redemption.expected,saldoSant,!1,!0),linhaMesInvest("ACESS",qAppDia,A.application.acessTotal,qRedDia,A.redemption.acessTotal,A.saldoAcess,!1,!0),linhaMesInvest("DIF",qAppDia-qAppSant,A.application.dif,qRedDia-qRedSant,A.redemption.dif,difSaldoDia,!0,!0,difSaldoDia==null?null:notaDifSaldoInvest((difAcumPorDataInvest[A.date]||{}).aplicacao??0,(difAcumPorDataInvest[A.date]||{}).resgate??0))]}),resultadosMesInvest([A])]})})}),R&&y.jsx("tr",{className:"border-t border-[var(--border)] bg-[var(--surface-alt)]",children:y.jsx("td",{colSpan:6,className:"px-4 py-3",children:y.jsx(une,{row:A,reconciliationId:recId,busca:l,valorCent:valorCent,valorCentFim:valorCentFim})})},`${A.date}-detail`)]},A.date)}),v.length===0&&y.jsx("tr",{children:y.jsx("td",{colSpan:6,className:"px-4 py-10 text-center text-[var(--dim)]",children:"Nenhum dia com esse filtro."})})]})]})})}),lotes.temMais&&y.jsx("div",{ref:lotes.sentinelaRef,"aria-hidden":true,style:{height:1}})]})]})}function une({row:e,reconciliationId,busca,valorCent,valorCentFim,semCartoes}){let[grupoEditar,setGrupoEditar]=De.useState(null);
 /* Detalhe do dia do Investimento: sem as colunas de aplicação/resgate
    repetindo os lançamentos — cada lançamento aparece uma vez só, na
    lista completa do ACESS, sem selo INVESTIMENTO (v315:
@@ -27608,6 +27610,16 @@ main .ext-table tbody td [class~="h-9"],
      com rend. líq./rend. bruto e o valor de cada parte
      saiu de vez. Santander e ACESS ContaMax (listas) e o
      Guia do Santander como estavam;
+   - v381 (pedido dele, com print): na Conciliação ContaMax,
+     só o valor do DIF SALDO total fica sublinhado; apertar
+     ou clicar nele (computador e celular) abre a janela
+     "Guia" com o texto que ele aprovou sobre a dif. de
+     saldo. Passar o mouse não abre. A janela só nasce ao
+     apertar e sai de vez ao fechar (×, fora dela ou Esc),
+     sem nada escondido. Nenhum outro valor, cartão de mês
+     ou dia, total, cálculo, dado, seleção, exportação,
+     Conta Corrente, lista Santander/ACESS nem o Guia do
+     Santander mudou;
    - menu de baixar das empresas igual aos outros baixar:
      ícone antes de cada opção (Excel, Imprimir, Relatório),
      no quadradinho colorido do formato;
@@ -28243,6 +28255,97 @@ body main section[aria-label="Área CONTAMAX"]
   /* v366: o "?" nasce junto do ＋ Alimentar do Santander
      ContaMax (buildMenu); aqui só fica a janela. */
   window.__apollisAjudaGuia = abrirJanela;
+})();
+</script>
+<style>
+/* v381 (pedido dele, com print): só o valor do DIF SALDO
+   total da Conciliação ContaMax fica sublinhado, indicando
+   que pode apertar/clicar para abrir o Guia da dif. de
+   saldo. Nenhum outro valor ganha sublinhado. */
+.dif-saldo-total-guia{display:inline;margin:-2px -1px;
+  padding:2px 1px;border:0;border-radius:4px;
+  background:transparent;font:inherit;font-weight:700;
+  min-height:0;text-decoration:underline;
+  text-decoration-thickness:1px;text-underline-offset:2px;
+  cursor:pointer;-webkit-appearance:none;appearance:none}
+.dif-saldo-total-guia:focus-visible{outline:2px solid
+  var(--comp);outline-offset:1px}
+.ajuda-guia-janela.guia-dif-saldo-janela{
+  width:min(520px,100%)}
+</style>
+<script>
+/* v381 (pedido dele): apertar/clicar no valor sublinhado do
+   DIF SALDO total da Conciliação ContaMax abre a janela
+   "Guia" com o texto aprovado por ele, palavra por palavra.
+   Passar o mouse não abre. A janela só nasce ao apertar e
+   sai de vez ao fechar (×, fora dela ou Esc), sem nada
+   escondido. O Guia do Santander não muda. */
+(function () {
+  "use strict";
+  var PARAGRAFOS = [
+    "A dif. de saldo é calculada pela comparação entre o saldo principal do Santander e o saldo registrado no ACESS.",
+    "Quando as aplicações e os resgates estão conciliados, essa diferença corresponde ao rend. pago líq. acumulado. Isso acontece porque, em cada resgate, o rend. pago líq. compõe o líq. resg. e reduz o saldo do ACESS, sem ter sido registrado anteriormente no ACESS como rendimento. Com isso, o valor se acumula a cada resgate realizado.",
+    "Para regularizar a diferença e igualar os saldos, é necessário registrar no ACESS um lançamento de ajuste de saldo no valor da dif. de saldo, repondo os valores que foram sendo retirados nos resgates. Caso novos resgates gerem rend. pago líq. após esse ajuste, um novo lançamento deverá ser feito apenas pelo valor que a dif. de saldo apresentar naquele momento, sem repetir o valor já regularizado.",
+    "Se houver diferença de aplicação ou de resgate, a dif. de saldo não será formada apenas pelo rend. pago líq., pois também incluirá essa divergência de movimentação. Nesse caso, o ajuste de saldo deve ser realizado somente após a conciliação das aplicações e dos resgates."
+  ];
+  var atual = null;
+
+  function fecharJanela(ctx, voltar) {
+    if (atual === ctx) atual = null;
+    ctx.fundo.remove();
+    document.removeEventListener("keydown", ctx._esc, true);
+    if (voltar && voltar.isConnected) voltar.focus();
+  }
+
+  function abrirJanela(btn) {
+    if (atual) fecharJanela(atual, null);
+    var fundo = document.createElement("div");
+    fundo.className = "ajuda-guia-fundo";
+    var janela = document.createElement("div");
+    janela.className = "ajuda-guia-janela guia-dif-saldo-janela";
+    janela.setAttribute("role", "dialog");
+    janela.setAttribute("aria-modal", "true");
+    janela.setAttribute("aria-label", "Guia");
+    var ctx = { fundo: fundo, janela: janela };
+    var cab = document.createElement("div");
+    cab.className = "ajuda-guia-cab";
+    var titulo = document.createElement("h3");
+    titulo.textContent = "Guia";
+    var fechar = document.createElement("button");
+    fechar.type = "button";
+    fechar.className = "ajuda-guia-fechar";
+    fechar.setAttribute("aria-label", "Fechar");
+    fechar.textContent = "×";
+    fechar.addEventListener("click", function () {
+      fecharJanela(ctx, btn);
+    });
+    cab.appendChild(titulo);
+    cab.appendChild(fechar);
+    janela.appendChild(cab);
+    var texto = document.createElement("div");
+    texto.className = "ajuda-guia-texto";
+    PARAGRAFOS.forEach(function (paragrafo) {
+      var p = document.createElement("p");
+      p.textContent = paragrafo;
+      texto.appendChild(p);
+    });
+    janela.appendChild(texto);
+    fundo.appendChild(janela);
+    fundo.addEventListener("click", function (ev) {
+      if (ev.target === fundo) fecharJanela(ctx, btn);
+    });
+    ctx._esc = function (ev) {
+      if (ev.key !== "Escape") return;
+      ev.stopPropagation();
+      fecharJanela(ctx, btn);
+    };
+    document.addEventListener("keydown", ctx._esc, true);
+    atual = ctx;
+    document.body.appendChild(fundo);
+    fechar.focus();
+  }
+
+  window.__apollisGuiaDifSaldoContaMax = abrirJanela;
 })();
 </script>
 <style>
