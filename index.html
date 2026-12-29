@@ -5860,7 +5860,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v383-2026-12-29";
+  var APOLLIS_VERSAO = "v384-2026-12-29";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -14982,10 +14982,16 @@ var ConciliacaoExcel = (function () {
   var selectedEntries = { conta: {}, invest: {} };
   /* v265: lançamentos selecionados na mão (Ctrl+clique e
      segurar no celular, direto no lançamento). Só com seleção
-     manual aparecem Somar, Agrupar,
-     Trocar e Ocultar/Mostrar — selecionar cartão do mês, cartão
-     do dia ou "Selecionar tudo" não mostra esses botões. */
+     manual aparecem Somar, Trocar e Ocultar/Mostrar —
+     selecionar cartão do mês, cartão do dia ou "Selecionar
+     tudo" não mostra esses botões. O Agrupar é a exceção
+     desde a v384 (pedido dele): pelo "Selecionar tudo" ele
+     também aparece, mas só se tudo que ficou selecionado
+     estiver dentro dos critérios do Agrupar. Cartão do mês
+     e cartão do dia continuam sem mostrar o Agrupar: mexer
+     neles apaga esta marca. */
   var manualEntries = { conta: {}, invest: {} };
+  var agruparSelecionarTudo = { conta: false, invest: false };
   function manualIds(area) {
     var marcados = {};
     Object.keys(selectedEntries[area] || {}).forEach(function (iso) {
@@ -15364,14 +15370,19 @@ var ConciliacaoExcel = (function () {
      entra; na pesquisa/valor, só o lançamento que casou.
      A seleção anterior é substituída, nada de fora do filtro
      continua marcado, e seleção feita à mão não sobra para
-     Agrupar/Somar/Trocar/Ocultar aparecerem. Agrupado entra
-     como um lançamento só (v217). */
+     Somar/Trocar/Ocultar aparecerem. Agrupado entra como um
+     lançamento só (v217). v384 (pedido dele): o Agrupar pode
+     aparecer por esta seleção, só se tudo que ela selecionou
+     estiver dentro dos critérios do Agrupar — quem decide é
+     a mesma validade do botão (contextoAgrupar), olhando a
+     seleção inteira, não um pedaço dela. */
   function selectAllFiltered(area) {
     var ctx = filteredNow(area);
     if (!ctx) return;
     selectedDays[area] = {};
     selectedEntries[area] = {};
     manualEntries[area] = {};
+    agruparSelecionarTudo[area] = true;
     ctx.filtered.forEach(function (d) {
       selectedDays[area][d.date] = true;
       if (d.ids && d.ids.length) {
@@ -15996,20 +16007,40 @@ var ConciliacaoExcel = (function () {
       return santTxt + (sumSant === sumAcess ? " = " : " ≠ ") + acessTxt;
     return santTxt || acessTxt;
   }
-  /* Agrupar (v342, itens 2 e 3 da auditoria, pedido dele):
-     só lançamentos sem par, todos do mesmo dia. Seleção em
-     dias diferentes não agrupa, e lançamento sem par não
-     agrupa com lançamento solto que já tem par. A exceção é
-     o agrupamento: um lançamento sem par + um agrupamento
-     do mesmo dia e do mesmo lado, e o lançamento entra no
-     agrupamento, aumentando o total — mesmo se o
-     agrupamento já tiver par. Dois agrupamentos não se
-     juntam por aqui. Vale só a seleção feita à mão
-     (lançamento e agrupamento marcados um a um): dia, mês
-     ou "Selecionar tudo" não agrupa nada. Agrupamento antigo
-     já guardado, mesmo com lançamentos de dias diferentes,
-     continua como está: a regra é para agrupar/incluir
-     agora, sem apagar nem desfazer dado nenhum. Dentro do
+  /* Agrupar (v342, itens 2 e 3 da auditoria, pedido dele;
+     v384, pedidos dele de 29/12): todos do mesmo dia.
+     Lançamento solto só agrupa sem par. Criar agrupamento
+     novo: 2 ou mais soltos sem par de um lado; dos dois
+     lados, cada lado com 2 ou mais cria o seu, e 1 de um
+     lado + 2 ou mais do outro agrupa só o lado com 2 ou
+     mais, deixando o lançamento único solto, fora de
+     qualquer agrupamento (ele seleciona os 3, confere se
+     bateu e agrupa sem tirar a seleção). 1 + 1 não agrupa,
+     porque não há o que agrupar. Incluir em agrupamento
+     existente: 1 agrupamento + 1 ou mais soltos sem par do
+     mesmo lado, mesmo se o agrupamento já tiver par.
+     Juntar dois agrupamentos do mesmo lado e do mesmo dia:
+     os dois sem par viram um só; os dois com par viram um
+     só e os dois do outro lado que formam par com eles se
+     juntam também (solto + solto agrupam, solto entra no
+     agrupamento, agrupamento + agrupamento juntam), para o
+     par continuar fechando — vale selecionando só os dois
+     agrupamentos ou os dois mais os dois do outro lado
+     (é o que o "Selecionar tudo" marca num dia só com
+     eles). Um com par e o outro sem par não mostra o
+     botão, para nenhum par fechado se desfazer sem querer.
+     Na ContaMax não há lançamento do outro lado: os dois
+     com par só juntam se forem do mesmo sinal (aplicação
+     com aplicação, resgate com resgate), senão o total
+     juntado quebraria os dois pares com o extrato.
+     Seleção: à mão, um a um, ou pelo "Selecionar tudo"
+     (v384) — neste caso vale a seleção inteira e o botão
+     só aparece se tudo que ela selecionou estiver dentro
+     destes critérios. Cartão do mês e cartão do dia
+     continuam sem mostrar o botão. Agrupamento antigo já
+     guardado, mesmo com lançamentos de dias diferentes,
+     continua como está: a regra é para agrupar agora, sem
+     apagar nem desfazer dado nenhum. Dentro do
      agrupamento continua só a opção excluir.
      É esta validade única que mostra o botão Agrupar e que
      executa: seleção fora da regra nem botão nem janela. */
@@ -16018,11 +16049,15 @@ var ConciliacaoExcel = (function () {
   function contextoAgrupar(area) {
     try {
       var marcas = [];
+      /* À mão valem só os marcados um a um; pelo "Selecionar
+         tudo" (v384) vale a seleção inteira, e qualquer
+         lançamento fora dos critérios barra o botão. */
+      var peloSelecionarTudo = !!agruparSelecionarTudo[area];
       Object.keys(selectedEntries[area] || {}).sort()
         .forEach(function (iso) {
           Object.keys(selectedEntries[area][iso] || {})
             .forEach(function (id) {
-              if (manualEntries[area][id])
+              if (peloSelecionarTudo || manualEntries[area][id])
                 marcas.push({ iso: iso, id: String(id) });
             });
         });
@@ -16039,9 +16074,11 @@ var ConciliacaoExcel = (function () {
         trocasRaw = apollisStorage.getItem(
           "conciliacoes-trocas-v1") || "";
       } catch (e) {}
-      var chave = iso + "|" + marcas.map(function (m) {
-        return m.id;
-      }).join(",") + "|" + gruposRaw + "|" + trocasRaw;
+      var chave = iso + "|" +
+        (peloSelecionarTudo ? "tudo" : "mao") + "|" +
+        marcas.map(function (m) {
+          return m.id;
+        }).join(",") + "|" + gruposRaw + "|" + trocasRaw;
       var cache = contextoAgruparCache[area];
       if (cache && cache.rec === rec && cache.chave === chave)
         return cache.ctx;
@@ -16091,16 +16128,35 @@ var ConciliacaoExcel = (function () {
       return lista;
     }
     var semPar = {};
+    /* Unidades do pareamento (agrupado como um só) e quem
+       forma par com quem (v384): juntar dois agrupamentos
+       com par precisa saber quais são os dois do outro
+       lado. Na ContaMax o par é com o extrato do dia, sem
+       lançamento do outro lado. */
+    var unidadesPorId = {}, parDe = {};
     if (area === "conta") {
       if (!window.__apollisParearCC) return null;
+      var unidadesSant = aplicados("santander", "santander")
+        .filter(function (e) {
+          return !e.excludedContaCorrente;
+        });
+      var unidadesAcess = aplicados("acess", "acess")
+        .filter(function (e) {
+          return !e.excludedContaCorrente;
+        });
+      unidadesSant.concat(unidadesAcess).forEach(function (e) {
+        unidadesPorId[String(e.id)] = e;
+      });
       var pareamento = window.__apollisParearCC(
-        aplicados("santander", "santander").filter(
-          function (e) { return !e.excludedContaCorrente; }),
-        aplicados("acess", "acess").filter(
-          function (e) { return !e.excludedContaCorrente; }),
-        iso, rec.id);
+        unidadesSant, unidadesAcess, iso, rec.id);
       pareamento.santSemPar.concat(pareamento.acessSemPar)
         .forEach(function (e) { semPar[e.id] = true; });
+      Object.keys(pareamento.pares || {}).forEach(
+        function (santId) {
+          var acessId = pareamento.pares[santId];
+          parDe[String(santId)] = String(acessId);
+          parDe[String(acessId)] = String(santId);
+        });
     } else {
       if (!window.__apollisInvestParear) return null;
       var unidades = aplicados("acess-contamax",
@@ -16139,6 +16195,7 @@ var ConciliacaoExcel = (function () {
           });
       });
       unidades.forEach(function (e) {
+        unidadesPorId[String(e.id)] = e;
         if (!casados[e.id]) semPar[e.id] = true;
       });
     }
@@ -16156,47 +16213,242 @@ var ConciliacaoExcel = (function () {
             var e = byId[cid];
             return e && e.date === iso && !oculto(e);
           });
-        if (!valido) return null;
+        /* O agrupamento precisa aparecer como um só no
+           pareamento do dia; se não aparece (ex.: lançamento
+           dele também está em outro agrupamento), não agrupa. */
+        if (!valido || !unidadesPorId[id]) return null;
         agrupamentos.push(g);
       } else {
         var e2 = byId[id];
         if (!e2 || e2.date !== iso || oculto(e2) ||
-            jaAgrupado[id] || !ladoSolto(e2)) return null;
+            jaAgrupado[id] || !ladoSolto(e2) ||
+            !unidadesPorId[id]) return null;
         /* Solto com par não agrupa: nem com outro solto, nem
-           entrando em agrupamento. */
-        if (!semPar[e2.id]) return null;
+           entrando em agrupamento. A única exceção é o
+           solto do outro lado na junção de dois agrupamentos
+           com par (v384), conferida na fusão abaixo; nos
+           outros casos quem barra é cada ramo. */
         soltos.push({ id: Number(id), side: ladoSolto(e2),
-          amountCents: e2.amountCents });
+          amountCents: e2.amountCents,
+          comPar: !semPar[e2.id],
+          parId: parDe[id] || null });
       }
+    }
+    function totalGrupo(g) {
+      return (g.entryIds || []).reduce(function (a, cid) {
+        return a + byId[cid].amountCents;
+      }, 0);
+    }
+    function infoGrupo(g) {
+      var chaveGrupo = "grupo-" + g.id;
+      return { grupo: g, chave: chaveGrupo, side: g.side,
+        total: totalGrupo(g), comPar: !semPar[chaveGrupo],
+        parId: parDe[chaveGrupo] || null };
+    }
+    /* Juntar dois agrupamentos (v384, pedido dele): dois
+       agrupamentos do mesmo lado e do mesmo dia viram um
+       só. Os dois sem par: só eles. Os dois com par: os
+       dois do outro lado que formam par com eles se juntam
+       também — solto + solto agrupam, solto entra no
+       agrupamento, agrupamento + agrupamento juntam. Vale
+       selecionando só os dois agrupamentos ou os dois mais
+       os dois do outro lado (o "Selecionar tudo" de um dia
+       só com eles marca os quatro). Um com par e o outro
+       sem par não mostra o botão. */
+    if (agrupamentos.length >= 2) {
+      var itens = agrupamentos.map(infoGrupo).concat(
+        soltos.map(function (x) {
+          return { grupo: null, chave: String(x.id),
+            side: x.side, total: x.amountCents,
+            comPar: x.comPar, parId: x.parId };
+        }));
+      if (itens.length !== 2 && itens.length !== 4)
+        return null;
+      var ladoPrincipal = null;
+      lados.forEach(function (side) {
+        var qtd = itens.filter(function (it) {
+          return it.grupo && it.side === side;
+        }).length;
+        if (qtd === 2 && !ladoPrincipal)
+          ladoPrincipal = side;
+      });
+      if (!ladoPrincipal) return null;
+      var principais = itens.filter(function (it) {
+        return it.grupo && it.side === ladoPrincipal;
+      });
+      var outros = itens.filter(function (it) {
+        return principais.indexOf(it) === -1;
+      });
+      if (principais.length !== 2) return null;
+      if (itens.length === 2 && outros.length) return null;
+      if (itens.length === 4 &&
+          (outros.length !== 2 || outros.some(function (it) {
+            return it.side === ladoPrincipal;
+          }))) return null;
+      if (principais[0].comPar !== principais[1].comPar)
+        return null;
+      function ladoLancamento(side) {
+        return side === "acess-investimento"
+          ? "acess-contamax" : side;
+      }
+      function componentesValidos(g, side) {
+        return (g.entryIds || []).length >= 2 &&
+          (g.entryIds || []).every(function (cid) {
+            var e = byId[cid];
+            return e && e.date === iso && !oculto(e) &&
+              e.side === ladoLancamento(side);
+          });
+      }
+      var usados = {};
+      function reservar(ids) {
+        for (var k = 0; k < ids.length; k++) {
+          if (usados[ids[k]]) return false;
+          usados[ids[k]] = true;
+        }
+        return true;
+      }
+      if (!principais.every(function (it) {
+            return componentesValidos(it.grupo, it.side);
+          }) ||
+          !reservar(principais[0].grupo.entryIds) ||
+          !reservar(principais[1].grupo.entryIds))
+        return null;
+      var ladosFusao = [{
+        side: ladoPrincipal,
+        manterId: principais[0].grupo.id,
+        removerIds: [principais[1].grupo.id],
+        entryIds: principais[0].grupo.entryIds.concat(
+          principais[1].grupo.entryIds),
+        antes: [principais[0].total, principais[1].total],
+        depois: principais[0].total + principais[1].total,
+        tipo: "juntar-grupos"
+      }];
+      if (!principais[0].comPar) {
+        if (outros.length) return null;
+      } else if (area === "invest") {
+        if (outros.length) return null;
+        /* ContaMax: o par é com o extrato do dia. Aplicação
+           com resgate quebraria os dois pares; mesmo sinal
+           mantém o total casando com o extrato. */
+        if (!((principais[0].total > 0 &&
+               principais[1].total > 0) ||
+              (principais[0].total < 0 &&
+               principais[1].total < 0)))
+          return null;
+      } else {
+        var ladoOutro = ladoPrincipal === "santander"
+          ? "acess" : "santander";
+        var pares = [];
+        for (var p = 0; p < principais.length; p++) {
+          var parId = principais[p].parId;
+          if (!parId || !unidadesPorId[parId]) return null;
+          var par = null;
+          if (parId.indexOf("grupo-") === 0) {
+            var gPar = grupos.filter(function (x) {
+              return "grupo-" + x.id === parId;
+            })[0];
+            if (!gPar || gPar.date !== iso ||
+                gPar.side !== ladoOutro ||
+                !componentesValidos(gPar, ladoOutro))
+              return null;
+            par = { grupo: gPar, chave: parId,
+              side: ladoOutro, total: totalGrupo(gPar),
+              entryIds: gPar.entryIds.slice() };
+          } else {
+            var ePar = byId[parId];
+            if (!ePar || ePar.date !== iso ||
+                ePar.side !== ladoOutro || oculto(ePar) ||
+                jaAgrupado[parId]) return null;
+            par = { grupo: null, chave: parId,
+              side: ladoOutro, total: ePar.amountCents,
+              entryIds: [ePar.id] };
+          }
+          if (par.total !== principais[p].total ||
+              !reservar(par.entryIds)) return null;
+          pares.push(par);
+        }
+        if (pares[0].chave === pares[1].chave) return null;
+        if (outros.length) {
+          var chavesOutros = outros.map(function (it) {
+            return it.chave;
+          }).sort().join(",");
+          var chavesPares = pares.map(function (par) {
+            return par.chave;
+          }).sort().join(",");
+          if (chavesOutros !== chavesPares) return null;
+        }
+        var grupoManter = pares[0].grupo || pares[1].grupo;
+        ladosFusao.push({
+          side: ladoOutro,
+          manterId: grupoManter ? grupoManter.id : null,
+          removerIds: pares.filter(function (par) {
+            return par.grupo && par.grupo !== grupoManter;
+          }).map(function (par) { return par.grupo.id; }),
+          entryIds: pares[0].entryIds.concat(
+            pares[1].entryIds),
+          antes: [pares[0].total, pares[1].total],
+          depois: pares[0].total + pares[1].total,
+          tipo: pares[0].grupo && pares[1].grupo
+            ? "juntar-grupos"
+            : grupoManter ? "incluir-no-grupo"
+            : "agrupar-soltos"
+        });
+      }
+      /* Lançamento dos envolvidos também em outro
+         agrupamento fora da junção: não junta, para não
+         deixar o mesmo lançamento em dois agrupamentos. */
+      var gruposEnvolvidos = {};
+      ladosFusao.forEach(function (lado) {
+        if (lado.manterId != null)
+          gruposEnvolvidos[String(lado.manterId)] = true;
+        (lado.removerIds || []).forEach(function (id) {
+          gruposEnvolvidos[String(id)] = true;
+        });
+      });
+      if (grupos.some(function (g) {
+        return !gruposEnvolvidos[String(g.id)] &&
+          (g.entryIds || []).some(function (cid) {
+            return usados[cid];
+          });
+      })) return null;
+      return { area: area, iso: iso, rec: rec, byId: byId,
+        inclusao: null, novos: null,
+        fusao: { lados: ladosFusao,
+          comPar: principais[0].comPar } };
     }
     if (agrupamentos.length === 1 && soltos.length >= 1) {
       var alvo = agrupamentos[0];
       if (soltos.some(function (x) {
-        return x.side !== alvo.side;
+        return x.side !== alvo.side || x.comPar;
       })) return null;
-      var antes = alvo.entryIds.reduce(function (a, cid) {
-        return a + byId[cid].amountCents;
-      }, 0);
+      var antes = totalGrupo(alvo);
       var depois = antes + soltos.reduce(function (a, x) {
         return a + x.amountCents;
       }, 0);
       return { area: area, iso: iso, rec: rec, byId: byId,
         inclusao: { grupo: alvo, soltos: soltos,
           antes: antes, depois: depois },
-        novos: null };
+        novos: null, fusao: null };
     }
     if (agrupamentos.length || soltos.length < 2) return null;
+    if (soltos.some(function (x) { return x.comPar; }))
+      return null;
     var novos = {};
     lados.forEach(function (side) { novos[side] = []; });
     soltos.forEach(function (x) { novos[x.side].push(x.id); });
-    /* Cada lado selecionado precisa de 2 ou mais: lado com
-       um só não fica de fora em silêncio, a seleção inteira
-       não agrupa. */
-    if (lados.some(function (side) {
-      return novos[side].length === 1;
+    /* 1 + 2 ou mais (v384, pedido dele): agrupa só o lado
+       com 2 ou mais e o lançamento único do outro lado fica
+       solto, fora de qualquer agrupamento. Os dois lados
+       com 2 ou mais agrupam os dois, como antes. 1 + 1 não
+       agrupa: nenhum lado tem o que agrupar. */
+    if (!lados.some(function (side) {
+      return novos[side].length >= 2;
     })) return null;
+    lados.forEach(function (side) {
+      if (novos[side].length === 1) novos[side] = [];
+    });
     return { area: area, iso: iso, rec: rec, byId: byId,
-      inclusao: null, novos: novos };
+      inclusao: null, novos: novos, fusao: null };
   }
   function diasAgrupaveis(area) {
     var ctx = contextoAgrupar(area);
@@ -16301,9 +16553,13 @@ var ConciliacaoExcel = (function () {
       botaoRoxo("Trocar", function () { abrirTrocar(area); }),
       ["group-top", "ocultar-selecao", "select-all"]);
     /* Agrupar nas duas conciliações, só com lançamentos
-       selecionados que dá para agrupar. */
+       selecionados que dá para agrupar: seleção à mão ou
+       "Selecionar tudo" dentro dos critérios (v384). Quem
+       decide é contextoAgrupar; cartão de mês/dia não
+       entra, porque não marca manual nem a marca do
+       "Selecionar tudo". */
     botaoAcao("group-top",
-      manualTotal > 0 && diasAgrupaveis(area).length > 0,
+      diasAgrupaveis(area).length > 0,
       botaoRoxo("Agrupar", function () {
         groupSelectedDays(area);
       }),
@@ -16341,6 +16597,7 @@ var ConciliacaoExcel = (function () {
           selectedDays[area] = {};
           selectedEntries[area] = {};
           manualEntries[area] = {};
+          agruparSelecionarTudo[area] = false;
           schedule();
         });
         return btn;
@@ -16437,6 +16694,9 @@ var ConciliacaoExcel = (function () {
         delete selectedDays[area][iso];
       }
     } else if (tipo === "dia") {
+      /* Cartão do dia não mostra o Agrupar (v384): mexer
+         nele apaga a marca do "Selecionar tudo". */
+      agruparSelecionarTudo[area] = false;
       var diaIso = valor;
       var marcarDia = acao === "marcar" ? true
         : acao === "desmarcar" ? false
@@ -16449,6 +16709,9 @@ var ConciliacaoExcel = (function () {
         delete selectedEntries[area][diaIso];
       }
     } else if (tipo === "mes") {
+      /* Cartão do mês não mostra o Agrupar (v384): mexer
+         nele apaga a marca do "Selecionar tudo". */
+      agruparSelecionarTudo[area] = false;
       var ctx = filteredNow(area);
       if (!ctx) return;
       var dias = ctx.filtered.filter(function (d) {
@@ -18836,8 +19099,29 @@ var ConciliacaoExcel = (function () {
        seleção fora da regra nem abre janela. */
     var ctx = contextoAgrupar(area);
     if (!ctx) {
-      toast("Agrupe só lançamentos sem par do mesmo dia, ou " +
-        "um sem par com o agrupamento dele.", true);
+      toast("Confira a seleção: agrupar é no mesmo dia, " +
+        "sem par, ou juntando dois agrupamentos.", true);
+      return;
+    }
+    if (ctx.fusao) {
+      /* Juntar dois agrupamentos (v384): mostra os totais
+         que viram um só em cada lado. Com par, o outro lado
+         também se junta, e a janelinha diz isso antes de
+         confirmar. Cancelar mantém a seleção. */
+      var linhasFusao = ctx.fusao.lados.map(function (lado) {
+        return (lado.side === "santander"
+            ? "Santander" : "ACESS") + ": " +
+          fmtSomar(lado.antes[0]) + " e " +
+          fmtSomar(lado.antes[1]) + " viram " +
+          fmtSomar(lado.depois) + ".";
+      });
+      if (ctx.fusao.lados.length > 1)
+        linhasFusao.push("O outro lado também se junta, " +
+          "para o par continuar fechando.");
+      trocarModal("Agrupar lançamentos?", linhasFusao,
+        "Agrupar", function () {
+          groupSelected(area, ctx);
+        }, true, "agrupar-box");
       return;
     }
     if (ctx.inclusao) {
@@ -18880,7 +19164,55 @@ var ConciliacaoExcel = (function () {
       var made = [], skipped = 0;
       var gruposExistentes = groups.slice();
       var chavesGrupoLimpar = [];
-      if (ctx.inclusao) {
+      if (ctx.fusao) {
+        /* Juntar dois agrupamentos (v384): em cada lado um
+           agrupamento fica com todos os lançamentos e o
+           outro sai; outro lado com dois soltos cria o
+           agrupamento dele. Nenhum lançamento é apagado. */
+        var removerFusao = {};
+        ctx.fusao.lados.forEach(function (lado) {
+          (lado.removerIds || []).forEach(function (id) {
+            removerFusao[String(id)] = true;
+            chavesGrupoLimpar.push("grupo-" + id);
+          });
+          if (lado.manterId != null)
+            chavesGrupoLimpar.push("grupo-" + lado.manterId);
+        });
+        groups = groups.filter(function (g) {
+          return !(g.reconciliationId === rec.id &&
+            removerFusao[String(g.id)]);
+        });
+        ctx.fusao.lados.forEach(function (lado) {
+          if (lado.manterId != null) {
+            var alvoFusao = groups.filter(function (g) {
+              return String(g.id) ===
+                  String(lado.manterId) &&
+                g.reconciliationId === rec.id;
+            })[0];
+            if (!alvoFusao) return;
+            alvoFusao.entryIds = lado.entryIds.slice();
+            made.push({ grupo: alvoFusao, entraram: 0,
+              fusaoTipo: lado.tipo });
+          } else {
+            var novoIdFusao;
+            do {
+              novoIdFusao = Date.now() + "-" + rec.id + "-" +
+                iso + "-" + lado.side + "-" +
+                (++contadorAgrupar) + "-" +
+                Math.floor(Math.random() * 1000000);
+            } while (groups.some(function (g) {
+              return String(g.id) === novoIdFusao;
+            }));
+            var gFusao = { id: novoIdFusao,
+              reconciliationId: rec.id, side: lado.side,
+              date: iso, entryIds: lado.entryIds.slice() };
+            groups.push(gFusao);
+            made.push({ grupo: gFusao, entraram: 0,
+              fusaoTipo: lado.tipo });
+          }
+        });
+        if (made.length !== ctx.fusao.lados.length) return;
+      } else if (ctx.inclusao) {
         var alvo = groups.filter(function (g) {
           return g.id === ctx.inclusao.grupo.id &&
             g.reconciliationId === rec.id;
@@ -19023,6 +19355,14 @@ var ConciliacaoExcel = (function () {
           return a + byId[id].amountCents;
         }, 0);
         var lado = g.side === "santander" ? "Santander" : "ACESS";
+        if (m.fusaoTipo === "juntar-grupos")
+          return lado + ": agrupamentos juntados, agora " +
+            g.entryIds.length + " lançamentos em " +
+            ConciliacaoExcel.fmtBR(sum) + ".";
+        if (m.fusaoTipo === "incluir-no-grupo")
+          return lado + ": lançamento incluído no " +
+            "agrupamento, agora " + g.entryIds.length +
+            " em " + ConciliacaoExcel.fmtBR(sum) + ".";
         if (m.entraram)
           return lado + ": " + m.entraram +
             " lançamento(s) incluído(s) no agrupamento, agora " +
@@ -19088,6 +19428,7 @@ var ConciliacaoExcel = (function () {
         selectedDays = { conta: {}, invest: {} };
         selectedEntries = { conta: {}, invest: {} };
         manualEntries = { conta: {}, invest: {} };
+        agruparSelecionarTudo = { conta: false, invest: false };
       }
       lastRecKey = rk;
       if (lastPruneKey !== recCacheKey) {
