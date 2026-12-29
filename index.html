@@ -5860,7 +5860,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v378-2026-12-29";
+  var APOLLIS_VERSAO = "v379-2026-12-29";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -27957,15 +27957,17 @@ body main section[aria-label="Área CONTAMAX"]
    de alimentar e exportação). */
 </style>
 <style>
-/* v378 (pedido dele): "?" ao lado do Alimentar do Santander
-   ContaMax. Abre a janela "Guia", só com o texto conectado
-   que ele aprovou, explicando aplicação, resgate, saldos,
-   bloqueio e transf. jud. Os nomes das colunas aparecem
-   destacados com preenchimento atrás da palavra, com a
-   letra na cor normal do texto. A lista antiga de nomes
-   saiu de vez, com os itens expansíveis e as setas. Só na
-   sub-aba Santander, junto do Alimentar (some e aparece
-   com ele). */
+/* v379 (pedido dele): "?" ao lado do Alimentar do Santander
+   ContaMax. Abre a janela "Guia", só com o texto que ele
+   aprovou. Os nomes das colunas aparecem destacados com
+   preenchimento atrás da palavra, letra na cor normal do
+   texto e sublinhado. Clicar ou apertar na palavra abre uma
+   caixinha pequena só com o texto de como se obtém aquele
+   valor; passar o mouse não abre nada. A caixinha só existe
+   enquanto aberta: nasce no clique e sai de vez ao fechar
+   (clicar fora, no × ou de novo na palavra). O texto antigo
+   do Guia saiu de vez. Só na sub-aba Santander, junto do
+   Alimentar (some e aparece com ele). */
 .feed-wrap[data-feed-area="invest"]{display:inline-flex;
   align-items:center;gap:6px}.ajuda-guia-btn{flex:none;
   width:32px;height:32px;min-height:0;padding:0;
@@ -28001,23 +28003,66 @@ body main section[aria-label="Área CONTAMAX"]
 .ajuda-guia-texto p{margin:0 0 10px;
   font-size:14px;line-height:1.55;color:var(--text)}
 .ajuda-guia-texto p:last-child{margin-bottom:0}
-.ajuda-guia-texto mark{background:var(--comp-soft);
-  color:inherit;font-weight:700;padding:0 3px;
-  border-radius:4px;
+.ajuda-guia-palavra{display:inline;margin:0;padding:0 3px;
+  border:0;border-radius:4px;background:var(--comp-soft);
+  color:inherit;font:inherit;font-weight:700;min-height:0;
+  text-decoration:underline;text-decoration-thickness:1px;
+  text-underline-offset:2px;cursor:pointer;
+  -webkit-appearance:none;appearance:none;
   -webkit-box-decoration-break:clone;
   box-decoration-break:clone}
+.ajuda-guia-palavra[aria-expanded="true"]{
+  text-decoration-thickness:2px}
+.ajuda-guia-palavra:focus-visible{outline:2px solid
+  var(--comp);outline-offset:1px}
+.ajuda-guia-caixa{position:fixed;z-index:10061;
+  width:min(300px,calc(100vw - 16px));
+  max-height:calc(100dvh - 16px);overflow-y:auto;
+  box-sizing:border-box;padding:10px 34px 10px 12px;
+  border:1px solid var(--border);border-radius:12px;
+  background:var(--surface);color:var(--text);
+  font-size:13px;line-height:1.5;box-shadow:0 14px 40px
+  color-mix(in srgb,var(--sombra,#000) 35%,transparent)}
+.ajuda-guia-caixa-fechar{position:absolute;top:6px;
+  right:6px;width:24px;height:24px;min-height:0;padding:0;
+  border:1px solid var(--border);border-radius:999px;
+  background:var(--surface);color:var(--dim);font:inherit;
+  font-size:13px;font-weight:700;line-height:1;
+  cursor:pointer}
 </style>
 <script>
 (function () {
   "use strict";
   var PARAGRAFOS = [
-    "A aplicação corresponde ao ingresso de recursos, e o resgate, à sua retirada. Em cada dia ocorre apenas uma dessas movimentações.",
-    "O saldo principal representa exclusivamente o capital aplicado, sem rendimentos, e corresponde ao saldo principal do dia anterior acrescido da aplicação do dia, ou reduzido do princ. resg. do dia.",
-    "O rendimento acumulado e ainda não resgatado é apresentado como rend. bruto, antes da tributação, e rend. líq., após a tributação. O saldo bruto resulta da soma do saldo principal com o rend. bruto. Deduzidas a prov. IOF e a prov. IRRF, correspondentes aos tributos incidentes em eventual resgate integral, obtém-se o saldo líquido.",
-    "No resgate, o princ. resg. corresponde à parcela do capital retirada, e o rend. pago bruto, ao rendimento pago antes da tributação. A soma de ambos constitui o bruto resg. Deduzidos o IOF retido e o IR retido, obtém-se o líq. resg., valor creditado em conta e conciliado com o ACESS. O rendimento após a tributação corresponde ao rend. pago líq. O IOF incide apenas nos primeiros 30 dias da aplicação; posteriormente, incide somente o IR.",
-    "O saldo disponível corresponde ao saldo líquido deduzido do bloq. princ. e do bloq. juros, parcelas bloqueadas por determinação judicial. Na ausência de bloqueio, os saldos disponível e líquido são equivalentes.",
-    "A transf. jud. corresponde à transferência decorrente de ordem judicial, informada diretamente no extrato."
+    "A aplicação corresponde à inserção de valores monetários provenientes da conta corrente, e o resgate, à retirada desses valores, com retorno à conta corrente. Em cada dia ocorre apenas uma dessas movimentações.",
+    "O saldo principal representa exclusivamente o capital aplicado, sem rendimentos.",
+    "O banco calcula o rendimento dia a dia sobre o capital aplicado, a partir do percentual anual previsto no contrato, proporcionalmente ao tempo de permanência de cada aplicação. Assim, quanto mais tempo o valor permanece aplicado, maior o rendimento acumulado. Esse rendimento acumulado e ainda não resgatado é apresentado como rend. bruto, antes da tributação, e rend. líq., após a tributação. O saldo bruto reúne o capital e o rendimento antes da tributação. Deduzidas a prov. IOF e a prov. IRRF, obtém-se o saldo líquido.",
+    "No resgate, o princ. resg. corresponde à parcela do capital retirada, e o rend. pago bruto, à parcela do rendimento acumulado correspondente a esse capital, antes da tributação. A soma de ambos constitui o bruto resg. Deduzidos o IOF retido e o IR retido, obtém-se o líq. resg., valor creditado em conta e conciliado com o ACESS. O rendimento após a tributação corresponde ao rend. pago líq.",
+    "O saldo disponível corresponde ao saldo líquido deduzido do bloq. princ. e do bloq. juros, parcelas do capital e do rendimento bloqueadas por determinação judicial. Na ausência de bloqueio, os saldos disponível e líquido são equivalentes.",
+    "A transf. jud. corresponde à transferência decorrente de ordem judicial, pela qual o valor deixa a aplicação sem constituir resgate do titular."
   ];
+  var OBTEM = {
+    "aplicação": "Obtém-se a partir do valor informado no extrato, proveniente da conta corrente.",
+    "resgate": "Obtém-se a partir do líq. resg. informado no extrato, creditado na conta corrente.",
+    "saldo principal": "Obtém-se a partir do saldo principal do dia anterior, acrescido da aplicação do dia, se houver, ou deduzido do princ. resg. do dia, se houver. Não havendo aplicação nem resgate, permanece igual ao saldo principal do dia anterior.",
+    "rend. bruto": "Obtém-se a partir do saldo bruto deduzido do saldo principal. O valor exato é calculado pelo banco, dia a dia, sobre o capital aplicado, conforme o percentual anual previsto no contrato e o tempo de permanência de cada aplicação, e informado no extrato.",
+    "rend. líq.": "Obtém-se a partir do saldo líquido deduzido do saldo principal, ou do rend. bruto deduzido da prov. IOF e da prov. IRRF.",
+    "saldo bruto": "Obtém-se a partir do saldo principal acrescido do rend. bruto.",
+    "prov. iof": "Obtém-se a partir da estimativa do IOF sobre o rend. bruto, apenas nos primeiros 30 dias da aplicação. O valor exato é calculado pelo banco e informado no extrato, conforme o prazo de cada aplicação.",
+    "prov. irrf": "Obtém-se a partir da estimativa do IR sobre o rend. bruto, com alíquota conforme o prazo da aplicação. O valor exato é calculado pelo banco e informado no extrato.",
+    "saldo líquido": "Obtém-se a partir do saldo bruto deduzido da prov. IOF e da prov. IRRF, ou do saldo principal acrescido do rend. líq.",
+    "princ. resg.": "Obtém-se a partir do valor informado no extrato, conferido pela redução do saldo principal no dia do resgate.",
+    "rend. pago bruto": "Obtém-se a partir do bruto resg. deduzido do princ. resg. O valor exato é calculado pelo banco e informado no extrato, conforme as aplicações resgatadas e o prazo de cada uma.",
+    "bruto resg.": "Obtém-se a partir do princ. resg. acrescido do rend. pago bruto.",
+    "iof retido": "Obtém-se a partir do IOF incidente sobre o rend. pago bruto, apenas nos primeiros 30 dias da aplicação. O valor exato é calculado pelo banco e informado no extrato.",
+    "ir retido": "Obtém-se a partir do IR incidente sobre o rend. pago bruto, com alíquota conforme o prazo da aplicação. O valor exato é calculado pelo banco e informado no extrato.",
+    "líq. resg.": "Obtém-se a partir do bruto resg. deduzido do IOF retido e do IR retido, ou do princ. resg. acrescido do rend. pago líq.",
+    "rend. pago líq.": "Obtém-se a partir do rend. pago bruto deduzido do IOF retido e do IR retido.",
+    "saldo disponível": "Obtém-se a partir do saldo líquido deduzido do bloq. princ. e do bloq. juros.",
+    "bloq. princ.": "Obtém-se a partir do valor informado no extrato, decorrente de determinação judicial.",
+    "bloq. juros": "Obtém-se a partir do valor informado no extrato, decorrente de determinação judicial.",
+    "transf. jud.": "Obtém-se a partir do valor informado no extrato, decorrente de ordem judicial."
+  };
   var NOMES = [
     "rend. pago bruto",
     "rend. pago líq.",
@@ -28041,7 +28086,73 @@ body main section[aria-label="Área CONTAMAX"]
     "resgate"
   ];
 
-  function destacar(p, paragrafo) {
+  function fecharCaixa(ctx) {
+    if (!ctx.caixa) return;
+    ctx.caixa.remove();
+    ctx.caixa = null;
+    if (ctx.palavra)
+      ctx.palavra.setAttribute("aria-expanded", "false");
+    ctx.palavra = null;
+    ctx.janela.removeEventListener("scroll",
+      ctx._reposicionar);
+    window.removeEventListener("resize", ctx._reposicionar);
+  }
+
+  function posicionarCaixa(ctx) {
+    if (!ctx.caixa || !ctx.palavra) return;
+    var palavra = ctx.palavra.getBoundingClientRect();
+    var janela = ctx.janela.getBoundingClientRect();
+    if (palavra.bottom < janela.top ||
+        palavra.top > janela.bottom) {
+      fecharCaixa(ctx);
+      return;
+    }
+    var largura = ctx.caixa.offsetWidth;
+    var altura = ctx.caixa.offsetHeight;
+    var esquerda = Math.max(8, Math.min(palavra.left,
+      window.innerWidth - largura - 8));
+    var topo = palavra.bottom + 6;
+    if (topo + altura > window.innerHeight - 8)
+      topo = palavra.top - altura - 6;
+    if (topo < 8) topo = 8;
+    ctx.caixa.style.left = esquerda + "px";
+    ctx.caixa.style.top = topo + "px";
+  }
+
+  function abrirCaixa(ctx, palavra, textoObtem) {
+    fecharCaixa(ctx);
+    var caixa = document.createElement("div");
+    caixa.className = "ajuda-guia-caixa";
+    caixa.setAttribute("role", "dialog");
+    caixa.setAttribute("aria-label", palavra.textContent);
+    var texto = document.createElement("span");
+    texto.textContent = textoObtem;
+    var fechar = document.createElement("button");
+    fechar.type = "button";
+    fechar.className = "ajuda-guia-caixa-fechar";
+    fechar.setAttribute("aria-label", "Fechar");
+    fechar.textContent = "×";
+    fechar.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      fecharCaixa(ctx);
+      palavra.focus();
+    });
+    caixa.appendChild(texto);
+    caixa.appendChild(fechar);
+    caixa.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+    });
+    ctx.fundo.appendChild(caixa);
+    ctx.caixa = caixa;
+    ctx.palavra = palavra;
+    palavra.setAttribute("aria-expanded", "true");
+    posicionarCaixa(ctx);
+    ctx.janela.addEventListener("scroll",
+      ctx._reposicionar, { passive: true });
+    window.addEventListener("resize", ctx._reposicionar);
+  }
+
+  function destacar(ctx, p, paragrafo) {
     var padrao = new RegExp("(" + NOMES.map(function (nome) {
       return nome.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }).join("|") + ")", "gi");
@@ -28051,9 +28162,21 @@ body main section[aria-label="Área CONTAMAX"]
       if (achado.index > ultimo)
         p.appendChild(document.createTextNode(
           paragrafo.slice(ultimo, achado.index)));
-      var marca = document.createElement("mark");
-      marca.textContent = achado[0];
-      p.appendChild(marca);
+      var palavra = document.createElement("button");
+      palavra.type = "button";
+      palavra.className = "ajuda-guia-palavra";
+      palavra.textContent = achado[0];
+      palavra.setAttribute("aria-expanded", "false");
+      (function (palavra, chave) {
+        palavra.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          if (ctx.caixa && ctx.palavra === palavra)
+            fecharCaixa(ctx);
+          else
+            abrirCaixa(ctx, palavra, OBTEM[chave]);
+        });
+      })(palavra, achado[0].toLowerCase());
+      p.appendChild(palavra);
       ultimo = achado.index + achado[0].length;
     }
     if (ultimo < paragrafo.length)
@@ -28061,15 +28184,18 @@ body main section[aria-label="Área CONTAMAX"]
         paragrafo.slice(ultimo)));
   }
 
-  function fecharJanela(fundo, voltar) {
-    fundo.remove();
-    document.removeEventListener("keydown", fundo._esc, true);
+  var atual = null;
+
+  function fecharJanela(ctx, voltar) {
+    fecharCaixa(ctx);
+    if (atual === ctx) atual = null;
+    ctx.fundo.remove();
+    document.removeEventListener("keydown", ctx._esc, true);
     if (voltar && voltar.isConnected) voltar.focus();
   }
 
   function abrirJanela(btn) {
-    var antiga = document.querySelector(".ajuda-guia-fundo");
-    if (antiga) antiga.remove();
+    if (atual) fecharJanela(atual, null);
     var fundo = document.createElement("div");
     fundo.className = "ajuda-guia-fundo";
     var janela = document.createElement("div");
@@ -28077,6 +28203,9 @@ body main section[aria-label="Área CONTAMAX"]
     janela.setAttribute("role", "dialog");
     janela.setAttribute("aria-modal", "true");
     janela.setAttribute("aria-label", "Guia");
+    var ctx = { fundo: fundo, janela: janela,
+      caixa: null, palavra: null };
+    ctx._reposicionar = function () { posicionarCaixa(ctx); };
     var cab = document.createElement("div");
     cab.className = "ajuda-guia-cab";
     var titulo = document.createElement("h3");
@@ -28087,7 +28216,7 @@ body main section[aria-label="Área CONTAMAX"]
     fechar.setAttribute("aria-label", "Fechar");
     fechar.textContent = "×";
     fechar.addEventListener("click", function () {
-      fecharJanela(fundo, btn);
+      fecharJanela(ctx, btn);
     });
     cab.appendChild(titulo);
     cab.appendChild(fechar);
@@ -28096,21 +28225,25 @@ body main section[aria-label="Área CONTAMAX"]
     texto.className = "ajuda-guia-texto";
     PARAGRAFOS.forEach(function (paragrafo) {
       var p = document.createElement("p");
-      destacar(p, paragrafo);
+      destacar(ctx, p, paragrafo);
       texto.appendChild(p);
     });
     janela.appendChild(texto);
     fundo.appendChild(janela);
-    fundo.addEventListener("click", function (ev) {
-      if (ev.target === fundo) fecharJanela(fundo, btn);
+    janela.addEventListener("click", function () {
+      fecharCaixa(ctx);
     });
-    fundo._esc = function (ev) {
-      if (ev.key === "Escape") {
-        ev.stopPropagation();
-        fecharJanela(fundo, btn);
-      }
+    fundo.addEventListener("click", function (ev) {
+      if (ev.target === fundo) fecharJanela(ctx, btn);
+    });
+    ctx._esc = function (ev) {
+      if (ev.key !== "Escape") return;
+      ev.stopPropagation();
+      if (ctx.caixa) fecharCaixa(ctx);
+      else fecharJanela(ctx, btn);
     };
-    document.addEventListener("keydown", fundo._esc, true);
+    document.addEventListener("keydown", ctx._esc, true);
+    atual = ctx;
     document.body.appendChild(fundo);
     fechar.focus();
   }
