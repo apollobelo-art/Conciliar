@@ -5860,7 +5860,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v377-2026-12-28";
+  var APOLLIS_VERSAO = "v378-2026-12-29";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -19587,13 +19587,13 @@ var ConciliacaoExcel = (function () {
       '<span class="feed-plus">' + icon("plusSmall", 13, 2.6) + "</span>Alimentar" +
       '<span class="feed-chev">' + icon("chev", 14, 2.4) + "</span></button>" +
       (area.key === "invest"
-        ? '<button type="button" class="ajuda-colunas-btn" aria-label="O que é cada coluna do Santander">?</button>'
+        ? '<button type="button" class="ajuda-guia-btn" aria-label="Guia">?</button>'
         : "");
-    var ajudaBtn = wrap.querySelector(".ajuda-colunas-btn");
+    var ajudaBtn = wrap.querySelector(".ajuda-guia-btn");
     if (ajudaBtn) ajudaBtn.addEventListener("click", function (ev) {
       ev.stopPropagation();
-      if (window.__apollisAjudaColunas)
-        window.__apollisAjudaColunas(ajudaBtn);
+      if (window.__apollisAjudaGuia)
+        window.__apollisAjudaGuia(ajudaBtn);
     });
     wrapRegistry[area.key] = wrap;
     return wrap;
@@ -27957,133 +27957,109 @@ body main section[aria-label="Área CONTAMAX"]
    de alimentar e exportação). */
 </style>
 <style>
-/* v317 (pedido dele): "?" ao lado do Alimentar do Santander
-   ContaMax. Abre uma janela com a lista dos nomes das
-   colunas, um embaixo do outro, sem colunas dentro da
-   janela; apertar num nome abre embaixo dele a explicação
-   curta do que forma aquilo. Só na sub-aba Santander, junto
-   do Alimentar (some e aparece com ele). */
+/* v378 (pedido dele): "?" ao lado do Alimentar do Santander
+   ContaMax. Abre a janela "Guia", só com o texto conectado
+   que ele aprovou, explicando aplicação, resgate, saldos,
+   bloqueio e transf. jud. Os nomes das colunas aparecem
+   destacados com preenchimento atrás da palavra, com a
+   letra na cor normal do texto. A lista antiga de nomes
+   saiu de vez, com os itens expansíveis e as setas. Só na
+   sub-aba Santander, junto do Alimentar (some e aparece
+   com ele). */
 .feed-wrap[data-feed-area="invest"]{display:inline-flex;
-  align-items:center;gap:6px}.ajuda-colunas-btn{flex:none;
+  align-items:center;gap:6px}.ajuda-guia-btn{flex:none;
   width:32px;height:32px;min-height:0;padding:0;
   border:1px solid var(--border);border-radius:999px;
   background:var(--surface);color:var(--comp);
   font:inherit;font-size:15px;font-weight:800;line-height:1;
   cursor:pointer;box-shadow:0 1px 2px
   color-mix(in srgb,var(--sombra,#000) 7%,transparent)}
-.ajuda-colunas-btn:hover{border-color:var(--comp)}
-.ajuda-colunas-btn:focus-visible{outline:2px solid var(--comp);
-  outline-offset:2px}.ajuda-colunas-fundo{position:fixed;
+.ajuda-guia-btn:hover{border-color:var(--comp)}
+.ajuda-guia-btn:focus-visible{outline:2px solid var(--comp);
+  outline-offset:2px}.ajuda-guia-fundo{position:fixed;
   inset:0;z-index:10060;display:flex;align-items:center;
   justify-content:center;padding:16px;
   padding-bottom:max(16px,calc(12px +
   max(env(safe-area-inset-bottom,0px),
   var(--bottom-padding,0px))));
   background:color-mix(in srgb,var(--veu,#0a121c) 45%,
-  transparent);box-sizing:border-box}.ajuda-colunas-janela{
+  transparent);box-sizing:border-box}.ajuda-guia-janela{
   width:min(360px,100%);max-height:min(86dvh,720px);
   overflow-y:auto;overflow-x:hidden;box-sizing:border-box;
   padding:14px;border:1px solid var(--border);
   border-radius:16px;background:var(--surface);
   color:var(--text);box-shadow:0 18px 50px
   color-mix(in srgb,var(--sombra,#000) 35%,transparent)}
-.ajuda-colunas-cab{display:flex;align-items:center;gap:8px;
-  margin-bottom:8px}.ajuda-colunas-cab h3{margin:0;flex:1;
+.ajuda-guia-cab{display:flex;align-items:center;gap:8px;
+  margin-bottom:8px}.ajuda-guia-cab h3{margin:0;flex:1;
   min-width:0;font-size:15px;font-weight:800}
-.ajuda-colunas-fechar{flex:none;width:30px;height:30px;
+.ajuda-guia-fechar{flex:none;width:30px;height:30px;
   min-height:0;padding:0;border:1px solid var(--border);
   border-radius:999px;background:var(--surface);
   color:var(--dim);font:inherit;font-size:14px;
   font-weight:700;line-height:1;cursor:pointer}
-.ajuda-colunas-lista{display:grid;gap:4px}
-.ajuda-colunas-item{border:1px solid var(--border);
-  border-radius:10px;overflow:hidden}
-.ajuda-colunas-nome{display:flex;align-items:center;gap:8px;
-  width:100%;min-height:40px;padding:8px 10px;border:0;
-  background:var(--surface);color:var(--text);font:inherit;
-  font-size:14px;font-weight:700;text-align:left;
-  cursor:pointer;box-sizing:border-box}
-.ajuda-colunas-nome span:first-child{flex:1;min-width:0}
-.ajuda-colunas-seta{flex:none;margin-left:auto;
-  text-align:right;color:var(--dim);
-  font-size:12px;transition:transform .14s ease}
-.ajuda-colunas-nome[aria-expanded="true"]{
-  background:var(--comp-soft);color:var(--comp)}
-.ajuda-colunas-nome[aria-expanded="true"]
-  .ajuda-colunas-seta{transform:rotate(180deg)}
-.ajuda-colunas-texto{padding:8px 10px 10px;
-  font-size:13px;line-height:1.45;color:var(--dim)}
-.ajuda-colunas-item.aberto .ajuda-colunas-texto{
-  display:block}
-@media (prefers-reduced-motion:reduce){
-  .ajuda-colunas-seta{transition:none}}
+.ajuda-guia-texto p{margin:0 0 10px;
+  font-size:14px;line-height:1.55;color:var(--text)}
+.ajuda-guia-texto p:last-child{margin-bottom:0}
+.ajuda-guia-texto mark{background:var(--comp-soft);
+  color:inherit;font-weight:700;padding:0 3px;
+  border-radius:4px;
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone}
 </style>
 <script>
 (function () {
   "use strict";
-  var COLUNAS = [
-    ["Aplicação",
-      "Dinheiro que entrou na aplicação no dia. " +
-      "Vem do extrato: é o quanto o saldo principal " +
-      "subiu desde o dia anterior."],
-    ["Princ. resg.",
-      "Parte do resgate que é só o dinheiro " +
-      "aplicado, sem rendimento. Cálculo: " +
-      "bruto resg. − rend. pago bruto."],
-    ["Rend. pago bruto",
-      "Rendimento que veio no resgate, antes de " +
-      "IOF e IR. Cálculo: bruto resg. − " +
-      "princ. resg."],
-    ["Bruto resg.",
-      "Resgate inteiro, antes de IOF e IR. " +
-      "Cálculo: princ. resg. + rend. pago bruto."],
-    ["IOF retido",
-      "IOF descontado do resgate. Vem do extrato; " +
-      "conferindo: bruto resg. − líq. resg. " +
-      "− IR retido."],
-    ["IR retido",
-      "IR descontado do resgate. Vem do extrato; " +
-      "conferindo: bruto resg. − líq. resg. " +
-      "− IOF retido."],
-    ["Rend. pago líq.",
-      "Rendimento líquido que veio no resgate. " +
-      "Cálculo: rend. pago bruto − IOF retido " +
-      "− IR retido."],
-    ["Líq. resg.",
-      "O que volta para a conta. Cálculo: " +
-      "bruto resg. − IOF retido − IR retido."],
-    ["Rend. líq.",
-      "Rendimento que ainda está na aplicação, " +
-      "já sem IOF e IR. Cálculo: saldo líquido " +
-      "− saldo principal."],
-    ["Rend. bruto",
-      "Rendimento que ainda está na aplicação, " +
-      "antes de IOF e IR. Cálculo: saldo bruto " +
-      "− saldo principal."],
-    ["Transf. jud.",
-      "Valor transferido por ordem da Justiça " +
-      "no dia. Vem pronto do extrato, sem cálculo."],
-    ["Saldo principal",
-      "Saldo principal do dia anterior, somando a " +
-      "aplicação do dia ou tirando o princ. resg. " +
-      "do dia. Sem rendimento."],
-    ["Saldo bruto",
-      "Principal mais o rendimento que ainda está " +
-      "na aplicação, antes de IOF e IR. Cálculo: " +
-      "saldo principal + rend. bruto."],
-    ["Prov. IOF",
-      "IOF se resgatasse tudo hoje. Vem do " +
-      "extrato; conferindo: saldo bruto − " +
-      "saldo líquido − prov. IRRF."],
-    ["Prov. IRRF",
-      "IR se resgatasse tudo hoje. Vem do " +
-      "extrato; conferindo: saldo bruto − " +
-      "saldo líquido − prov. IOF."],
-    ["Saldo líquido",
-      "O que sobra depois das provisões. " +
-      "Cálculo: saldo bruto − prov. IOF " +
-      "− prov. IRRF."]
+  var PARAGRAFOS = [
+    "A aplicação corresponde ao ingresso de recursos, e o resgate, à sua retirada. Em cada dia ocorre apenas uma dessas movimentações.",
+    "O saldo principal representa exclusivamente o capital aplicado, sem rendimentos, e corresponde ao saldo principal do dia anterior acrescido da aplicação do dia, ou reduzido do princ. resg. do dia.",
+    "O rendimento acumulado e ainda não resgatado é apresentado como rend. bruto, antes da tributação, e rend. líq., após a tributação. O saldo bruto resulta da soma do saldo principal com o rend. bruto. Deduzidas a prov. IOF e a prov. IRRF, correspondentes aos tributos incidentes em eventual resgate integral, obtém-se o saldo líquido.",
+    "No resgate, o princ. resg. corresponde à parcela do capital retirada, e o rend. pago bruto, ao rendimento pago antes da tributação. A soma de ambos constitui o bruto resg. Deduzidos o IOF retido e o IR retido, obtém-se o líq. resg., valor creditado em conta e conciliado com o ACESS. O rendimento após a tributação corresponde ao rend. pago líq. O IOF incide apenas nos primeiros 30 dias da aplicação; posteriormente, incide somente o IR.",
+    "O saldo disponível corresponde ao saldo líquido deduzido do bloq. princ. e do bloq. juros, parcelas bloqueadas por determinação judicial. Na ausência de bloqueio, os saldos disponível e líquido são equivalentes.",
+    "A transf. jud. corresponde à transferência decorrente de ordem judicial, informada diretamente no extrato."
   ];
+  var NOMES = [
+    "rend. pago bruto",
+    "rend. pago líq.",
+    "saldo disponível",
+    "saldo principal",
+    "saldo líquido",
+    "saldo bruto",
+    "princ. resg.",
+    "bruto resg.",
+    "líq. resg.",
+    "rend. bruto",
+    "rend. líq.",
+    "prov. IRRF",
+    "prov. IOF",
+    "IOF retido",
+    "IR retido",
+    "bloq. princ.",
+    "bloq. juros",
+    "transf. jud.",
+    "aplicação",
+    "resgate"
+  ];
+
+  function destacar(p, paragrafo) {
+    var padrao = new RegExp("(" + NOMES.map(function (nome) {
+      return nome.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }).join("|") + ")", "gi");
+    var ultimo = 0;
+    var achado;
+    while ((achado = padrao.exec(paragrafo)) !== null) {
+      if (achado.index > ultimo)
+        p.appendChild(document.createTextNode(
+          paragrafo.slice(ultimo, achado.index)));
+      var marca = document.createElement("mark");
+      marca.textContent = achado[0];
+      p.appendChild(marca);
+      ultimo = achado.index + achado[0].length;
+    }
+    if (ultimo < paragrafo.length)
+      p.appendChild(document.createTextNode(
+        paragrafo.slice(ultimo)));
+  }
 
   function fecharJanela(fundo, voltar) {
     fundo.remove();
@@ -28092,22 +28068,22 @@ body main section[aria-label="Área CONTAMAX"]
   }
 
   function abrirJanela(btn) {
-    var antiga = document.querySelector(".ajuda-colunas-fundo");
+    var antiga = document.querySelector(".ajuda-guia-fundo");
     if (antiga) antiga.remove();
     var fundo = document.createElement("div");
-    fundo.className = "ajuda-colunas-fundo";
+    fundo.className = "ajuda-guia-fundo";
     var janela = document.createElement("div");
-    janela.className = "ajuda-colunas-janela";
+    janela.className = "ajuda-guia-janela";
     janela.setAttribute("role", "dialog");
     janela.setAttribute("aria-modal", "true");
-    janela.setAttribute("aria-label", "Colunas do Santander");
+    janela.setAttribute("aria-label", "Guia");
     var cab = document.createElement("div");
-    cab.className = "ajuda-colunas-cab";
+    cab.className = "ajuda-guia-cab";
     var titulo = document.createElement("h3");
-    titulo.textContent = "Colunas do Santander";
+    titulo.textContent = "Guia";
     var fechar = document.createElement("button");
     fechar.type = "button";
-    fechar.className = "ajuda-colunas-fechar";
+    fechar.className = "ajuda-guia-fechar";
     fechar.setAttribute("aria-label", "Fechar");
     fechar.textContent = "×";
     fechar.addEventListener("click", function () {
@@ -28116,46 +28092,14 @@ body main section[aria-label="Área CONTAMAX"]
     cab.appendChild(titulo);
     cab.appendChild(fechar);
     janela.appendChild(cab);
-    var lista = document.createElement("div");
-    lista.className = "ajuda-colunas-lista";
-    COLUNAS.forEach(function (coluna) {
-      var item = document.createElement("div");
-      item.className = "ajuda-colunas-item";
-      var nome = document.createElement("button");
-      nome.type = "button";
-      nome.className = "ajuda-colunas-nome";
-      nome.setAttribute("aria-expanded", "false");
-      var rotulo = document.createElement("span");
-      rotulo.textContent = coluna[0];
-      var seta = document.createElement("span");
-      seta.className = "ajuda-colunas-seta";
-      seta.setAttribute("aria-hidden", "true");
-      seta.textContent = "▾";
-      nome.appendChild(rotulo);
-      nome.appendChild(seta);
-      nome.addEventListener("click", function () {
-        var abrir = !item.classList.contains("aberto");
-        lista.querySelectorAll(".ajuda-colunas-item.aberto")
-          .forEach(function (outro) {
-            outro.classList.remove("aberto");
-            outro.querySelector(".ajuda-colunas-nome")
-              .setAttribute("aria-expanded", "false");
-            var t = outro.querySelector(".ajuda-colunas-texto");
-            if (t) t.remove();
-          });
-        if (abrir) {
-          item.classList.add("aberto");
-          nome.setAttribute("aria-expanded", "true");
-          var texto = document.createElement("div");
-          texto.className = "ajuda-colunas-texto";
-          texto.textContent = coluna[1];
-          item.appendChild(texto);
-        }
-      });
-      item.appendChild(nome);
-      lista.appendChild(item);
+    var texto = document.createElement("div");
+    texto.className = "ajuda-guia-texto";
+    PARAGRAFOS.forEach(function (paragrafo) {
+      var p = document.createElement("p");
+      destacar(p, paragrafo);
+      texto.appendChild(p);
     });
-    janela.appendChild(lista);
+    janela.appendChild(texto);
     fundo.appendChild(janela);
     fundo.addEventListener("click", function (ev) {
       if (ev.target === fundo) fecharJanela(fundo, btn);
@@ -28173,7 +28117,7 @@ body main section[aria-label="Área CONTAMAX"]
 
   /* v366: o "?" nasce junto do ＋ Alimentar do Santander
      ContaMax (buildMenu); aqui só fica a janela. */
-  window.__apollisAjudaColunas = abrirJanela;
+  window.__apollisAjudaGuia = abrirJanela;
 })();
 </script>
 <style>
