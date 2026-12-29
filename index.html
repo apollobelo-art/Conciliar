@@ -5860,7 +5860,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      (v131 a v133 e as entregas do menu/caminho/Ocultos
      saíram sem trocar a versão, parada em v130: por isso a
      atualização caía na lupa. v137 retoma a troca.) */
-  var APOLLIS_VERSAO = "v376-2026-12-28";
+  var APOLLIS_VERSAO = "v377-2026-12-28";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -6603,9 +6603,20 @@ function corrigirSinalAcessContaMax(e){
    conta criada ou duplicada nasce também nos outros anos,
    editar o nome edita nos outros anos e excluir exclui
    dos outros anos também. Ano novo que aparece recebe as
-   mesmas contas. A marca contasEmTodosAnosV337 no arquivo
-   de dados faz a completação das antigas uma vez só;
-   importar JSON antigo sem a marca completa de novo. */
+   mesmas contas.
+   v377 (AQUASALES 2025 sumida, ordem dele: nada escondido):
+   a completação não depende de marca de "já feito" nem
+   completa só o ano corrente. Em toda leitura dos dados
+   (abrir, importar e baixar da sincronização), depois do
+   reparo v350, ela confere todos os anos que já existem e
+   já entraram: mesma conta, mesma empresa, cópia vazia
+   onde falta. Assim, cópia vazia de ano passado que saiu
+   dos dados nasce de novo. Grupo que não existe mais em
+   ano nenhum não nasce; conta em "Outras contas" de
+   propósito (empresa guardada vazia) não é movida; e onde
+   a conta já existe sem empresa guardada, a trava v350
+   continua sem criar duplicada. A marca antiga sai dos
+   dados na leitura e não esconde comportamento nenhum. */
 /* v347: nenhuma empresa vem semeada no arquivo. As
    empresas são as guardadas neste aparelho (criadas por
    ele, vindas da sincronização ou do Importar dados);
@@ -7114,8 +7125,8 @@ function acompanharAjusteNaDataNova(rec,lanc,novaData){
    2025) nunca tiveram, porque antes a empresa delas vinha
    do padrão pelo nome e a v347 tirou as empresas semeadas
    e esse padrão sem gravar o mapa. Sem empresa guardada,
-   a alimentada caía em "Outras contas" e a completação do
-   ano corrente, a cada abertura, criava uma cópia vazia
+   a alimentada caía em "Outras contas" e a completação de
+   então, a cada abertura, criava uma cópia vazia
    dela dentro da empresa (7 cópias: 8 alimentadas em
    Outras + 5 da Administração + 1 do Condomínio + 1 da
    Aquasales = 15; a ADM 81 não ganhou cópia porque nenhum
@@ -7256,34 +7267,27 @@ function normalizarAnos(e,completar){
      antes. Se o aplicativo ficar anos sem abrir, os anos
      que já entraram nesse meio-tempo também nascem, para
      alimentar extrato deles continuar possível. */
-  let anosNovos=[];
   if(completar!==false&&anoCorrente>=2025){
     let maiorExistente=t.size?Math.max(...t):anoCorrente-1;
     let inicio=Math.max(2025,
       Math.min(maiorExistente+1,anoCorrente));
     if(anoCorrente-inicio>10)inicio=anoCorrente;
     for(let ano=inicio;ano<=anoCorrente;ano++)
-      if(!t.has(ano)){t.add(ano);anosNovos.push(ano)}
-    if(!t.has(anoCorrente)){
-      t.add(anoCorrente);
-      anosNovos.push(anoCorrente);
-    }
+      if(!t.has(ano))t.add(ano);
+    if(!t.has(anoCorrente))t.add(anoCorrente);
   }
   e.years=[...t].sort((a,n)=>a-n);
+  /* v377: a marca antiga de "já completou" sai dos dados e
+     não decide mais nada. */
+  delete e.contasEmTodosAnosV337;
   if(completar!==false){
     try{
+      /* Depois do reparo v350, completar todos os anos que
+         já existem e já entraram, em toda leitura: abrir,
+         importar e baixar da sincronização passam por aqui
+         ou pela mesma completação no Importar dados. */
       repararEmpresasContas(e);
-      if(!e.contasEmTodosAnosV337){
-        completarContasNosAnos(e);
-        e.contasEmTodosAnosV337=true;
-      }else if(anosNovos.length){
-        completarContasNosAnos(e,anosNovos);
-      }else if(anoCorrente>=2025){
-        /* O ano corrente pode ter vindo da sincronização ou
-           da importação sem as contas: completa só ele, sem
-           duplicar onde já tem. */
-        completarContasNosAnos(e,[anoCorrente]);
-      }
+      completarContasNosAnos(e);
     }catch(err){}
   }
   return e;
@@ -7551,7 +7555,7 @@ for(let n of t.reconciliations){let tocou=!1;for(let r of n.entries){if(ids.has(
    throw Error("Dia não encontrado. Atualize a página.");
  },async deleteInvestmentDays(e){let t=Fn(),a=new Set(e.ids),n=0;
   if(window.__apollisMemoriaAntesExcluir)
-    window.__apollisMemoriaAntesExcluir(t,a,"dias");for(let r of t.reconciliations){let s=r.investmentDays.length;if(r.investmentDays=r.investmentDays.filter((i)=>!a.has(i.id)),r.investmentDays.length!==s)n+=s-r.investmentDays.length,r.updatedAt=new Date().toISOString()}return nc(),{ok:!0,deleted:n}},/* v210: duplicar com edição — e.day traz os valores da janela e vale só para o novo dia; o original não é tocado. */async duplicateInvestmentDay(e){let t=Fn(),a=Ws(t,e.reconciliationId),n=a.investmentDays.find((s)=>s.id===e.id);if(!n)throw Error("Dia não encontrado. Atualize a página.");let r={...vf(n),...(e.day?vf(e.day):{}),id:t.nextInvestmentId++};delete r.unlocked;a.investmentDays.push(r);return Qi(a),{day:r}},async clearInvestment(e){let t=Fn(),a=Ws(t,e.reconciliationId);if(window.__apollisMemoriaAntesExcluir)window.__apollisMemoriaAntesExcluir(t,null,"dias");return a.investmentDays=[],Qi(a),{ok:!0}},async importInvestmentDays(e){let t=Fn(),a=Ws(t,e.reconciliationId);if(e.days.length===0)throw Error("Nenhum dia para importar.");if(e.days.length>20000)throw Error("Importação muito grande: importe no máximo 20.000 dias por vez.");let n=new Map;for(let r of e.days)n.set(r.date,r);for(let r of n.values()){let s=a.investmentDays.find((i)=>i.date===r.date);if(s)Object.assign(s,vf(r));else a.investmentDays.push({...vf(r),id:t.nextInvestmentId++})}if(window.__apollisMemoriaAposAlimentar)window.__apollisMemoriaAposAlimentar(t);return Qi(a),{ok:!0,imported:n.size}},async extractInvestmentFile(e){if(e.dataBase64.length>21000000)throw Error("Arquivo muito grande: envie no máximo 15 MB.");let t=await Wae({fileName:e.fileName,bytes:$ae(e.dataBase64)});return{...t,days:t.days.map((a)=>{let n={date:a.date};for(let r of H2)n[r]=a[r];return n})}}};function Qae(){let store=Fn();if(window.__apollisMemoriaCapturar)window.__apollisMemoriaCapturar(store);if(window.__apollisLimparConectados)window.__apollisLimparConectados(store);let g=window.__apollisLoadGroups?window.__apollisLoadGroups():[];let memoriaGrupos=window.__apollisLoadGroupMemory?window.__apollisLoadGroupMemory():[];if(window.__apollisMigrarGrupos)g=window.__apollisMigrarGrupos(g,store);let notas={};try{notas=JSON.parse(apollisStorage.getItem("conciliacoes-detalhado-anotacoes-v1")||"{}")}catch{}if(!notas||typeof notas!=="object"||Array.isArray(notas))notas={};store.exportedAt=new Date().toISOString();nc(1);let trocas=window.__apollisTrocasLoad?window.__apollisTrocasLoad():[];let conectados=window.__apollisConectadosLoad?window.__apollisConectadosLoad():[];return JSON.stringify({app:"conciliacoes-arquivo-unico",exportedAt:store.exportedAt,store:store,groups:Array.isArray(g)?g:[],groupMemory:Array.isArray(memoriaGrupos)?memoriaGrupos:[],swaps:Array.isArray(trocas)?trocas:[],conectados:Array.isArray(conectados)?conectados:[],detailedNotes:notas,companies:(()=>{try{let c=JSON.parse(apollisStorage.getItem("conciliacoes-empresas-v1")||"null");return c&&typeof c==="object"&&!Array.isArray(c)?c:null}catch{return null}})()},null,2)}function Jae(e){let t;try{t=JSON.parse(e)}catch{throw Error("Esse arquivo não é um backup válido das conciliações.")}let a=t?.store??t;if(!a||!Array.isArray(a.reconciliations))throw Error("Esse arquivo não é um backup válido das conciliações.");for(let i of a.reconciliations){if(typeof i?.id!=="number"||typeof i?.name!=="string"||!Array.isArray(i.entries))throw Error("Esse arquivo não é um backup válido das conciliações.");i.observations=Array.isArray(i.observations)?i.observations:[],i.balanceAnchors=Array.isArray(i.balanceAnchors)?i.balanceAnchors:[],i.investmentDays=Array.isArray(i.investmentDays)?i.investmentDays:[],i.createdAt=i.createdAt??new Date().toISOString(),i.updatedAt=i.updatedAt??new Date().toISOString()}let n=Math.max(0,...a.reconciliations.map((i)=>i.id)),r=Math.max(0,...a.reconciliations.flatMap((i)=>i.entries.map((l)=>l.id))),s=Math.max(0,...a.reconciliations.flatMap((i)=>i.investmentDays.map((l)=>l.id)));for(let i of a.reconciliations){for(let l of i.entries)delete l.unlocked;for(let l of i.investmentDays)delete l.unlocked}normalizarAnos(a,false);a.exportedAt=new Date().toISOString();a.version=1,a.nextRecId=Math.max(a.nextRecId??0,n+1),a.nextEntryId=Math.max(a.nextEntryId??0,r+1),a.nextInvestmentId=Math.max(a.nextInvestmentId??0,s+1),Wl=a;try{apollisStorage.setItem(Yae,JSON.stringify(a))}catch{throw Error("Não consegui salvar os dados importados neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}let gruposImportados=Array.isArray(t?.groups)?t.groups:(window.__apollisLoadGroups?window.__apollisLoadGroups():[]);if(window.__apollisMigrarGrupos)gruposImportados=window.__apollisMigrarGrupos(gruposImportados,a);if(window.__apollisRenumerarGruposColididos){let rr=window.__apollisRenumerarGruposColididos(gruposImportados,Array.isArray(t?.swaps)?t.swaps:null,t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes)?t.detailedNotes:null);gruposImportados=rr.groups;if(Array.isArray(t?.swaps))t.swaps=rr.swaps;if(t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes))t.detailedNotes=rr.notes}try{apollisStorage.setItem("conciliacoes-agrupamentos-v1",JSON.stringify(gruposImportados)),apollisStorage.setItem("conciliacoes-agrupamentos-recid-v1","1"),apollisStorage.setItem("conciliacoes-agrupamentos-memoria-v1",JSON.stringify(Array.isArray(t?.groupMemory)?t.groupMemory:[]))}catch{throw Error("Os dados foram importados, mas não consegui salvar os agrupamentos neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(t&&Array.isArray(t.swaps)){try{apollisStorage.setItem("conciliacoes-trocas-v1",JSON.stringify(t.swaps))}catch{throw Error("Os dados foram importados, mas não consegui salvar as trocas de pareamento neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(window.__apollisTrocasSave)window.__apollisTrocasSave(t.swaps)}if(t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes)){try{apollisStorage.setItem("conciliacoes-detalhado-anotacoes-v1",JSON.stringify(t.detailedNotes))}catch{throw Error("Os dados foram importados, mas não consegui salvar as anotações do DETALHADO neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}}if(t&&t.companies&&typeof t.companies==="object"&&!Array.isArray(t.companies)){try{apollisStorage.setItem("conciliacoes-empresas-v1",JSON.stringify(t.companies))}catch{throw Error("Os dados foram importados, mas não consegui salvar as empresas neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}}if(t&&Array.isArray(t.conectados)){try{apollisStorage.setItem("conciliacoes-conectados-v1",JSON.stringify(t.conectados))}catch{throw Error("Os dados foram importados, mas não consegui salvar as ligações de sem par neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(window.__apollisConectadosSave)window.__apollisConectadosSave(t.conectados)}else if(t&&Array.isArray(t.colados)){if(window.__apollisConectadosSave)window.__apollisConectadosSave([])}if(window.__apollisLimparConectados)window.__apollisLimparConectados(a);try{repararEmpresasContas(a);completarContasNosAnos(a,(a.years||[]).filter((ano)=>ano<=new Date().getFullYear()));a.contasEmTodosAnosV337=true;apollisStorage.setItem(Yae,JSON.stringify(a))}catch{}if(window.__apollisSalvarOk)window.__apollisSalvarOk("dados");return a.reconciliations.length}var Gh={"deu-certo":"Pares",faltante:"Faltante",excedente:"Excedente","comp-valores":"CompValores"},_ve=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});function zt(e){return _ve.format((e===0?0:e)/100)}function ra(e){if(e===0)return"—";return zt(e)}
+    window.__apollisMemoriaAntesExcluir(t,a,"dias");for(let r of t.reconciliations){let s=r.investmentDays.length;if(r.investmentDays=r.investmentDays.filter((i)=>!a.has(i.id)),r.investmentDays.length!==s)n+=s-r.investmentDays.length,r.updatedAt=new Date().toISOString()}return nc(),{ok:!0,deleted:n}},/* v210: duplicar com edição — e.day traz os valores da janela e vale só para o novo dia; o original não é tocado. */async duplicateInvestmentDay(e){let t=Fn(),a=Ws(t,e.reconciliationId),n=a.investmentDays.find((s)=>s.id===e.id);if(!n)throw Error("Dia não encontrado. Atualize a página.");let r={...vf(n),...(e.day?vf(e.day):{}),id:t.nextInvestmentId++};delete r.unlocked;a.investmentDays.push(r);return Qi(a),{day:r}},async clearInvestment(e){let t=Fn(),a=Ws(t,e.reconciliationId);if(window.__apollisMemoriaAntesExcluir)window.__apollisMemoriaAntesExcluir(t,null,"dias");return a.investmentDays=[],Qi(a),{ok:!0}},async importInvestmentDays(e){let t=Fn(),a=Ws(t,e.reconciliationId);if(e.days.length===0)throw Error("Nenhum dia para importar.");if(e.days.length>20000)throw Error("Importação muito grande: importe no máximo 20.000 dias por vez.");let n=new Map;for(let r of e.days)n.set(r.date,r);for(let r of n.values()){let s=a.investmentDays.find((i)=>i.date===r.date);if(s)Object.assign(s,vf(r));else a.investmentDays.push({...vf(r),id:t.nextInvestmentId++})}if(window.__apollisMemoriaAposAlimentar)window.__apollisMemoriaAposAlimentar(t);return Qi(a),{ok:!0,imported:n.size}},async extractInvestmentFile(e){if(e.dataBase64.length>21000000)throw Error("Arquivo muito grande: envie no máximo 15 MB.");let t=await Wae({fileName:e.fileName,bytes:$ae(e.dataBase64)});return{...t,days:t.days.map((a)=>{let n={date:a.date};for(let r of H2)n[r]=a[r];return n})}}};function Qae(){let store=Fn();if(window.__apollisMemoriaCapturar)window.__apollisMemoriaCapturar(store);if(window.__apollisLimparConectados)window.__apollisLimparConectados(store);let g=window.__apollisLoadGroups?window.__apollisLoadGroups():[];let memoriaGrupos=window.__apollisLoadGroupMemory?window.__apollisLoadGroupMemory():[];if(window.__apollisMigrarGrupos)g=window.__apollisMigrarGrupos(g,store);let notas={};try{notas=JSON.parse(apollisStorage.getItem("conciliacoes-detalhado-anotacoes-v1")||"{}")}catch{}if(!notas||typeof notas!=="object"||Array.isArray(notas))notas={};store.exportedAt=new Date().toISOString();nc(1);let trocas=window.__apollisTrocasLoad?window.__apollisTrocasLoad():[];let conectados=window.__apollisConectadosLoad?window.__apollisConectadosLoad():[];return JSON.stringify({app:"conciliacoes-arquivo-unico",exportedAt:store.exportedAt,store:store,groups:Array.isArray(g)?g:[],groupMemory:Array.isArray(memoriaGrupos)?memoriaGrupos:[],swaps:Array.isArray(trocas)?trocas:[],conectados:Array.isArray(conectados)?conectados:[],detailedNotes:notas,companies:(()=>{try{let c=JSON.parse(apollisStorage.getItem("conciliacoes-empresas-v1")||"null");return c&&typeof c==="object"&&!Array.isArray(c)?c:null}catch{return null}})()},null,2)}function Jae(e){let t;try{t=JSON.parse(e)}catch{throw Error("Esse arquivo não é um backup válido das conciliações.")}let a=t?.store??t;if(!a||!Array.isArray(a.reconciliations))throw Error("Esse arquivo não é um backup válido das conciliações.");for(let i of a.reconciliations){if(typeof i?.id!=="number"||typeof i?.name!=="string"||!Array.isArray(i.entries))throw Error("Esse arquivo não é um backup válido das conciliações.");i.observations=Array.isArray(i.observations)?i.observations:[],i.balanceAnchors=Array.isArray(i.balanceAnchors)?i.balanceAnchors:[],i.investmentDays=Array.isArray(i.investmentDays)?i.investmentDays:[],i.createdAt=i.createdAt??new Date().toISOString(),i.updatedAt=i.updatedAt??new Date().toISOString()}let n=Math.max(0,...a.reconciliations.map((i)=>i.id)),r=Math.max(0,...a.reconciliations.flatMap((i)=>i.entries.map((l)=>l.id))),s=Math.max(0,...a.reconciliations.flatMap((i)=>i.investmentDays.map((l)=>l.id)));for(let i of a.reconciliations){for(let l of i.entries)delete l.unlocked;for(let l of i.investmentDays)delete l.unlocked}normalizarAnos(a,false);a.exportedAt=new Date().toISOString();a.version=1,a.nextRecId=Math.max(a.nextRecId??0,n+1),a.nextEntryId=Math.max(a.nextEntryId??0,r+1),a.nextInvestmentId=Math.max(a.nextInvestmentId??0,s+1),Wl=a;try{apollisStorage.setItem(Yae,JSON.stringify(a))}catch{throw Error("Não consegui salvar os dados importados neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}let gruposImportados=Array.isArray(t?.groups)?t.groups:(window.__apollisLoadGroups?window.__apollisLoadGroups():[]);if(window.__apollisMigrarGrupos)gruposImportados=window.__apollisMigrarGrupos(gruposImportados,a);if(window.__apollisRenumerarGruposColididos){let rr=window.__apollisRenumerarGruposColididos(gruposImportados,Array.isArray(t?.swaps)?t.swaps:null,t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes)?t.detailedNotes:null);gruposImportados=rr.groups;if(Array.isArray(t?.swaps))t.swaps=rr.swaps;if(t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes))t.detailedNotes=rr.notes}try{apollisStorage.setItem("conciliacoes-agrupamentos-v1",JSON.stringify(gruposImportados)),apollisStorage.setItem("conciliacoes-agrupamentos-recid-v1","1"),apollisStorage.setItem("conciliacoes-agrupamentos-memoria-v1",JSON.stringify(Array.isArray(t?.groupMemory)?t.groupMemory:[]))}catch{throw Error("Os dados foram importados, mas não consegui salvar os agrupamentos neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(t&&Array.isArray(t.swaps)){try{apollisStorage.setItem("conciliacoes-trocas-v1",JSON.stringify(t.swaps))}catch{throw Error("Os dados foram importados, mas não consegui salvar as trocas de pareamento neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(window.__apollisTrocasSave)window.__apollisTrocasSave(t.swaps)}if(t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes)){try{apollisStorage.setItem("conciliacoes-detalhado-anotacoes-v1",JSON.stringify(t.detailedNotes))}catch{throw Error("Os dados foram importados, mas não consegui salvar as anotações do DETALHADO neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}}if(t&&t.companies&&typeof t.companies==="object"&&!Array.isArray(t.companies)){try{apollisStorage.setItem("conciliacoes-empresas-v1",JSON.stringify(t.companies))}catch{throw Error("Os dados foram importados, mas não consegui salvar as empresas neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}}if(t&&Array.isArray(t.conectados)){try{apollisStorage.setItem("conciliacoes-conectados-v1",JSON.stringify(t.conectados))}catch{throw Error("Os dados foram importados, mas não consegui salvar as ligações de sem par neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(window.__apollisConectadosSave)window.__apollisConectadosSave(t.conectados)}else if(t&&Array.isArray(t.colados)){if(window.__apollisConectadosSave)window.__apollisConectadosSave([])}if(window.__apollisLimparConectados)window.__apollisLimparConectados(a);try{repararEmpresasContas(a);completarContasNosAnos(a,(a.years||[]).filter((ano)=>ano<=new Date().getFullYear()));apollisStorage.setItem(Yae,JSON.stringify(a))}catch{}if(window.__apollisSalvarOk)window.__apollisSalvarOk("dados");return a.reconciliations.length}var Gh={"deu-certo":"Pares",faltante:"Faltante",excedente:"Excedente","comp-valores":"CompValores"},_ve=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});function zt(e){return _ve.format((e===0?0:e)/100)}function ra(e){if(e===0)return"—";return zt(e)}
 /* Valor em partes (sinal, cifrão e número): cifrão perto do
    número, cifrão embaixo de cifrão, vírgula embaixo de vírgula
    e sinal junto do cifrão ("-R$ 1.234,56", com o asterisco do
@@ -27100,9 +27104,8 @@ main .ext-table tbody td [class~="h-9"],
      (vão para Outras contas, sem a empresa voltar sozinha
      na completação). Importar dados antigo completa do
      mesmo jeito, depois que as empresas do arquivo
-     entram; a marca contasEmTodosAnosV337 faz a
-     completação uma vez só, para conta excluída não
-     voltar;
+     entram; a marca de "já completou" da época saiu na
+     v377 e não decide mais nada;
    - v338: os totais do topo do Santander ContaMax ficam
      sempre, mesmo sem lançamento nenhum e zerados, em
      todas as contas e anos (antes, sem lançamento, só
@@ -27596,6 +27599,23 @@ main .ext-table tbody td [class~="h-9"],
      status, não importa quantos lançamentos do dia estão
      com o status, e cada dia devolve 0 ou 1 por status.
      Nenhuma conta, tela, texto visível ou dado mudou;
+   - v377 (AQUASALES 2025 sumida, ordem dele: corrigir,
+     nada escondido e gravar para não acontecer de novo):
+     saiu de vez o caminho que, depois da marca antiga de
+     "já completou", completava só o ano corrente. Em toda
+     leitura dos dados (abrir, importar e baixar da
+     sincronização), depois do reparo v350, a completação
+     confere todos os anos que já existem e já entraram:
+     mesma conta, mesma empresa, cópia vazia onde falta.
+     Cópia vazia de ano passado que saiu dos dados nasce de
+     novo, igual à AQUASALES vazia de 2025 dentro da
+     Aquasales. Não duplica onde a conta já existe sem
+     empresa guardada, não ressuscita conta excluída de
+     todos os anos, não move conta em "Outras contas" de
+     propósito e não toca em lançamento, dia ContaMax,
+     agrupamento, troca ou anotação. Excluir conta continua
+     excluindo a mesma conta da mesma empresa nos outros
+     anos. A marca antiga sai dos dados na leitura;
    - menu de baixar das empresas igual aos outros baixar:
      ícone antes de cada opção (Excel, Imprimir, Relatório),
      no quadradinho colorido do formato;
