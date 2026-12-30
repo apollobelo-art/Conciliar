@@ -6040,7 +6040,16 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      novo.
      Erro novo também faz o aviso aparecer. Sem selo novo
      no círculo + nesta versão. Nada mais muda. */
-  var APOLLIS_VERSAO = "v398-2026-12-30";
+  /* v399 (A13, desenho dele): havendo aba Erro esperando,
+     em qualquer conta, antes de abrir o Alimentar o
+     círculo mostra "!" no lugar do "+". O selinho de
+     número continua contando só as abas abertas da
+     sub-aba atual. Ao abrir o Alimentar, continua o "−"
+     para esconder, nunca "!". Sem aba Erro, volta o "+"
+     normal. Tocar no círculo com "!" abre o Alimentar
+     da conta atual, como o + abriria, sem pular para a
+     conta do erro. Nada mais muda. */
+  var APOLLIS_VERSAO = "v399-2026-12-30";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -22182,7 +22191,9 @@ function groupSelectedInterno(area, ctx) {
 
   /* Botão do topo: só o círculo cheio com + ou − dentro, na
      cor do lado, sem a palavra; selinho com o número de
-     abas escondidas no canto, igual notificação. */
+     abas escondidas no canto, igual notificação. Com aba
+     Erro esperando (v399), antes de abrir ele mostra "!"
+     no lugar do "+"; aberto, continua "−". */
   function buildMenu(area) {
     var wrap = document.createElement("span");
     wrap.className = "feed-wrap";
@@ -22210,10 +22221,17 @@ function groupSelectedInterno(area, ctx) {
     var set = setAtual(areaKey);
     var aberto = !!(visible && set && set.expanded);
     var btn = wrap.querySelector(".feed-btn");
-    var sinal = aberto ? "minusSmall" : "plusSmall";
+    /* v399: aba Erro em qualquer conta troca o + por !
+       só antes de abrir; aberto é sempre −, e o selinho
+       de número abaixo não muda. */
+    var sinal = aberto ? "minusSmall"
+      : (errosAbertos().length ? "exclamacao" : "plusSmall");
     if (btn.dataset.sinal !== sinal) {
       btn.dataset.sinal = sinal;
-      btn.querySelector(".feed-plus").innerHTML = icon(sinal, 15, 2.8);
+      btn.querySelector(".feed-plus").innerHTML =
+        sinal === "exclamacao"
+          ? '<span class="feed-excl" aria-hidden="true">!</span>'
+          : icon(sinal, 15, 2.8);
     }
     if (btn.getAttribute("aria-expanded") !== String(aberto))
       btn.setAttribute("aria-expanded", String(aberto));
@@ -29558,6 +29576,10 @@ body main :is(section[aria-label="Área SANTANDER"],
   border:2px solid var(--surface)!important;
   font-size:10px!important;font-weight:800!important;
   line-height:1!important;pointer-events:none!important}
+/* v399: o "!" dentro do círculo, no lugar do "+", quando
+   há aba Erro esperando e o Alimentar está fechado. */
+.feed-btn .feed-excl{font-size:16px!important;
+  font-weight:800!important;line-height:1!important}
 div[data-acess-investimento="true"]>div:first-child
   .feed-wrap-azul .feed-btn{padding:2px!important}
 div[data-acess-investimento="true"]>div:first-child
