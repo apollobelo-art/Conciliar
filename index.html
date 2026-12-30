@@ -6106,7 +6106,19 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      abas encolhem juntas estilo Chrome até o mínimo
      tocável no ×, depois a fileira rola para o lado.
      Nada mais muda. */
-  var APOLLIS_VERSAO = "v401-2026-12-30";
+  /* v402 (desenho dele): selecionar as abas do Alimentar
+     com Ctrl+clique (marca/desmarca sem abrir) e
+     Ctrl+clicar e arrastar (marca ou desmarca por onde
+     passar, igual às linhas). Ao selecionar, o Excluir
+     que já existe aparece na linha do Selecionar tudo,
+     como Excluir (N), e fecha as abas selecionadas de
+     uma vez, com Desfazer igual ao × de cada aba. Com o
+     Alimentar aberto, apertar o Selecionar tudo passa a
+     considerar só as abas daquela área; com ele fechado,
+     o Selecionar tudo continua sendo o dos lançamentos.
+     Clique normal numa aba abre a aba e limpa a seleção;
+     esconder as abas também limpa. Nada mais muda. */
+  var APOLLIS_VERSAO = "v402-2026-12-30";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -22020,7 +22032,11 @@ function groupSelectedInterno(area, ctx) {
    nova: cada aba fica amarrada à conta/lado/área onde
    nasceu e só importa lá. Abrir o + de novo nunca faz a
    prévia sumir sem meio visível de voltar: as abas ficam
-   na faixa, clicáveis. */
+   na faixa, clicáveis. v402: Ctrl+clique e Ctrl+clicar
+   e arrastar selecionam as abas; o Excluir (N) aparece
+   na linha do Selecionar tudo e fecha as selecionadas
+   com Desfazer; com o Alimentar aberto, o Selecionar
+   tudo considera só as abas daquela área. */
 (function () {
   "use strict";
 
@@ -22030,7 +22046,8 @@ function groupSelectedInterno(area, ctx) {
     clip: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
     x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
     plusSmall: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
-    minusSmall: '<line x1="5" y1="12" x2="19" y2="12"/>'
+    minusSmall: '<line x1="5" y1="12" x2="19" y2="12"/>',
+    lixeira: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'
   };
   function icon(name, size, width) {
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (width || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + "</svg>";
@@ -22575,6 +22592,41 @@ function groupSelectedInterno(area, ctx) {
   var fechadas = [];
   function restaurarFechada(entry) {
     if (!entry) return;
+    /* v402: Desfazer do Excluir (N) das abas selecionadas
+       traz todas de volta, cada uma no lugar onde estava. */
+    if (entry.grupo) {
+      var setG = getSet(entry.area, entry.conta, true);
+      var faltam = entry.grupo.filter(function (r) {
+        return !tabPorUid(setG, r.tab.uid);
+      });
+      if (!faltam.length) return;
+      if (contarAbasConta(entry.conta) + faltam.length > 20) {
+        toast("Limite de 20 abas nesta conta. " +
+          "Feche uma aba para abrir outra.");
+        fechadas.push(entry);
+        return;
+      }
+      faltam.slice().sort(function (a, b) {
+        return a.idx - b.idx;
+      }).forEach(function (r) {
+        r.tab.cancelada = false;
+        setG.tabs.splice(Math.min(r.idx, setG.tabs.length),
+          0, r.tab);
+        persistirArquivoTab(r.tab);
+      });
+      var aquiG = areasVisiveis[entry.area] &&
+        contaDaArea[entry.area] === entry.conta;
+      if (aquiG) {
+        ativarTab(entry.area, setG, faltam[0].tab,
+          { reveal: true });
+      } else {
+        if (!setG.activeId) setG.activeId = faltam[0].tab.id;
+        setG.expanded = false;
+        ensure();
+      }
+      persistirAbas();
+      return;
+    }
     var set = getSet(entry.area, entry.conta, true);
     if (tabPorUid(set, entry.tab.uid)) return;
     if (contarAbasConta(entry.conta) >= 20) {
@@ -22614,6 +22666,10 @@ function groupSelectedInterno(area, ctx) {
     });
   function esconderSet(areaKey, set) {
     if (!set) return;
+    /* v402: esconder as abas limpa a seleção delas. */
+    if (selecaoAbas.area === areaKey &&
+        selecaoAbas.conta === set.conta)
+      limparSelecaoAbas();
     var ativa = tabAtiva(set);
     if (set.expanded && ativa) snapshotTab(areaKey, set, ativa);
     /* A6: aba sem nada escolhido fecha ao esconder,
@@ -22991,7 +23047,9 @@ function groupSelectedInterno(area, ctx) {
         var ativa = t.id === set.activeId;
         var wrap = document.createElement("span");
         wrap.className = "feed-tab" + (ativa ? " feed-tab-ativa" : "") +
-          (t.estado === "erro" ? " feed-tab-erro" : "");
+          (t.estado === "erro" ? " feed-tab-erro" : "") +
+          (abaSelecionada(areaKey, set, t)
+            ? " feed-tab-selecionada" : "");
         var b = document.createElement("button");
         b.type = "button";
         b.className = "feed-tab-btn";
@@ -23292,6 +23350,17 @@ function groupSelectedInterno(area, ctx) {
     var eraAtiva = set.activeId === tab.id;
     if (eraAtiva && set.expanded) snapshotTab(areaKey, set, tab);
     set.tabs.splice(idx, 1);
+    /* v402: aba fechada sai da seleção das abas. */
+    if (selecaoAbas.area === areaKey &&
+        selecaoAbas.conta === set.conta &&
+        selecaoAbas.ids.delete(tab.id)) {
+      if (!selecaoAbas.ids.size) {
+        selecaoAbas.area = null;
+        selecaoAbas.conta = null;
+      }
+      pintarSelecaoAbas();
+      syncBotoesSelecaoAbas();
+    }
     /* Fechar aba lendo/aguardando cancela a leitura dela. */
     if (tab.kind === "arquivo" &&
         (tab.estado === "lendo" || tab.estado === "aguardando")) {
@@ -23324,6 +23393,453 @@ function groupSelectedInterno(area, ctx) {
     } else ensure();
     persistirAbas();
   }
+  /* ===== v402 (desenho dele): selecionar as abas do
+     Alimentar com Ctrl+clique (marca/desmarca sem abrir)
+     e Ctrl+clicar e arrastar (marca ou desmarca por onde
+     passar, igual às linhas). Ao selecionar, o Excluir
+     que já existe aparece na linha do Selecionar tudo,
+     como Excluir (N), e fecha as abas selecionadas de
+     uma vez, com Desfazer igual ao × de cada aba. Com o
+     Alimentar aberto, apertar o Selecionar tudo passa a
+     considerar só as abas daquela área; com ele fechado,
+     o Selecionar tudo continua sendo o dos lançamentos.
+     A seleção é só das abas da área/conta aberta na hora:
+     clique normal numa aba abre a aba e limpa a seleção,
+     esconder as abas também limpa. ===== */
+  var selecaoAbas = { area: null, conta: null, ids: new Set() };
+  function abaSelecionada(areaKey, set, tab) {
+    return !!(set && tab && selecaoAbas.area === areaKey &&
+      selecaoAbas.conta === set.conta &&
+      selecaoAbas.ids.has(tab.id));
+  }
+  function pintarSelecaoAbas() {
+    if (!selecaoAbas.area) return;
+    var el = tabsWrapRegistry[selecaoAbas.area];
+    if (!el) return;
+    el.querySelectorAll(".feed-tab").forEach(function (wrap) {
+      var b = wrap.querySelector(".feed-tab-btn");
+      var id = b ? Number(b.dataset.tab) : null;
+      wrap.classList.toggle("feed-tab-selecionada",
+        id !== null && selecaoAbas.ids.has(id));
+    });
+  }
+  function limparSelecaoAbas() {
+    if (!selecaoAbas.ids.size && !selecaoAbas.area) return;
+    var areaAntiga = selecaoAbas.area;
+    selecaoAbas.ids.clear();
+    selecaoAbas.area = null;
+    selecaoAbas.conta = null;
+    var el = areaAntiga && tabsWrapRegistry[areaAntiga];
+    if (el) el.querySelectorAll(".feed-tab-selecionada")
+      .forEach(function (wrap) {
+        wrap.classList.remove("feed-tab-selecionada");
+      });
+    syncBotoesSelecaoAbas();
+  }
+  function marcarSelecaoAba(areaKey, set, tab, desejado) {
+    if (selecaoAbas.area !== areaKey ||
+        selecaoAbas.conta !== set.conta) {
+      limparSelecaoAbas();
+      selecaoAbas.area = areaKey;
+      selecaoAbas.conta = set.conta;
+    }
+    if (desejado) selecaoAbas.ids.add(tab.id);
+    else selecaoAbas.ids.delete(tab.id);
+    if (!selecaoAbas.ids.size) {
+      selecaoAbas.area = null;
+      selecaoAbas.conta = null;
+    }
+    pintarSelecaoAbas();
+    syncBotoesSelecaoAbas();
+  }
+  function selecionarTodasAbas(areaKey) {
+    var set = setAtual(areaKey);
+    if (!set || !set.tabs.length) return;
+    limparSelecaoAbas();
+    selecaoAbas.area = areaKey;
+    selecaoAbas.conta = set.conta;
+    set.tabs.forEach(function (tab) {
+      selecaoAbas.ids.add(tab.id);
+    });
+    pintarSelecaoAbas();
+    syncBotoesSelecaoAbas();
+  }
+  function excluirAbasSelecionadas() {
+    var areaKey = selecaoAbas.area;
+    if (!areaKey || !selecaoAbas.ids.size) return;
+    var set = setAtual(areaKey);
+    if (!set || set.conta !== selecaoAbas.conta) {
+      limparSelecaoAbas();
+      return;
+    }
+    var ativa = tabAtiva(set);
+    if (set.expanded && ativa &&
+        selecaoAbas.ids.has(ativa.id))
+      snapshotTab(areaKey, set, ativa);
+    var removidas = [];
+    set.tabs.forEach(function (tab, idx) {
+      if (selecaoAbas.ids.has(tab.id))
+        removidas.push({ idx: idx, tab: tab });
+    });
+    if (!removidas.length) {
+      limparSelecaoAbas();
+      return;
+    }
+    var eraAtivaRemovida = !!(ativa &&
+      selecaoAbas.ids.has(ativa.id));
+    var idxAtiva = ativa ? set.tabs.indexOf(ativa) : -1;
+    removidas.forEach(function (r) {
+      var tab = r.tab;
+      /* Fechar aba lendo/aguardando cancela a leitura dela,
+         igual ao ×. */
+      if (tab.kind === "arquivo" &&
+          (tab.estado === "lendo" ||
+           tab.estado === "aguardando")) {
+        tab.cancelada = true;
+        tab.estado = "aguardando";
+        filaLeitura = filaLeitura.filter(function (item) {
+          return item.tab.uid !== tab.uid;
+        });
+      }
+      apagarArquivoTab(tab);
+    });
+    set.tabs = set.tabs.filter(function (t) {
+      return !selecaoAbas.ids.has(t.id);
+    });
+    selecaoAbas.ids.clear();
+    selecaoAbas.area = null;
+    selecaoAbas.conta = null;
+    var entry = { area: areaKey, conta: set.conta,
+      grupo: removidas };
+    fechadas.push(entry);
+    if (fechadas.length > 10) fechadas.shift();
+    toast(removidas.length === 1
+      ? "Aba fechada: " + removidas[0].tab.label
+      : removidas.length + " abas fechadas", {
+      rotulo: "Desfazer",
+      fn: function () {
+        var i = fechadas.indexOf(entry);
+        if (i >= 0) fechadas.splice(i, 1);
+        restaurarFechada(entry);
+      }
+    });
+    if (!set.tabs.length) {
+      set.activeId = null;
+      set.expanded = false;
+      aplicadoUid[areaKey] = null;
+      syncStateFromTab(areaKey);
+      ensure();
+      persistirAbas();
+      return;
+    }
+    if (eraAtivaRemovida) {
+      var proxima = set.tabs[
+        Math.min(Math.max(idxAtiva, 0), set.tabs.length - 1)];
+      ativarTab(areaKey, set, proxima, {});
+    } else ensure();
+    persistirAbas();
+  }
+  /* Linha do Selecionar tudo da área (a mesma onde o
+     Excluir dos lançamentos já aparece). */
+  function linhaFiltrosDaArea(areaKey) {
+    var section = sectionOf(areaKey);
+    if (!section) return null;
+    var linhas = section.querySelectorAll(".linha-filtros");
+    for (var i = 0; i < linhas.length; i++) {
+      var naCaixaAzul = !!(linhas[i].closest &&
+        linhas[i].closest(
+          'div[data-acess-investimento="true"]'));
+      if (areaKey === "acessInvest" ? naCaixaAzul
+          : !naCaixaAzul)
+        return linhas[i];
+    }
+    return null;
+  }
+  function areaDoBotao(el) {
+    var section = el && el.closest
+      ? el.closest("section") : null;
+    if (!section) return null;
+    var rotulo = section.getAttribute("aria-label");
+    if (rotulo === "Área SANTANDER") return "santander";
+    if (rotulo === "Área ACESS") return "acess";
+    if (rotulo === "Área CONTAMAX")
+      return el.closest('div[data-acess-investimento="true"]')
+        ? "acessInvest" : "invest";
+    return null;
+  }
+  var botoesSelecaoAbas = {};
+  function botoesDaArea(areaKey) {
+    var b = botoesSelecaoAbas[areaKey];
+    if (!b) {
+      b = { selecionarTudo: null, excluir: null, linha: null };
+      botoesSelecaoAbas[areaKey] = b;
+    }
+    return b;
+  }
+  function criarBotaoSelecionarTudoAbas(areaKey) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "feed-selecionar-tudo-abas " +
+      "selecionar-tudo-cc rounded-lg border " +
+      "border-[var(--border)] bg-[var(--surface)] " +
+      "px-3.5 py-2 text-sm font-semibold";
+    btn.dataset.area = areaKey;
+    btn.textContent = "Selecionar tudo";
+    btn.setAttribute("aria-label",
+      "Selecionar todas as abas");
+    return btn;
+  }
+  function criarBotaoExcluirAbas(areaKey) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "feed-excluir-abas flex items-center " +
+      "gap-1.5 rounded-lg bg-[var(--faltante)] px-3.5 py-2 " +
+      "text-sm font-semibold text-white";
+    btn.dataset.area = areaKey;
+    btn.setAttribute("aria-label",
+      "Excluir abas selecionadas");
+    btn.addEventListener("click", function () {
+      excluirAbasSelecionadas();
+    });
+    return btn;
+  }
+  function porDepoisDe(el, referencia) {
+    if (!el || !referencia || !referencia.parentElement)
+      return;
+    if (el.parentElement === referencia.parentElement &&
+        el.previousSibling === referencia) return;
+    referencia.parentElement.insertBefore(el,
+      referencia.nextSibling);
+  }
+  /* Mantém na tela, só com o Alimentar aberto na área:
+     o Selecionar tudo valendo para as abas (o da linha;
+     sem linha, ou com o da linha apagado porque os
+     lançamentos já estão todos selecionados, um igual
+     ao lado) e, havendo aba selecionada, o Excluir (N)
+     logo depois dele. Alimentar fechado, nenhum dos dois
+     fica: a linha volta a ser só dos lançamentos. */
+  function syncBotoesSelecaoAbas() {
+    /* Seleção de área/conta que saiu da tela ou escondeu
+       não fica valendo. */
+    if (selecaoAbas.area && selecaoAbas.ids.size) {
+      var setSel = setAtual(selecaoAbas.area);
+      if (!areasVisiveis[selecaoAbas.area] || !setSel ||
+          !setSel.expanded ||
+          setSel.conta !== selecaoAbas.conta) {
+        selecaoAbas.ids.clear();
+        selecaoAbas.area = null;
+        selecaoAbas.conta = null;
+      } else {
+        var vivos = new Set(setSel.tabs.map(function (t) {
+          return t.id;
+        }));
+        selecaoAbas.ids.forEach(function (id) {
+          if (!vivos.has(id)) selecaoAbas.ids.delete(id);
+        });
+        if (!selecaoAbas.ids.size) {
+          selecaoAbas.area = null;
+          selecaoAbas.conta = null;
+        }
+      }
+    }
+    ["santander", "acess", "invest", "acessInvest"]
+      .forEach(function (areaKey) {
+        var b = botoesDaArea(areaKey);
+        var set = setAtual(areaKey);
+        var aberto = !!(areasVisiveis[areaKey] && set &&
+          set.expanded && set.tabs.length);
+        if (!aberto) {
+          if (b.selecionarTudo && b.selecionarTudo.isConnected)
+            b.selecionarTudo.remove();
+          if (b.excluir && b.excluir.isConnected)
+            b.excluir.remove();
+          if (b.linha && b.linha.isConnected) b.linha.remove();
+          return;
+        }
+        var linha = linhaFiltrosDaArea(areaKey);
+        var stDaLinha = null;
+        if (linha) {
+          var botoes = linha.querySelectorAll("button");
+          for (var i = 0; i < botoes.length; i++) {
+            if (!botoes[i].classList.contains(
+                  "feed-selecionar-tudo-abas") &&
+                (botoes[i].textContent || "").trim() ===
+                  "Selecionar tudo") {
+              stDaLinha = botoes[i];
+              break;
+            }
+          }
+        }
+        var querStProprio = !stDaLinha || stDaLinha.disabled;
+        var referencia = stDaLinha;
+        if (querStProprio) {
+          if (!b.selecionarTudo)
+            b.selecionarTudo =
+              criarBotaoSelecionarTudoAbas(areaKey);
+          referencia = b.selecionarTudo;
+        } else if (b.selecionarTudo &&
+            b.selecionarTudo.isConnected) {
+          b.selecionarTudo.remove();
+        }
+        var selecionadas = selecaoAbas.area === areaKey
+          ? selecaoAbas.ids.size : 0;
+        if (selecionadas > 0) {
+          if (!b.excluir)
+            b.excluir = criarBotaoExcluirAbas(areaKey);
+          var texto = "Excluir (" + selecionadas + ")";
+          if (b.excluir.dataset.texto !== texto) {
+            b.excluir.dataset.texto = texto;
+            b.excluir.innerHTML = icon("lixeira", 15) + texto;
+          }
+        } else if (b.excluir && b.excluir.isConnected) {
+          b.excluir.remove();
+        }
+        if (linha) {
+          if (b.linha && b.linha.isConnected) b.linha.remove();
+          if (querStProprio) {
+            if (stDaLinha) porDepoisDe(b.selecionarTudo,
+              stDaLinha);
+            else if (b.selecionarTudo.parentElement !== linha)
+              linha.appendChild(b.selecionarTudo);
+          }
+          if (selecionadas > 0)
+            porDepoisDe(b.excluir, referencia);
+        } else {
+          /* Sem lançamento na lista não há linha de filtros:
+             Selecionar tudo e Excluir ficam logo abaixo da
+             faixa de abas, enquanto o Alimentar estiver
+             aberto. */
+          var wrap = tabsWrapRegistry[areaKey];
+          if (!wrap || !wrap.isConnected) return;
+          if (!b.linha) {
+            b.linha = document.createElement("div");
+            b.linha.className = "feed-selecao-abas-linha";
+          }
+          var strip = wrap.querySelector(".feed-tabs");
+          if (strip) porDepoisDe(b.linha, strip);
+          else if (b.linha.parentElement !== wrap)
+            wrap.appendChild(b.linha);
+          if (b.selecionarTudo &&
+              b.selecionarTudo.parentElement !== b.linha)
+            b.linha.appendChild(b.selecionarTudo);
+          if (selecionadas > 0 &&
+              b.excluir.parentElement !== b.linha)
+            b.linha.appendChild(b.excluir);
+        }
+      });
+  }
+  /* Ctrl+clique na aba marca/desmarca sem abrir; com o
+     Alimentar aberto, o Selecionar tudo da área passa a
+     considerar só as abas. Captura, para não abrir a aba
+     nem selecionar lançamento junto. */
+  var suprimirCliqueAbaAte = 0;
+  document.addEventListener("click", function (ev) {
+    if (!ev.target.closest) return;
+    if (Date.now() < suprimirCliqueAbaAte &&
+        ev.target.closest(".feed-tabs")) {
+      /* O clique que vem ao soltar o Ctrl+arrastar não
+         abre nem desmarca a aba onde soltou. Suprime só
+         esse clique: o próximo Ctrl+clique já vale. */
+      suprimirCliqueAbaAte = 0;
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev.stopImmediatePropagation();
+      return;
+    }
+    var btn = ev.target.closest("button");
+    if (btn && (btn.textContent || "").trim() ===
+        "Selecionar tudo") {
+      var areaSt = btn.classList.contains(
+          "feed-selecionar-tudo-abas")
+        ? btn.dataset.area : areaDoBotao(btn);
+      var setSt = areaSt && setAtual(areaSt);
+      if (areaSt && areasVisiveis[areaSt] && setSt &&
+          setSt.expanded && setSt.tabs.length) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+        selecionarTodasAbas(areaSt);
+        return;
+      }
+    }
+    if ((!ev.ctrlKey && !ev.metaKey) || ev.altKey) return;
+    var tabBtn = ev.target.closest(".feed-tab-btn");
+    if (!tabBtn) return;
+    var areaKey = tabBtn.dataset.area;
+    var set = setAtual(areaKey);
+    var tab = tabPorId(set, Number(tabBtn.dataset.tab));
+    if (!set || !tab) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    ev.stopImmediatePropagation();
+    marcarSelecaoAba(areaKey, set, tab,
+      !abaSelecionada(areaKey, set, tab));
+  }, true);
+  /* Ctrl+clicar e arrastar pelas abas: marca (ou desmarca,
+     se começou numa já selecionada) todas por onde passar,
+     igual às linhas. */
+  var arrastoAbas = null;
+  function aplicarArrastoAba(tabBtn) {
+    if (!arrastoAbas || !tabBtn) return;
+    if (tabBtn.dataset.area !== arrastoAbas.area) return;
+    var set = setAtual(arrastoAbas.area);
+    if (!set || set.conta !== arrastoAbas.conta) return;
+    var tab = tabPorId(set, Number(tabBtn.dataset.tab));
+    if (!tab || arrastoAbas.aplicados.has(tab.id)) return;
+    arrastoAbas.aplicados.add(tab.id);
+    marcarSelecaoAba(arrastoAbas.area, set, tab,
+      arrastoAbas.desejado);
+  }
+  document.addEventListener("pointerdown", function (ev) {
+    if (arrastoAbas) return;
+    if (ev.pointerType !== "mouse" || ev.button !== 0) return;
+    if ((!ev.ctrlKey && !ev.metaKey) || ev.altKey) return;
+    if (!ev.target.closest) return;
+    var tabBtn = ev.target.closest(".feed-tab-btn");
+    if (!tabBtn) return;
+    var areaKey = tabBtn.dataset.area;
+    var set = setAtual(areaKey);
+    var tab = tabPorId(set, Number(tabBtn.dataset.tab));
+    if (!set || !tab) return;
+    arrastoAbas = { id: ev.pointerId, x: ev.clientX,
+      y: ev.clientY, area: areaKey, conta: set.conta,
+      desejado: !abaSelecionada(areaKey, set, tab),
+      primeira: tabBtn, comecou: false, aplicados: new Set() };
+  }, true);
+  document.addEventListener("pointermove", function (ev) {
+    if (!arrastoAbas || ev.pointerId !== arrastoAbas.id)
+      return;
+    if (!arrastoAbas.comecou) {
+      if (Math.abs(ev.clientX - arrastoAbas.x) <= 6 &&
+          Math.abs(ev.clientY - arrastoAbas.y) <= 6) return;
+      arrastoAbas.comecou = true;
+      document.body.classList.add("feed-arrastando-abas");
+      var sel = window.getSelection && window.getSelection();
+      if (sel) sel.removeAllRanges();
+      aplicarArrastoAba(arrastoAbas.primeira);
+    }
+    ev.preventDefault();
+    var el = document.elementFromPoint(ev.clientX,
+      ev.clientY);
+    aplicarArrastoAba(el && el.closest
+      ? el.closest(".feed-tab-btn") : null);
+  }, true);
+  function fimArrastoAbas(ev) {
+    if (!arrastoAbas || ev.pointerId !== arrastoAbas.id)
+      return;
+    var comecou = arrastoAbas.comecou;
+    arrastoAbas = null;
+    document.body.classList.remove("feed-arrastando-abas");
+    if (comecou) suprimirCliqueAbaAte = Date.now() + 800;
+  }
+  document.addEventListener("pointerup", fimArrastoAbas, true);
+  document.addEventListener("pointercancel",
+    fimArrastoAbas, true);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && selecaoAbas.ids.size)
+      limparSelecaoAbas();
+  });
+
   /* v401: nova aba livre, mesmo sem ter escolhido opção
      nenhuma na primeira, cada uma com as três opções.
      Limite de 20 abas por conta, contando todas as
@@ -23734,6 +24250,9 @@ function groupSelectedInterno(area, ctx) {
       var setT = setAtual(areaT);
       var tab = tabPorId(setT, Number(tabBtn.dataset.tab));
       if (setT && tab) {
+        /* v402: clique normal abre a aba e limpa a
+           seleção das abas (Ctrl+clique nem chega aqui). */
+        limparSelecaoAbas();
         if (tab.kind === "arquivo" && tab.estado === "erro" &&
             setT.activeId === tab.id) {
           /* Aba de arquivo com erro já aberta: tocar de novo
@@ -24129,6 +24648,9 @@ function groupSelectedInterno(area, ctx) {
       syncAllWraps();
       bombearFila();
       syncAvisoErro();
+      /* v402: Selecionar tudo/Excluir (N) das abas na
+         linha, só com o Alimentar aberto. */
+      try { syncBotoesSelecaoAbas(); } catch (e) {}
       persistirAbas();
     } finally {
       ensureRodando = false;
@@ -24351,6 +24873,9 @@ function groupSelectedInterno(area, ctx) {
     for (var i = 0; i < botoes.length; i++) {
       var b = botoes[i];
       if (b.disabled) continue;
+      /* v402: o Excluir (N) das abas selecionadas não é
+         o do Ctrl+−, que continua sendo o dos lançamentos. */
+      if (b.classList.contains("feed-excluir-abas")) continue;
       if (!/^Excluir \(\d+\)$/.test(
           (b.textContent || "").trim())) continue;
       var rect = b.getBoundingClientRect();
@@ -28360,6 +28885,12 @@ main section[aria-label="Área CONTA CORRENTE"]
         linha(mod + "+T", "abre uma aba nova") +
         linha(mod + "+W", "fecha a aba atual") +
         linha(mod + "+Shift+T", "recupera a aba fechada") +
+        linha(mod + "+clique",
+          "nas abas, seleciona a aba") +
+        linha(mod + "+arrastar",
+          "nas abas, seleciona por onde passar") +
+        linha("Selecionar tudo",
+          "com o Alimentar aberto, seleciona as abas") +
         "<h4>Opções</h4>" +
         linha(mod + "+,", "abre e fecha Opções") +
         "</div>";
@@ -30313,6 +30844,32 @@ div[data-acess-investimento="true"]>div:first-child{
   color:#fff!important}
 .feed-tab-erro .feed-tab-btn{flex:none!important;
   overflow:visible!important;text-overflow:clip!important}
+/* v402: aba selecionada com Ctrl+clique/Ctrl+arrastar:
+   fundo suave da área e contorno por dentro; a ativa
+   selecionada continua cheia, com contorno branco. */
+.feed-tab-selecionada{
+  background:var(--feed-soft,var(--surface-alt))!important;
+  color:var(--text)!important;
+  box-shadow:inset 0 0 0 2px
+    var(--feed-accent,var(--accent))!important}
+.feed-tab-selecionada .feed-tab-btn{font-weight:700!important}
+.feed-tab-ativa.feed-tab-selecionada{
+  background:var(--feed-accent,var(--accent))!important;
+  color:#fff!important;
+  box-shadow:inset 0 0 0 2px #fff!important}
+.feed-tab-erro.feed-tab-selecionada{
+  background:var(--faltante-soft)!important;
+  color:var(--faltante)!important;
+  box-shadow:inset 0 0 0 2px var(--faltante)!important}
+.feed-tab-erro.feed-tab-ativa.feed-tab-selecionada{
+  background:var(--faltante)!important;color:#fff!important;
+  box-shadow:inset 0 0 0 2px #fff!important}
+body.feed-arrastando-abas{user-select:none!important}
+.feed-selecao-abas-linha{display:flex!important;
+  flex-wrap:wrap!important;gap:8px!important;
+  margin-top:8px!important}
+.feed-excluir-abas,.feed-selecionar-tudo-abas{
+  flex:none!important;white-space:nowrap!important}
 .feed-tab-btn{flex:1 1 auto!important;width:auto!important;max-width:100%!important;
   box-sizing:border-box!important;text-align:left!important;
   border:none!important;background:none!important;
