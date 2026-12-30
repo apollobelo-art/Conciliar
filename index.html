@@ -6030,7 +6030,17 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      A9: o − do Alimentar só esconde as abas, sempre;
      fechar de vez só no × de cada aba, mantendo o A6
      de a aba sem nada escolhido fechar ao esconder. */
-  var APOLLIS_VERSAO = "v397-2026-12-30";
+  /* v398 (A13, desenho dele): a aba de arquivo com erro
+     chama-se só "Erro", inteiro e sem corte. O aviso de
+     erro aparece na tela em qualquer conta/sub-aba e não
+     some por tempo: só no × do aviso, nomeando a conta
+     do erro. Fechado no ×, ele não volta enquanto ele
+     continua na mesma conta; ao sair dela (para outra
+     conta ou para fora da conta) e voltar, aparece de
+     novo.
+     Erro novo também faz o aviso aparecer. Sem selo novo
+     no círculo + nesta versão. Nada mais muda. */
+  var APOLLIS_VERSAO = "v398-2026-12-30";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -21558,6 +21568,176 @@ function groupSelectedInterno(area, ctx) {
     return set ? set.tabs.length : 0;
   }
 
+  /* ===== v398 (A13): aviso de erro fixo até o ×.
+     Ele vale para qualquer conta/sub-aba. Apertar o ×
+     esconde só até ele entrar de novo numa conta que
+     tenha aba de erro: sair da conta do erro e voltar
+     faz o aviso aparecer outra vez, e um erro novo
+     também. Fechar/resolver a aba de erro tira o aviso
+     porque o erro deixou de existir. ===== */
+  var avisoErroDispensado = false;
+  var ultimaContaAvisoErro = null;
+  var errosConhecidos = {};
+  var assinaturaAvisoErro = "";
+  var nomesContasErro = {};
+  var ultimaBuscaNomesErro = 0;
+  var timerNomesErro = null;
+  var tentativasNomesErro = 0;
+  function contaAtualAvisoErro() {
+    var ordem = ["santander", "acess", "invest",
+      "acessInvest"];
+    for (var i = 0; i < ordem.length; i++) {
+      if (areasVisiveis[ordem[i]] && contaDaArea[ordem[i]])
+        return String(contaDaArea[ordem[i]]);
+    }
+    /* Na Conciliação, nenhuma área do Alimentar está na
+       tela, mas ele continua dentro da mesma conta: o
+       nome da conta no topo continua lá. Fora da conta
+       (tela inicial, lista de contas), esse nome some e
+       a conta atual é nenhuma: sair e voltar para a
+       mesma conta conta como entrar de novo. */
+    if (ultimaContaAvisoErro &&
+        document.querySelector(".rec-top-name .rec-name-text"))
+      return ultimaContaAvisoErro;
+    return null;
+  }
+  function atualizarNomesContasErro() {
+    var agora = Date.now();
+    if (agora - ultimaBuscaNomesErro < 1000) return;
+    if (!window.__apollisStorageProntoFlag ||
+        !window.__apollisHistoricoStoreRef) return;
+    ultimaBuscaNomesErro = agora;
+    try {
+      var store = window.__apollisHistoricoStoreRef();
+      if (!store || !Array.isArray(store.reconciliations))
+        return;
+      store.reconciliations.forEach(function (rec) {
+        if (rec && rec.id !== undefined && rec.name)
+          nomesContasErro[String(rec.id)] =
+            String(rec.name).trim();
+      });
+    } catch (e) {}
+  }
+  function errosAbertos() {
+    var erros = [];
+    tabSets.forEach(function (set) {
+      set.tabs.forEach(function (tab) {
+        if (tab.kind === "arquivo" && tab.estado === "erro")
+          erros.push({ area: set.area,
+            conta: String(set.conta), tab: tab });
+      });
+    });
+    return erros;
+  }
+  function textoAvisoErro(erros) {
+    if (erros.length > 1) {
+      var nomes = [];
+      erros.forEach(function (erro) {
+        var nomeConta = nomesContasErro[erro.conta];
+        if (nomeConta && nomes.indexOf(nomeConta) < 0)
+          nomes.push(nomeConta);
+      });
+      return erros.length + " arquivos com erro" +
+        (nomes.length ? " em " + nomes.join(", ") : "") +
+        ". Veja as abas Erro.";
+    }
+    var erro = erros[0];
+    var arquivo = erro.tab.label &&
+      erro.tab.label !== "Enviar arquivo"
+      ? ": " + erro.tab.label : "";
+    var conta = nomesContasErro[erro.conta];
+    if (conta)
+      return "Erro em " + conta + " (" +
+        areaByKey(erro.area).title + ")" + arquivo +
+        ". Veja a aba Erro.";
+    return "Erro no " + areaByKey(erro.area).title + arquivo +
+      ". Veja a aba Erro.";
+  }
+  function marcarErroTab(tab, mensagem) {
+    tab.estado = "erro";
+    tab.erro = mensagem;
+    /* Erro novo, ou o mesmo arquivo falhando de novo ao
+       tentar outra vez, mostra o aviso mesmo se o × já
+       tinha fechado o aviso anterior. */
+    avisoErroDispensado = false;
+  }
+  function syncAvisoErro() {
+    var erros = errosAbertos();
+    var atuais = {};
+    var erroNovo = false;
+    erros.forEach(function (erro) {
+      atuais[erro.tab.uid] = true;
+      if (!errosConhecidos[erro.tab.uid]) erroNovo = true;
+    });
+    if (erroNovo) avisoErroDispensado = false;
+    errosConhecidos = atuais;
+    var atual = contaAtualAvisoErro();
+    if (atual && atual !== ultimaContaAvisoErro &&
+        erros.some(function (erro) {
+          return erro.conta === atual;
+        }))
+      avisoErroDispensado = false;
+    ultimaContaAvisoErro = atual;
+    if (atual) {
+      var nomeTopo = document.querySelector(
+        ".rec-top-name .rec-name-text");
+      if (nomeTopo && nomeTopo.textContent.trim())
+        nomesContasErro[atual] = nomeTopo.textContent.trim();
+    }
+    if (erros.length && !avisoErroDispensado) {
+      atualizarNomesContasErro();
+      var faltaNome = erros.some(function (erro) {
+        return !nomesContasErro[erro.conta];
+      });
+      if (!faltaNome) tentativasNomesErro = 0;
+      else if (!timerNomesErro && tentativasNomesErro < 5) {
+        tentativasNomesErro++;
+        timerNomesErro = setTimeout(function () {
+          timerNomesErro = null;
+          ultimaBuscaNomesErro = 0;
+          syncAvisoErro();
+        }, 1100);
+      }
+    }
+    var el = document.querySelector(".feed-erro-aviso");
+    if (!erros.length || avisoErroDispensado) {
+      if (el) el.remove();
+      assinaturaAvisoErro = "";
+      return;
+    }
+    var texto = textoAvisoErro(erros);
+    var toastEl = document.querySelector(".feed-tabs-toast");
+    var acimaDoToast = toastEl ? toastEl.offsetHeight + 8 : 0;
+    var sig = texto + "|" + acimaDoToast;
+    if (el && assinaturaAvisoErro === sig) return;
+    assinaturaAvisoErro = sig;
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "feed-erro-aviso";
+      el.setAttribute("role", "alert");
+      var span = document.createElement("span");
+      span.className = "feed-erro-aviso-texto";
+      var fechar = document.createElement("button");
+      fechar.type = "button";
+      fechar.textContent = "×";
+      fechar.setAttribute("aria-label", "Fechar aviso de erro");
+      fechar.addEventListener("click", function () {
+        avisoErroDispensado = true;
+        syncAvisoErro();
+      });
+      el.appendChild(span);
+      el.appendChild(fechar);
+      document.body.appendChild(el);
+    }
+    el.querySelector(".feed-erro-aviso-texto").textContent =
+      texto;
+    el.style.bottom = acimaDoToast
+      ? "calc(" + (16 + acimaDoToast) + "px + " +
+        "max(env(safe-area-inset-bottom,0px)," +
+        "var(--bottom-padding,0px)))"
+      : "";
+  }
+
   /* ===== v395 (A5): abas guardadas só neste aparelho,
      só enquanto estiverem abertas. Importou, salvou ou
      fechou no ×, a aba sai do aparelho. Nada sincroniza:
@@ -21736,8 +21916,7 @@ function groupSelectedInterno(area, ctx) {
       try {
         registro.receber(tab.file, tab.uid);
       } catch (e) {
-        tab.estado = "erro";
-        tab.erro = "Não consegui ler este arquivo.";
+        marcarErroTab(tab, "Não consegui ler este arquivo.");
         lendoAtual = null;
         ensure();
         bombearFila();
@@ -22127,16 +22306,23 @@ function groupSelectedInterno(area, ctx) {
         b.setAttribute("aria-selected", String(ativa));
         b.dataset.area = areaKey;
         b.dataset.tab = t.id;
-        b.textContent = t.label +
-          (t.estado === "lendo" ? " · lendo…"
-            : t.estado === "erro" ? " · erro" : "");
+        if (t.estado === "erro") {
+          b.textContent = "Erro";
+          b.title = t.label;
+          b.setAttribute("aria-label", "Erro: " + t.label);
+        } else {
+          b.textContent = t.label +
+            (t.estado === "lendo" ? " · lendo…" : "");
+        }
         var x = document.createElement("button");
         x.type = "button";
         x.className = "feed-tab-x";
         x.textContent = "×";
         x.dataset.area = areaKey;
         x.dataset.tabX = t.id;
-        x.setAttribute("aria-label", "Fechar aba " + t.label);
+        x.setAttribute("aria-label", t.estado === "erro"
+          ? "Fechar aba Erro: " + t.label
+          : "Fechar aba " + t.label);
         wrap.appendChild(b);
         wrap.appendChild(x);
         strip.appendChild(wrap);
@@ -22515,9 +22701,8 @@ function groupSelectedInterno(area, ctx) {
     if (tab.estado !== "lendo") return;
     if (Date.now() - tab.lendoDesde <= 90000) return;
     tab.cancelada = true;
-    tab.estado = "erro";
-    tab.erro = "Sem prévia: " + tab.label +
-      ". Toque na aba dele para tentar de novo.";
+    marcarErroTab(tab, "Sem prévia: " + tab.label +
+      ". Toque na aba Erro para tentar de novo.");
     terminarLeitura(tab.uid);
     if (set.expanded && set.activeId === tab.id &&
         areasVisiveis[areaKey])
@@ -22525,7 +22710,6 @@ function groupSelectedInterno(area, ctx) {
     syncStateFromTab(areaKey);
     ensure();
     persistirAbas();
-    toast(tab.erro);
   }
   function openArquivoPicker(areaKey, set, tab) {
     var card = arquivoCard(areaKey);
@@ -22743,12 +22927,10 @@ function groupSelectedInterno(area, ctx) {
     var base = ativa && ativa.kind === "nova" ? ativa : null;
     var primeira = receberArquivos(areaKey, set, base, files);
     if (primeira && !registroArquivo(areaKey, set)) {
-      primeira.estado = "erro";
-      primeira.erro = "Não abriu " + files[0].name +
-        ". Veja a aba dele.";
+      marcarErroTab(primeira, "Não abriu " + files[0].name +
+        ". Veja a aba Erro.");
       mostrarArquivo(areaKey, set, primeira);
       ensure();
-      toast(primeira.erro);
     }
     reveal(areaKey);
   }, true);
@@ -22964,8 +23146,7 @@ function groupSelectedInterno(area, ctx) {
       ensure();
       return;
     }
-    tab.estado = "erro";
-    tab.erro = d.erro || "Erro neste arquivo.";
+    marcarErroTab(tab, d.erro || "Erro neste arquivo.");
     if (d.nomeArquivo) tab.label = d.nomeArquivo;
     var visivelAqui = areasVisiveis[parsed.area] &&
       set.expanded && set.activeId === tab.id;
@@ -22973,9 +23154,6 @@ function groupSelectedInterno(area, ctx) {
     syncStateFromTab(parsed.area);
     ensure();
     persistirAbas();
-    if (!visivelAqui)
-      toast("Erro neste arquivo (" + tab.label +
-        "). Veja a aba dele.");
   });
   window.addEventListener("apollis-arquivo-estado", function (ev) {
     var d = ev.detail || {};
@@ -23245,6 +23423,7 @@ function groupSelectedInterno(area, ctx) {
         });
       syncAllWraps();
       bombearFila();
+      syncAvisoErro();
       persistirAbas();
     } finally {
       ensureRodando = false;
@@ -23316,9 +23495,9 @@ function groupSelectedInterno(area, ctx) {
           if (!reg || !reg.blob) {
             if (n.tab.estado === "aguardando" ||
                 n.tab.estado === "lendo") {
-              n.tab.estado = "erro";
-              n.tab.erro = "Arquivo não ficou guardado " +
-                "neste aparelho. Escolha de novo.";
+              marcarErroTab(n.tab,
+                "Arquivo não ficou guardado " +
+                "neste aparelho. Escolha de novo.");
             }
             ensure();
             persistirAbas();
@@ -29418,6 +29597,8 @@ div[data-acess-investimento="true"]>div:first-child{
   color:var(--faltante)!important}
 .feed-tab-erro.feed-tab-ativa{background:var(--faltante)!important;
   color:#fff!important}
+.feed-tab-erro .feed-tab-btn{flex:none!important;
+  overflow:visible!important;text-overflow:clip!important}
 .feed-tab-btn{flex:1 1 auto!important;width:auto!important;max-width:100%!important;
   box-sizing:border-box!important;text-align:left!important;
   border:none!important;background:none!important;
@@ -29485,6 +29666,26 @@ div[data-acess-investimento="true"]>div:first-child{
   font-size:16px!important;font-weight:700!important;
   line-height:1!important;cursor:pointer!important;
   padding:2px!important;min-height:0!important}
+.feed-erro-aviso{position:fixed!important;left:50%!important;
+  transform:translateX(-50%)!important;z-index:99990!important;
+  bottom:calc(16px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px)))!important;
+  width:max-content!important;
+  max-width:min(92vw,520px)!important;border-radius:12px!important;
+  padding:10px 14px!important;font-size:13px!important;
+  font-weight:600!important;line-height:1.4!important;
+  background:var(--faltante-soft)!important;color:var(--text)!important;
+  border:1px solid var(--faltante)!important;
+  box-shadow:0 12px 32px color-mix(in srgb,var(--sombra,#000) 25%,transparent)!important;
+  display:flex!important;gap:10px!important;
+  align-items:flex-start!important}
+.feed-erro-aviso .feed-erro-aviso-texto{flex:1!important;
+  min-width:0!important;overflow-wrap:anywhere!important}
+.feed-erro-aviso button{flex:none!important;border:none!important;
+  background:none!important;color:inherit!important;
+  font-size:18px!important;font-weight:700!important;
+  line-height:1!important;cursor:pointer!important;
+  padding:2px 4px!important;min-height:0!important}
 </style>
 
 <style>
