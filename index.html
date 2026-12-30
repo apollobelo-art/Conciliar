@@ -6118,7 +6118,16 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      o Selecionar tudo continua sendo o dos lançamentos.
      Clique normal numa aba abre a aba e limpa a seleção;
      esconder as abas também limpa. Nada mais muda. */
-  var APOLLIS_VERSAO = "v402-2026-12-30";
+  /* v403 (A17, desenho dele): cancelar a janela de
+     escolher arquivo volta a aba para o estado normal,
+     com as três opções, sem ficar presa em "escolhendo"
+     (vale o cancelamento do aparelho, a volta do foco e
+     a volta da tela para visível). Qualquer falha ao
+     escolher ou ler arquivo — a janela não abrir, o
+     aparelho não entregar o arquivo, a leitura falhar —
+     vira aba Erro com o aviso fixo do A13, nunca
+     silêncio nem aba travada esperando. Nada mais muda. */
+  var APOLLIS_VERSAO = "v403-2026-12-30";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -11173,7 +11182,13 @@ function janelaDuplicarDiaInvestimento({dia,pendente,aoCancelar,aoConfirmar,anoR
    explorador e some de vez ao escolher ou cancelar. Nada montado
    escondido no cartão, nenhum script movendo o campo. A fila de
    vários arquivos entrega os próximos pelo receber registrado
-   aqui, sem campo esperando na tela. */
+   aqui, sem campo esperando na tela.
+   v403 (A17): cancelar volta a aba ao normal (três opções) por
+   qualquer sinal de retorno — cancelamento do aparelho, volta
+   do foco ou da tela para visível. Falha ao escolher (janela
+   não abre, aparelho não entrega o arquivo) nunca é silêncio:
+   vira aba Erro com aviso fixo, pelo aoFalhar de quem chamou
+   ou, sem ele, pelo aviso de erro da aba atual da área. */
 function abrirSeletorArquivo(chave,rotulo,receber,op){
   op=op||{};
   let input=document.createElement("input");
@@ -11184,28 +11199,62 @@ function abrirSeletorArquivo(chave,rotulo,receber,op){
   input.dataset.arquivoChave=chave;
   input.__apollisPosEscolha=op.aoEscolher||null;
   let encerrado=!1;
-  let limpar=()=>{if(encerrado)return;encerrado=!0;input.remove()};
+  let aoVoltar=()=>{
+    setTimeout(()=>{
+      if(!encerrado&&input.isConnected&&
+          !(input.files&&input.files.length))
+        cancelar();
+    },500);
+  };
+  let aoVisivel=()=>{if(!document.hidden)aoVoltar()};
+  let limpar=()=>{if(encerrado)return;encerrado=!0;
+    window.removeEventListener("focus",aoVoltar);
+    document.removeEventListener("visibilitychange",aoVisivel);
+    input.remove()};
+  let cancelar=()=>{if(encerrado)return;limpar();
+    if(op.aoCancelar)op.aoCancelar()};
+  let falhar=(msg)=>{if(encerrado)return;limpar();
+    if(op.aoFalhar){op.aoFalhar(msg);return}
+    window.dispatchEvent(new CustomEvent(
+      "apollis-arquivo-erro",{detail:{chave:chave,
+        tabUid:(window.__apollisTabAtual||{})[chave]||null,
+        erro:msg,nomeArquivo:""}}))};
   input.addEventListener("change",()=>{
     let arquivo=input.files&&input.files[0];
+    if(!arquivo){
+      falhar("O aparelho não entregou o arquivo. "+
+        "Toque na aba Erro para tentar de novo.");
+      return;
+    }
     limpar();
-    if(arquivo){if(!input.__apollisAguardandoFila)
+    try{
+      if(!input.__apollisAguardandoFila)
         receber(arquivo,input.__apollisTabUid||null);
-      if(op.aoEscolher)op.aoEscolher()}
+    }catch(e){
+      if(op.aoFalhar)op.aoFalhar(
+        "Não consegui ler este arquivo. "+
+        "Toque na aba Erro para tentar de novo.");
+      else window.dispatchEvent(new CustomEvent(
+        "apollis-arquivo-erro",{detail:{chave:chave,
+          tabUid:input.__apollisTabUid||
+            (window.__apollisTabAtual||{})[chave]||null,
+          erro:"Não consegui ler este arquivo. "+
+            "Toque na aba Erro para tentar de novo.",
+          nomeArquivo:arquivo.name||""}}));
+      return;
+    }
+    if(op.aoEscolher)op.aoEscolher();
   });
-  input.addEventListener("cancel",()=>{
-    limpar();
-    if(op.aoCancelar)op.aoCancelar();
-  });
-  window.addEventListener("focus",()=>{
-    setTimeout(()=>{
-      if(input.isConnected&&!(input.files&&input.files.length)){
-        limpar();
-        if(op.aoCancelar)op.aoCancelar();
-      }
-    },500);
-  },{once:!0});
-  (op.host||document.body).appendChild(input);
-  input.click();
+  input.addEventListener("cancel",cancelar);
+  window.addEventListener("focus",aoVoltar);
+  document.addEventListener("visibilitychange",aoVisivel);
+  try{
+    (op.host||document.body).appendChild(input);
+    input.click();
+  }catch(e){
+    falhar("Não consegui abrir a escolha de arquivo. "+
+      "Toque na aba Erro para tentar de novo.");
+  }
   return input;
 }
 function registrarArquivo(chave,rotulo,receber){
@@ -23361,14 +23410,14 @@ function groupSelectedInterno(area, ctx) {
       pintarSelecaoAbas();
       syncBotoesSelecaoAbas();
     }
-    /* Fechar aba lendo/aguardando cancela a leitura dela. */
+    /* Fechar aba lendo/aguardando cancela a leitura dela.
+       v403 (A17): a fila anda na hora, sem as outras abas
+       ficarem aguardando uma leitura que já foi cancelada. */
     if (tab.kind === "arquivo" &&
         (tab.estado === "lendo" || tab.estado === "aguardando")) {
       tab.cancelada = true;
       tab.estado = "aguardando";
-      filaLeitura = filaLeitura.filter(function (item) {
-        return item.tab.uid !== tab.uid;
-      });
+      terminarLeitura(tab.uid);
     }
     apagarArquivoTab(tab);
     if (opts.desfazer) {
@@ -23925,15 +23974,26 @@ function groupSelectedInterno(area, ctx) {
   function openArquivoPicker(areaKey, set, tab) {
     var card = arquivoCard(areaKey);
     var registro = registroArquivo(areaKey, set);
-    if (!card || !registro) return false;
     tab.kind = "arquivo";
-    tab.estado = "escolhendo";
     tab.label = "Enviar arquivo";
-    tab.erro = "";
     set.activeId = tab.id;
     set.expanded = true;
     aplicadoUid[areaKey] = tab.uid;
     marcarTabAtual(areaKey, set, tab);
+    /* v403 (A17): sem cartão/registro a janela nem abre:
+       aba Erro com aviso fixo, nunca silêncio. */
+    if (!card || !registro) {
+      marcarErroTab(tab,
+        "Não consegui abrir a escolha de arquivo. " +
+        "Toque na aba Erro para tentar de novo.");
+      syncStateFromTab(areaKey);
+      ensure();
+      mostrarArquivo(areaKey, set, tab);
+      persistirAbas();
+      return false;
+    }
+    tab.estado = "escolhendo";
+    tab.erro = "";
     syncStateFromTab(areaKey);
     ensure();
     mostrarArquivo(areaKey, set, tab);
@@ -23945,6 +24005,8 @@ function groupSelectedInterno(area, ctx) {
       ensure();
       reveal(areaKey);
     };
+    /* v403 (A17): cancelou a janela, a aba volta ao
+       normal, com as três opções, sem ficar escolhendo. */
     var cancelado = function () {
       if (tab.estado !== "escolhendo") return;
       tab.kind = "nova";
@@ -23956,23 +24018,31 @@ function groupSelectedInterno(area, ctx) {
       ensure();
       persistirAbas();
     };
-    var input = registro.abrir({
-      host: wrapRegistry[areaKey] || document.body,
-      aoEscolher: escolhido,
-      aoCancelar: cancelado
-    });
-    var onFocus = function () {
-      window.removeEventListener("focus", onFocus);
-      setTimeout(function () {
-        if (tab.estado !== "escolhendo") return;
-        if (input.files && input.files.length) {
-          escolhido();
-          return;
-        }
-        cancelado();
-      }, 500);
+    /* v403 (A17): falha ao escolher vira aba Erro com o
+       aviso fixo do A13, nunca silêncio nem espera. */
+    var falhou = function (msg) {
+      if (tab.estado !== "escolhendo" &&
+          tab.estado !== "erro") return;
+      tab.kind = "arquivo";
+      marcarErroTab(tab, msg ||
+        "Não consegui abrir a escolha de arquivo. " +
+        "Toque na aba Erro para tentar de novo.");
+      syncStateFromTab(areaKey);
+      ensure();
+      mostrarArquivo(areaKey, set, tab);
+      persistirAbas();
     };
-    window.addEventListener("focus", onFocus);
+    try {
+      registro.abrir({
+        host: wrapRegistry[areaKey] || document.body,
+        aoEscolher: escolhido,
+        aoCancelar: cancelado,
+        aoFalhar: falhou
+      });
+    } catch (e) {
+      falhou();
+      return false;
+    }
     return true;
   }
   /* Arquivos escolhidos/soltos: o primeiro fica na aba
@@ -24052,7 +24122,32 @@ function groupSelectedInterno(area, ctx) {
     if (base && ativa.id !== set.activeId) base = null;
     if (!base && set.expanded && ativa && ativa.kind === "nova")
       base = ativa;
-    var primeira = receberArquivos(parsed.area, set, base, files);
+    var primeira = null;
+    try {
+      primeira = receberArquivos(parsed.area, set, base, files);
+    } catch (e) {
+      /* v403 (A17): arquivo escolhido mas não entregue à
+         aba vira aba Erro com aviso fixo, sem ficar
+         escolhendo nem esperando em silêncio. A fila é
+         marcada mesmo assim para o cartão não ler direto
+         por fora da aba. */
+      var tabErro = base || ativa;
+      if (tabErro) {
+        tabErro.kind = "arquivo";
+        tabErro.label = files[0] ? files[0].name
+          : "Enviar arquivo";
+        marcarErroTab(tabErro,
+          "Não consegui ler este arquivo. " +
+          "Toque na aba Erro para tentar de novo.");
+        mostrarArquivo(parsed.area, set, tabErro);
+      }
+      input.__apollisTabUid = tabErro ? tabErro.uid : null;
+      input.__apollisAguardandoFila = true;
+      syncStateFromTab(parsed.area);
+      ensure();
+      persistirAbas();
+      return;
+    }
     /* A leitura é da fila das abas, uma por vez: o cartão
        não lê direto no change (A3). */
     input.__apollisTabUid = primeira ? primeira.uid : null;
@@ -24146,7 +24241,26 @@ function groupSelectedInterno(area, ctx) {
     var set = getSet(areaKey, contaDaArea[areaKey], true);
     var ativa = tabAtiva(set);
     var base = ativa && ativa.kind === "nova" ? ativa : null;
-    var primeira = receberArquivos(areaKey, set, base, files);
+    var primeira = null;
+    try {
+      primeira = receberArquivos(areaKey, set, base, files);
+    } catch (e) {
+      /* v403 (A17): soltar o arquivo e falhar ao entregar
+         à aba também vira aba Erro com aviso fixo. */
+      var tabErro = base || ativa || novaTab(set, "arquivo");
+      tabErro.kind = "arquivo";
+      tabErro.label = files[0].name;
+      set.activeId = tabErro.id;
+      set.expanded = true;
+      marcarErroTab(tabErro,
+        "Não consegui ler este arquivo. " +
+        "Toque na aba Erro para tentar de novo.");
+      mostrarArquivo(areaKey, set, tabErro);
+      syncStateFromTab(areaKey);
+      ensure();
+      persistirAbas();
+      return;
+    }
     if (primeira && !registroArquivo(areaKey, set)) {
       marcarErroTab(primeira, "Não abriu " + files[0].name +
         ". Veja a aba Erro.");
