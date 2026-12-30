@@ -5917,7 +5917,18 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      nunca abre janela do Alimentar na conta nova: o painel
      aberto é guardado por conta e volta ao retornar, com a
      fila pausada e aviso nomeando a conta/lado de origem. */
-  var APOLLIS_VERSAO = "v390-2026-12-29";
+  /* v391 (pedido dele): a fila de vários arquivos vira
+     abinhas finas numa linha só, rolando para o lado se não
+     couber, igual aba de navegador: a do arquivo aberto
+     marcada, as outras clicáveis para transitar livremente,
+     nome cortado na aba (inteiro na janela de edição), sem
+     caixa grande, sem botão largo e sem repetir
+     "aberto/aguardando" em cada arquivo; o × pequeno na aba
+     continua tirando o arquivo da fila. O aviso de fila
+     pausada ao trocar de conta fica fixo na tela até ele
+     voltar para a conta de origem: não some por tempo e
+     não tem × para esconder a fila. */
+  var APOLLIS_VERSAO = "v391-2026-12-29";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -26672,20 +26683,24 @@ body main :is(section[aria-label="Área SANTANDER"],
 </style>
 
 <script>
-/* Fila de vários arquivos (v390, pedido dele): qualquer arquivo
-   selecionado passa pela janela de edição (Colar), um por vez,
-   e a fila fica VISÍVEL nessa janela e no cartão Enviar arquivo:
-   nome de cada arquivo escolhido e a conta/lado de destino.
-   Dá para transitar livremente clicando em qualquer arquivo
-   aguardando, sem importar nem cancelar o aberto; a edição
-   (texto e marcação da prévia) de cada arquivo fica guardada
-   ao transitar e volta ao retornar para ele. Importou o aberto,
-   ele sai da fila e o próximo abre. O × tira um arquivo da fila.
+/* Fila de vários arquivos (v390/v391, pedido dele): qualquer
+   arquivo selecionado passa pela janela de edição (Colar), um
+   por vez, e a fila fica VISÍVEL nessa janela e no cartão
+   Enviar arquivo como abinhas finas numa linha só, rolando
+   para o lado se não couber (nome cortado na aba, inteiro na
+   janela de edição; a do aberto marcada). Dá para transitar
+   livremente clicando em qualquer aba, sem importar nem
+   cancelar o aberto; a edição (texto e marcação da prévia)
+   de cada arquivo fica guardada ao transitar e volta ao
+   retornar para ele. Importou o aberto, ele sai da fila e o
+   próximo abre. O × pequeno na aba tira um arquivo da fila.
    A fila é da conta/lado/área onde começou (v388): trocar de
-   conta pausa com aviso dizendo para onde ela vai, e nenhum
-   arquivo abre na conta nova; voltar para a origem continua
-   de onde parou. Soltar arquivo fora do cartão Enviar arquivo
-   avisa em vez de o navegador abrir o arquivo. */
+   conta pausa com aviso FIXO na tela, dizendo para onde ela
+   vai, até ele voltar para a origem (sem sumir por tempo e
+   sem ×); nenhum arquivo abre na conta nova; voltar para a
+   origem continua de onde parou e o aviso sai. Soltar
+   arquivo fora do cartão Enviar arquivo avisa em vez de o
+   navegador abrir o arquivo. */
 (function () {
   "use strict";
   var queues = new Map();
@@ -26748,8 +26763,7 @@ body main :is(section[aria-label="Área SANTANDER"],
       el.className = "feed-fila-toast";
       el.setAttribute("role", "status");
       el.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);" +
-        "bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));" +
-        "z-index:99990;max-width:min(92vw,520px);border-radius:12px;" +
+        "z-index:99991;max-width:min(92vw,520px);border-radius:12px;" +
         "padding:10px 14px;font-size:13px;font-weight:600;line-height:1.4;" +
         "background:var(--excedente-soft);color:var(--text);" +
         "border:1px solid var(--excedente);box-shadow:0 12px 32px color-mix(in srgb,var(--sombra,#000) 25%,transparent);" +
@@ -26767,64 +26781,120 @@ body main :is(section[aria-label="Área SANTANDER"],
       el.appendChild(btn);
       document.body.appendChild(el);
     }
+    /* Com o aviso fixo de fila pausada na tela, o aviso
+       passageiro nasce acima dele, sem tapar a fila. */
+    var pausada = document.querySelector(".feed-fila-pausada-wrap");
+    el.style.bottom = "calc(" + (pausada ? "84px" : "16px") +
+      " + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))";
     el.querySelector(".feed-fila-toast-texto").textContent = text;
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.remove(); }, 10000);
   }
 
-  /* Barra da fila dentro do cartão (janela de edição e cartão
-     Enviar arquivo): destino no título e um botão por arquivo,
-     para transitar clicando. É <aside>, não <div>, para não
-     passar por prévia aberta nas regras do painel. */
+  /* Aviso de fila pausada (v391, pedido dele): fica FIXO na
+     tela enquanto ele estiver fora da conta de origem, sem
+     sumir por tempo e sem × para esconder a fila. Só sai
+     quando ele volta para a conta de origem (ou a fila
+     termina). Um aviso por fila pausada, empilhados. */
+  function mostrarPausada(q) {
+    var wrap = document.querySelector(".feed-fila-pausada-wrap");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.className = "feed-fila-pausada-wrap";
+      wrap.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);" +
+        "bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));" +
+        "z-index:99990;width:max-content;max-width:min(92vw,520px);" +
+        "display:flex;flex-direction:column;gap:6px;align-items:center;" +
+        "pointer-events:none";
+      document.body.appendChild(wrap);
+    }
+    var el = wrap.querySelector(
+      '[data-fila-pausada="' + q.key + '"]');
+    if (!el) {
+      el = document.createElement("div");
+      el.setAttribute("data-fila-pausada", q.key);
+      el.setAttribute("role", "status");
+      el.style.cssText = "border-radius:12px;padding:10px 14px;" +
+        "font-size:13px;font-weight:600;line-height:1.4;" +
+        "background:var(--excedente-soft);color:var(--text);" +
+        "border:1px solid var(--excedente);" +
+        "box-shadow:0 12px 32px color-mix(in srgb,var(--sombra,#000) 25%,transparent)";
+      wrap.appendChild(el);
+    }
+    var texto = "Fila pausada: " + q.items.length +
+      (q.items.length === 1
+        ? " arquivo aguardando para "
+        : " arquivos aguardando para ") +
+      q.destino + ". Volte para lá para continuar.";
+    if (el.textContent !== texto) el.textContent = texto;
+  }
+  function esconderPausada(q) {
+    var wrap = document.querySelector(".feed-fila-pausada-wrap");
+    if (!wrap) return;
+    var el = wrap.querySelector(
+      '[data-fila-pausada="' + q.key + '"]');
+    if (el) el.remove();
+    if (!wrap.children.length) wrap.remove();
+  }
+
+  /* Abas da fila dentro do cartão (janela de edição e cartão
+     Enviar arquivo), v391: abinhas finas numa linha só,
+     rolando para o lado se não couber, igual aba de
+     navegador. A do arquivo aberto fica marcada, as outras
+     clicáveis para transitar livremente; nome cortado na
+     aba (inteiro no título da aba e na janela de edição),
+     sem caixa grande, sem botão largo e sem repetir
+     "aberto/aguardando" — só "lendo…"/"erro" aparecem,
+     porque são aviso, não estado de espera. O × pequeno na
+     aba tira o arquivo da fila. É <aside>, não <div>, para
+     não passar por prévia aberta nas regras do painel. */
   function assinatura(q) {
     return q.destino + "|" + q.currentId + "|" +
       (q.lendoId || "") + "|" + q.items.map(function (i) {
         return i.id + ":" + i.estado + ":" + (i.lido ? 1 : 0);
       }).join(",");
   }
-  function rotuloEstado(q, item) {
-    if (q.lendoId === item.id) return "lendo…";
-    if (item.estado === "erro") return "erro";
-    if (item.id === q.currentId) return "aberto";
-    return "aguardando";
-  }
   function montarBarra(q) {
     var bar = document.createElement("aside");
     bar.className = "feed-fila-bar";
     bar.setAttribute("role", "status");
-    bar.style.cssText = "display:block;margin-top:8px;border-radius:8px;" +
-      "padding:8px 10px;font-size:12px;line-height:1.4;" +
-      "background:var(--excedente-soft);color:var(--text);" +
-      "border:1px solid var(--excedente)";
-    var head = document.createElement("p");
-    head.style.cssText = "margin:0;font-weight:700";
-    head.textContent = q.items.length +
+    bar.setAttribute("aria-label", q.items.length +
       (q.items.length === 1 ? " arquivo para " : " arquivos para ") +
-      q.destino;
-    bar.appendChild(head);
+      q.destino);
+    bar.style.cssText = "display:block;margin-top:6px";
     var lista = document.createElement("div");
-    lista.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-top:6px";
+    lista.className = "feed-fila-abas";
+    lista.style.cssText = "position:relative;display:flex;flex-wrap:nowrap;gap:4px;" +
+      "align-items:flex-end;overflow-x:auto;overflow-y:hidden;" +
+      "border-bottom:1px solid var(--excedente);" +
+      "scrollbar-width:thin;padding:0 2px";
     q.items.forEach(function (item) {
-      var wrap = document.createElement("span");
-      wrap.style.cssText = "display:inline-flex;align-items:stretch;max-width:100%";
       var aberto = item.id === q.currentId && item.estado !== "erro";
+      var erro = item.estado === "erro";
+      var wrap = document.createElement("span");
+      wrap.style.cssText = "display:inline-flex;align-items:center;flex:none;" +
+        "max-width:min(44vw,190px);border:1px solid " +
+        (erro ? "var(--faltante)" : "var(--excedente)") +
+        ";border-bottom:none;border-radius:8px 8px 0 0;" +
+        "padding:3px 3px 3px 9px;" +
+        (aberto
+          ? "background:var(--comp);color:#fff"
+          : "background:var(--surface-alt,var(--surface));color:" +
+            (erro ? "var(--faltante)" : "var(--dim)")) +
+        (q.lendoId ? ";opacity:.65" : "");
       var b = document.createElement("button");
       b.type = "button";
-      b.textContent = item.name + " · " + rotuloEstado(q, item);
       b.title = item.name;
       b.setAttribute("aria-label", "Abrir " + item.name);
       if (aberto) b.setAttribute("aria-current", "true");
       b.disabled = !!q.lendoId;
-      b.style.cssText = "border:1px solid " +
-        (item.estado === "erro" ? "var(--faltante)" : "var(--excedente)") +
-        ";border-radius:8px 0 0 8px;padding:5px 9px;font-size:12px;" +
-        "font-weight:" + (aberto ? "700" : "600") + ";cursor:pointer;" +
-        "text-align:left;word-break:break-all;max-width:100%;" +
-        (aberto
-          ? "background:var(--comp);color:#fff"
-          : "background:var(--surface);color:" +
-            (item.estado === "erro" ? "var(--faltante)" : "var(--text)")) +
-        (b.disabled ? ";opacity:.55;cursor:default" : "");
+      b.style.cssText = "border:none;background:none;color:inherit;" +
+        "padding:0;font-size:11.5px;line-height:1.35;min-width:0;min-height:0;height:auto;" +
+        "font-weight:" + (aberto ? "700" : "600") + ";" +
+        "cursor:" + (b.disabled ? "default" : "pointer") + ";" +
+        "white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+      b.textContent = item.name +
+        (q.lendoId === item.id ? " · lendo…" : erro ? " · erro" : "");
       b.addEventListener("click", function () { abrirItem(q, item.id); });
       var x = document.createElement("button");
       x.type = "button";
@@ -26832,10 +26902,9 @@ body main :is(section[aria-label="Área SANTANDER"],
       x.setAttribute("aria-label", "Tirar " + item.name + " da fila");
       x.title = "Tirar da fila";
       x.disabled = !!q.lendoId;
-      x.style.cssText = "border:1px solid var(--excedente);border-left:none;" +
-        "border-radius:0 8px 8px 0;padding:5px 8px;font-size:13px;" +
-        "font-weight:700;cursor:pointer;background:var(--surface);" +
-        "color:var(--dim)" + (x.disabled ? ";opacity:.55;cursor:default" : "");
+      x.style.cssText = "flex:none;border:none;background:none;color:inherit;" +
+        "padding:0 3px;font-size:12px;font-weight:700;line-height:1;min-height:0;height:auto;" +
+        "cursor:" + (x.disabled ? "default" : "pointer") + ";opacity:.75";
       x.addEventListener("click", function () { tirarItem(q, item.id); });
       wrap.appendChild(b);
       wrap.appendChild(x);
@@ -26866,6 +26935,17 @@ body main :is(section[aria-label="Área SANTANDER"],
         else
           card.insertBefore(nova, card.firstChild);
       }
+      /* Aba do arquivo aberto sempre à vista na linha que
+         rola para o lado, sem rolar a página junto. */
+      var lista = nova.querySelector(".feed-fila-abas");
+      var ativa = nova.querySelector('[aria-current="true"]');
+      if (lista && ativa && ativa.parentNode) {
+        var aba = ativa.parentNode;
+        lista.scrollLeft = Math.max(0,
+          aba.offsetLeft - lista.clientWidth + aba.offsetWidth + 8);
+        if (aba.offsetLeft < lista.scrollLeft)
+          lista.scrollLeft = Math.max(0, aba.offsetLeft - 8);
+      }
     });
   }
   function removerBarras(q) {
@@ -26881,6 +26961,7 @@ body main :is(section[aria-label="Área SANTANDER"],
   function finish(q, text) {
     queues.delete(q.key);
     removerBarras(q);
+    esconderPausada(q);
     if (text) toast(text);
   }
 
@@ -26992,6 +27073,7 @@ body main :is(section[aria-label="Área SANTANDER"],
       existing.items = existing.items.concat(novosItens(files));
       if (destino) existing.destino = destino;
       render(existing);
+      if (existing.pauseNotified) mostrarPausada(existing);
       toast("Mais " + files.length + " na fila (total " +
         existing.items.length + ").");
       return "somou";
@@ -27180,6 +27262,8 @@ body main :is(section[aria-label="Área SANTANDER"],
       if (cards.length) {
         var voltou = q.pauseNotified;
         q.pauseNotified = false;
+        /* Voltou para a conta de origem: o aviso fixo sai. */
+        esconderPausada(q);
         salvarEdicaoAtual(q);
         render(q);
         if (voltou && !q.lendoId) {
@@ -27200,17 +27284,23 @@ body main :is(section[aria-label="Área SANTANDER"],
             else entregar(q, proximoVoltou);
           }
         }
-      } else if (!q.pauseNotified && !q.lendoId &&
-          Date.now() > q.pausaAte) {
+      } else if (!q.lendoId && Date.now() > q.pausaAte) {
         /* Cartão da conta de origem fora da tela (trocou de
            conta/área ou fechou o painel): a fila pausa aqui e
-           só continua lá; nenhum arquivo abre em outra conta. */
+           só continua lá; nenhum arquivo abre em outra conta.
+           O aviso fica fixo na tela até ele voltar para a
+           conta de origem (v391): sem sumir por tempo e sem
+           ×. Chamar de novo só atualiza a contagem/destino. */
         q.pauseNotified = true;
-        toast("Fila pausada: " + q.items.length +
-          (q.items.length === 1
-            ? " arquivo aguardando para "
-            : " arquivos aguardando para ") +
-          q.destino + ". Volte para lá para continuar.");
+        mostrarPausada(q);
+      } else if (!q.pauseNotified && !q.lendoId && !q.pausaTimer) {
+        /* Pausa curta logo depois de importar: confere de
+           novo quando ela acabar, para o aviso fixo nascer
+           mesmo sem outra mudança na tela. */
+        q.pausaTimer = setTimeout(function () {
+          q.pausaTimer = null;
+          scheduleCheck();
+        }, Math.max(50, q.pausaAte - Date.now() + 50));
       }
       if (q.lendoId) {
         var item = itemPorId(q, q.lendoId);
