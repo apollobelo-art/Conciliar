@@ -5960,7 +5960,31 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      ali, sem número. As abas das outras contas continuam
      existindo escondidas/preservadas e voltam ao retornar,
      só não contam no selinho da conta atual. */
-  var APOLLIS_VERSAO = "v394-2026-12-29";
+  /* v395 (auditoria do Alimentar em abas, itens A1–A7 que
+     ele mandou corrigir + Ctrl+−): cada aba com conteúdo
+     próprio (prévia/erro/texto/manual/marcação da aba,
+     sem cartão único compartilhado nem herança de outra
+     conta); salvar/importar/marcar/ler carregam a
+     identidade da aba, transitar no meio não fecha nem
+     marca a aba errada e arquivos de mesmo nome não se
+     confundem; uma leitura por vez, na ordem, fechar a
+     aba lendo cancela a leitura dela; trocar Conta
+     Corrente↔ContaMax também esconde as abas sozinho,
+     Santander ContaMax e ACESS ContaMax; abas guardadas
+     só neste aparelho e só enquanto abertas (fechar/
+     reabrir, atualizar ou recarregar volta onde parou
+     com arquivo/texto/manual/marcações; importou, salvou
+     ou fechou no ×, sai do aparelho; sem sincronizar);
+     selinho continua no − contando aba nova vazia, é o
+     número de abas abertas só na sub-aba atual, e ao
+     esconder a aba aberta sem nada escolhido fecha
+     sozinha; × continua apagando na hora sem
+     confirmação, com Desfazer por alguns segundos,
+     Ctrl+T nova aba mesmo com o Alimentar fechado,
+     Ctrl+W fecha a aba atual, Ctrl+Shift+T recupera a
+     fechada e Ctrl+− exclui o selecionado pela mesma
+     janela do botão Excluir. */
+  var APOLLIS_VERSAO = "v395-2026-12-30";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -9411,7 +9435,8 @@ function abrirSeletorArquivo(chave,rotulo,receber,op){
   input.addEventListener("change",()=>{
     let arquivo=input.files&&input.files[0];
     limpar();
-    if(arquivo){receber(arquivo);
+    if(arquivo){if(!input.__apollisAguardandoFila)
+        receber(arquivo,input.__apollisTabUid||null);
       if(op.aoEscolher)op.aoEscolher()}
   });
   input.addEventListener("cancel",()=>{
@@ -10069,11 +10094,9 @@ return[cab,...linhasItens(itensRender)];
    cria vários iguais. Salvou, o painel fecha (evento para o menu
    Alimentar) e o Tipo volta para o padrão. */
 let n=ps(),
-__gm=(window.__apollisUiGet?window.__apollisUiGet("alimentar-manual:"+t+":"+e,null):null)||{},
-[r,s]=De.useState(__gm.data||lG()),[i,l]=De.useState(__gm.historico||""),[o,c]=De.useState(__gm.valor||""),
-[f,d]=De.useState(__gm.tipo||"credito"),[u,h]=De.useState(""),[qtd,setQtd]=De.useState(__gm.qtd||"1"),
+[r,s]=De.useState(lG()),[i,l]=De.useState(""),[o,c]=De.useState(""),
+[f,d]=De.useState("credito"),[u,h]=De.useState(""),[qtd,setQtd]=De.useState("1"),
 [confirma,setConfirma]=De.useState(!1),[janelaAno,setJanelaAno]=De.useState(!1);
-De.useEffect(()=>{if(window.__apollisUiSet)window.__apollisUiSet("alimentar-manual:"+t+":"+e,{data:r,historico:i,valor:o,tipo:f,qtd:qtd})},[r,i,o,f,qtd]);
 let recYear=anoRecPorId(e);
 let valorCent=Kl(o),qNum=parseInt(qtd,10);
 let amountStored=valorCent===null?0:(soCM?(f==="credito"?-Math.abs(valorCent):Math.abs(valorCent)):(f==="debito"?-Math.abs(valorCent):Math.abs(valorCent)));
@@ -10084,8 +10107,8 @@ let mudou=(fn)=>(v)=>{fn(v);setConfirma(!1)};
 let p=nn({mutationFn:(w)=>{let q=w.quantidade||1;
 if(q<=1)return an.addEntry({reconciliationId:e,side:t,date:w.date,description:w.description,amountCents:w.amountCents});
 return an.importEntries({reconciliationId:e,side:t,entries:Array.from({length:q},()=>({date:w.date,description:w.description,amountCents:w.amountCents}))})},
-onSuccess:(res,w)=>{l(""),c(""),h(""),setQtd("1"),d("credito"),s(lG()),setConfirma(!1),n(e),
-window.dispatchEvent(new CustomEvent("apollis-feed-salvou",{detail:{area:soCM?"acessInvest":t}})),
+onSuccess:(res,w)=>{let aindaAqui=!w.tabUid||(window.__apollisTabAtual||{})["lancamentos:"+t+":"+(soCM?"contamax":"conta-corrente")+":"+e]===w.tabUid;if(aindaAqui){l(""),c(""),h(""),setQtd("1"),d("credito"),s(lG()),setConfirma(!1)}n(e),
+window.dispatchEvent(new CustomEvent("apollis-feed-salvou",{detail:{area:soCM?"acessInvest":t,origem:"manual",chave:"lancamentos:"+t+":"+(soCM?"contamax":"conta-corrente")+":"+e,tabUid:w.tabUid||null}})),
 a((w.quantidade||1)>1?`${w.quantidade} lançamentos ${Cn[t]} adicionados.`:`Lançamento ${Cn[t]} adicionado.`)},
 onError:(w)=>h(Ua(w))});
 let m=(w)=>{if(w.preventDefault(),!r){h("Informe a data.");return}
@@ -10101,7 +10124,7 @@ if(!Number.isFinite(q)||q<1||q>1000){h("Quantidade de 1 a 1.000.");return}
    salvar no ano correspondente. */
 if(Number(r.slice(0,4))!==recYear){setJanelaAno(!0);return}
 if(precisaConfirmar&&!confirma){setConfirma(!0);return}
-p.mutate({date:r,description:i.trim(),amountCents:amountStored,quantidade:q})};
+p.mutate({date:r,description:i.trim(),amountCents:amountStored,quantidade:q,tabUid:(window.__apollisTabAtual||{})["lancamentos:"+t+":"+(soCM?"contamax":"conta-corrente")+":"+e]||null})};
 return y.jsxs("form",{onSubmit:m,className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4",children:[
 y.jsx("h3",{className:"text-sm font-bold",children:"Lançamento manual"}),
 soCM&&y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:"Só aplicação e resgate ContaMax."}),
@@ -10457,34 +10480,50 @@ var Wve=["xlsx","xls","xlsm","ods","pdf","csv","tsv","txt","ofx","qfx"],gne=1572
    (aplicações/resgates na ContaMax), textos curtos e Desmarcar
    duplicados tirando também os repetidos dentro do arquivo. */
 let r=ps(),
-__ga=(window.__apollisUiGet?window.__apollisUiGet("alimentar-arquivo:"+t+":"+e,null):null)||{},
-[i,l]=De.useState(__ga.nome||""),[o,c]=De.useState(__ga.previa||null),
-[f,d]=De.useState(new Set(__ga.excluidos||[])),[u,h]=De.useState(""),[p,m]=De.useState(!1),
-[janelaAno,setJanelaAno]=De.useState(!1);
-De.useEffect(()=>{if(window.__apollisUiSet)window.__apollisUiSet("alimentar-arquivo:"+t+":"+e,{nome:i,previa:o,excluidos:[...f]})},[i,o,f]);
+[i,l]=De.useState(""),[o,c]=De.useState(null),
+[f,d]=De.useState(new Set),[u,h]=De.useState(""),[p,m]=De.useState(!1),
+[janelaAno,setJanelaAno]=De.useState(!1),
+[donoUid,setDonoUid]=De.useState(null),[lendoUid,setLendoUid]=De.useState(null),[estadoCartao,setEstadoCartao]=De.useState(""),
+donoRef=De.useRef(null);
+let chaveArquivo="lancamentos:"+t+":"+(soCM?"contamax":"conta-corrente")+":"+e;
+let marcarDono=(uid)=>{donoRef.current=uid||null;setDonoUid(uid||null)};
+/* v395 (A1/A2): o cartão mostra só o conteúdo da aba dona;
+   trocar de aba troca nome/prévia/erro/marcação juntos. */
+De.useEffect(()=>{let fn=(ev)=>{let det=ev.detail||{};
+if(det.chave!==chaveArquivo)return;
+marcarDono(det.tabUid||null);l(det.nome||"");
+c(det.previa||null);d(new Set(det.excluidos||[]));
+h(det.erro||"");setEstadoCartao(det.estado||"")};
+window.addEventListener("apollis-arquivo-mostrar",fn);
+return ()=>window.removeEventListener("apollis-arquivo-mostrar",fn)},[chaveArquivo]);
+De.useEffect(()=>{if(donoUid)window.dispatchEvent(new CustomEvent("apollis-arquivo-estado",{detail:{chave:chaveArquivo,tabUid:donoUid,nome:i,previa:o,excluidos:[...f],erro:u}}))},[i,o,f,u,donoUid,chaveArquivo]);
 let recYear=anoRecPorId(e);
-let C=nn({mutationFn:async(E)=>{let{dataBase64:j}=await hne(E);return an.extractFile({side:t,fileName:E.name,dataBase64:j})},
-onSuccess:(E,arquivo)=>{
+let C=nn({mutationFn:async(vars)=>{let{dataBase64:j}=await hne(vars.arquivo);return an.extractFile({side:t,fileName:vars.arquivo.name,dataBase64:j})},
+onSuccess:(E,vars)=>{setLendoUid(null);
 /* v386 (pedido dele): leu o arquivo, abre a mesma janela
    do Colar com exatamente o texto lido do arquivo,
    editável antes de importar. v390: sem a faixa roxa
    "Arquivo lido para ..."; o destino aparece na fila. */
 let texto=E.textoOriginal||E.entries.map((j)=>vt(j.date)+"\t"+(j.description||"").replace(/[\t\r\n]+/g," ")+"\t"+pr(j.amountCents)).join("\n");
 let avisos=[...(E.warnings||[])];
-c(null),d(new Set),h("");
-window.dispatchEvent(new CustomEvent("apollis-abrir-colar",{detail:{area:soCM?"acessInvest":t,side:t,recId:e,soCM:soCM,texto:texto,avisos:avisos,nomeArquivo:arquivo?arquivo.name:""}}))},
-onError:(E)=>{c(null),h(Ua(E))}});
-let w=nn({mutationFn:(E)=>an.importEntries({reconciliationId:e,side:t,entries:soCM?E.map((j)=>({...j,amountCents:-j.amountCents})):E}),
-onSuccess:(E)=>{c(null),l(""),d(new Set),h(""),r(e),
+if(donoRef.current===vars.tabUid){c(null),d(new Set),h("")}
+window.dispatchEvent(new CustomEvent("apollis-abrir-colar",{detail:{area:soCM?"acessInvest":t,side:t,recId:e,soCM:soCM,texto:texto,avisos:avisos,nomeArquivo:vars.arquivo?vars.arquivo.name:"",tabUid:vars.tabUid||null}}))},
+onError:(E,vars)=>{setLendoUid(null);let msg=Ua(E);
+if(donoRef.current===vars.tabUid){c(null),h(msg)}
+window.dispatchEvent(new CustomEvent("apollis-arquivo-erro",{detail:{chave:chaveArquivo,tabUid:vars.tabUid||null,erro:msg,nomeArquivo:vars.arquivo?vars.arquivo.name:""}}))}});
+let w=nn({mutationFn:(vars)=>an.importEntries({reconciliationId:e,side:t,entries:soCM?vars.entries.map((j)=>({...j,amountCents:-j.amountCents})):vars.entries}),
+onSuccess:(E,vars)=>{if(donoRef.current===vars.tabUid){c(null),l(""),d(new Set),h("")}r(e),
+window.dispatchEvent(new CustomEvent("apollis-feed-salvou",{detail:{area:soCM?"acessInvest":t,origem:"arquivo",chave:chaveArquivo,tabUid:vars.tabUid||null}})),
 n(E.imported===1?`1 lançamento importado para o ${Cn[t]}.`:`${E.imported.toLocaleString("pt-BR")} lançamentos importados para o ${Cn[t]}.`)},
-onError:(E)=>h(Ua(E))});
-let x=(E)=>{if(!E)return;let j=(E.name.split(".").pop()??"").toLowerCase();
-if(E.size>gne){h("Arquivo muito grande: no máximo 15 MB.");return}
-l(E.name),c(null),h(""),C.mutate(E)};
-/* v388 (item 50): a chave leva a conta (e, o id da
-   conciliação): a fila de vários arquivos só entrega
-   o próximo nesta conta, neste lado e nesta área. */
-let chaveArquivo="lancamentos:"+t+":"+(soCM?"contamax":"conta-corrente")+":"+e;
+onError:(E,vars)=>{if(donoRef.current===vars.tabUid)h(Ua(E))}});
+let x=(E,uid)=>{if(!E)return;
+uid=uid||(window.__apollisTabAtual||{})[chaveArquivo]||null;
+marcarDono(uid);
+if(E.size>gne){let msg="Arquivo muito grande: no máximo 15 MB.";
+l(E.name),c(null),h(msg);
+window.dispatchEvent(new CustomEvent("apollis-arquivo-erro",{detail:{chave:chaveArquivo,tabUid:uid,erro:msg,nomeArquivo:E.name}}));return}
+l(E.name),c(null),h(""),setLendoUid(uid||"lendo"),
+C.mutate({arquivo:E,tabUid:uid})};
 let destinoArquivoTxt=destinoArquivo(e,(t==="santander"?"Santander":"ACESS")+(soCM?" ContaMax":" Conta Corrente"));
 let rotuloArquivo=`Enviar arquivo de lançamentos ${Cn[t]}`;
 De.useEffect(()=>{
@@ -10539,9 +10578,9 @@ let salvarOutroAno=()=>{
 return y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4","data-arquivo-chave":chaveArquivo,"data-arquivo-destino":destinoArquivoTxt,"data-fila-chave":chaveArquivo,"data-fila-destino":destinoArquivoTxt,children:[
 y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(Rs,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Enviar arquivo"]}),
 y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:soCM?"Excel, PDF, CSV, TXT ou OFX. Só aplicação e resgate ContaMax, com o sinal do arquivo. Confira na prévia.":"Excel, PDF, CSV, TXT ou OFX. Data, histórico e valor; saldo ignorado. Confira na prévia."}),
-y.jsxs("button",{type:"button",disabled:C.isPending,onClick:(ev)=>abrirSeletorArquivo(chaveArquivo,rotuloArquivo,x,{host:ev.currentTarget.closest("[data-arquivo-chave]")||document.body}),onDragOver:(E)=>{E.preventDefault(),m(!0)},onDragLeave:()=>m(!1),onDrop:(E)=>{E.preventDefault(),m(!1),x(E.dataTransfer.files?.[0])},className:`mt-3 flex w-full flex-col items-center gap-1 rounded-xl border-2 border-dashed px-4 py-5 text-sm font-semibold transition-colors disabled:opacity-60 ${p?"border-[var(--acess)] bg-[var(--acess-soft)]":"border-[var(--border)] bg-[var(--surface-alt)]"}`,children:[
+y.jsxs("button",{type:"button",disabled:C.isPending||estadoCartao==="aguardando",onClick:(ev)=>abrirSeletorArquivo(chaveArquivo,rotuloArquivo,x,{host:ev.currentTarget.closest("[data-arquivo-chave]")||document.body}),onDragOver:(E)=>{E.preventDefault(),m(!0)},onDragLeave:()=>m(!1),onDrop:(E)=>{E.preventDefault(),m(!1),x(E.dataTransfer.files?.[0])},className:`mt-3 flex w-full flex-col items-center gap-1 rounded-xl border-2 border-dashed px-4 py-5 text-sm font-semibold transition-colors disabled:opacity-60 ${p?"border-[var(--acess)] bg-[var(--acess-soft)]":"border-[var(--border)] bg-[var(--surface-alt)]"}`,children:[
 y.jsx(Rs,{size:22,"aria-hidden":!0,className:"text-[var(--dim)]"}),
-C.isPending?`Lendo ${i}…`:`Escolher arquivo ${Cn[t]}`,
+lendoUid&&lendoUid===donoUid?`Lendo ${i}…`:estadoCartao==="aguardando"?`Aguardando ${i}…`:`Escolher arquivo ${Cn[t]}`,
 y.jsx("span",{className:"text-xs font-normal text-[var(--dim)]",children:"toque para escolher ou arraste o arquivo para cá"})]}),
 u&&y.jsx("p",{role:"alert",className:"mt-2 rounded-lg bg-[var(--faltante-soft)] px-3 py-2 text-xs font-medium text-[var(--faltante)]",children:u}),
 o&&y.jsxs("div",{className:"mt-3",children:[
@@ -10598,7 +10637,7 @@ v.infos[j]?.duplicateOfExisting&&y.jsx("span",{className:"ml-1.5 rounded bg-[var
 !v.infos[j]?.duplicateOfExisting&&v.infos[j]?.repeatedInFile&&y.jsx("span",{className:"ml-1.5 rounded bg-[var(--comp-soft)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--comp)]",children:"repetido no arquivo"})]}),
 y.jsx("td",{className:`whitespace-nowrap px-2 py-1 text-right font-medium tabular-nums sm:px-3 ${E.amountCents<0?"text-[var(--faltante)]":"text-[var(--ok)]"}`,children:valorAlinhado(E.amountCents,!1,!0)})]},fora?"fora-"+item.ordem:j)})})]})}),
 y.jsxs("div",{className:"mt-3 flex flex-wrap gap-2",children:[
-y.jsxs("button",{type:"button",disabled:A.length===0||w.isPending,onClick:()=>{if(outroAnoSel.length){setJanelaAno(!0);return}w.mutate(A)},className:"flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-40",children:[
+y.jsxs("button",{type:"button",disabled:A.length===0||w.isPending,onClick:()=>{if(outroAnoSel.length){setJanelaAno(!0);return}w.mutate({entries:A,tabUid:donoUid})},className:"flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-40",children:[
 y.jsx(Es,{size:16,"aria-hidden":!0}),
 w.isPending?"Importando…":A.length===1?"Importar 1 lançamento":`Importar ${A.length.toLocaleString("pt-BR")} lançamentos`]}),
 y.jsx("button",{type:"button",disabled:w.isPending,onClick:()=>{c(null),l(""),d(new Set)},className:"rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold",children:"Cancelar"})]}),
@@ -10615,14 +10654,18 @@ function $ve({reconciliationId:e,side:t,existing:a,onSaved:n,somenteContaMax:soC
    duplicados tirando também os repetidos dentro da colagem.
    Importou, o painel fecha (evento para o menu Alimentar). */
 let r=ps(),
-__gc=(window.__apollisUiGet?window.__apollisUiGet("alimentar-colar:"+t+":"+e,null):null)||{},
-[s,i]=De.useState(__gc.texto||""),[l,o]=De.useState(""),[sel,setSel]=De.useState(null),
-[janelaAno,setJanelaAno]=De.useState(!1),[excluidosPrevia,setExcluidosPrevia]=De.useState(new Set(__gc.excluidos||[])),[avisosArq,setAvisosArq]=De.useState([]);
-De.useEffect(()=>{if(window.__apollisUiSet)window.__apollisUiSet("alimentar-colar:"+t+":"+e,{texto:s,excluidos:[...excluidosPrevia]})},[s,excluidosPrevia]);
+[s,i]=De.useState(""),[l,o]=De.useState(""),[sel,setSel]=De.useState(null),
+[janelaAno,setJanelaAno]=De.useState(!1),[excluidosPrevia,setExcluidosPrevia]=De.useState(new Set),[avisosArq,setAvisosArq]=De.useState([]),
+[donoUid,setDonoUid]=De.useState(null),donoRef=De.useRef(null);
+let chaveColar="lancamentos:"+t+":"+(soCM?"contamax":"conta-corrente")+":"+e;
 /* v386 (pedido dele): escolheu arquivo, a janela do Colar
    abre com o que foi lido do arquivo em texto, editável. */
 De.useEffect(()=>{let fn=(ev)=>{let d=ev.detail||{};
 if(d.side!==t||d.recId!==e||!!d.soCM!==!!soCM)return;
+/* v395 (A1/A2): texto lido só entra no cartão se a aba
+   dele é a aba aberta aqui; senão fica guardado nela. */
+if(d.tabUid&&(window.__apollisTabAtual||{})[chaveColar]!==d.tabUid)return;
+donoRef.current=d.tabUid||null;setDonoUid(d.tabUid||null);
 i(d.texto||"");
 /* v390: voltando para um arquivo da fila, a marcação da
    prévia dele volta junto com o texto editado. */
@@ -10630,9 +10673,10 @@ setSel(d.sel===undefined||d.sel===null?null:new Set(d.sel));
 setExcluidosPrevia(new Set(d.excluidos||[]));
 setAvisosArq(d.avisos||[])};
 window.addEventListener("apollis-abrir-colar",fn);
-return ()=>window.removeEventListener("apollis-abrir-colar",fn)},[t,e,soCM]);
-/* v390: a fila guarda a marcação deste arquivo ao transitar. */
-De.useEffect(()=>{window.dispatchEvent(new CustomEvent("apollis-colar-estado",{detail:{chave:"lancamentos:"+t+":"+(soCM?"contamax":"conta-corrente")+":"+e,sel:sel===null?null:[...sel],excluidos:[...excluidosPrevia]}}))},[sel,excluidosPrevia]);
+return ()=>window.removeEventListener("apollis-abrir-colar",fn)},[t,e,soCM,chaveColar]);
+/* v390: a fila guarda a marcação deste arquivo ao transitar.
+   v395 (A2): a marcação carrega a identidade da aba dona. */
+De.useEffect(()=>{if(donoUid)window.dispatchEvent(new CustomEvent("apollis-colar-estado",{detail:{chave:chaveColar,tabUid:donoUid,sel:sel===null?null:[...sel],excluidos:[...excluidosPrevia]}}))},[sel,excluidosPrevia,donoUid,chaveColar]);
 let recYear=anoRecPorId(e);
 let d=De.useMemo(()=>{let raw=tne(s);if(!soCM)return raw;
 let kept=[],fora=[];
@@ -10675,11 +10719,11 @@ let pularSet=new Set([...u.infos.map((w,x)=>w.duplicateOfExisting?x:-1).filter((
 let T=[...pularSet].filter((x)=>u.infos[x]?.duplicateOfExisting&&marcados.has(x)).length;
 let alternar=(x)=>{let novo=new Set(marcados);if(novo.has(x))novo.delete(x);else novo.add(x);setSel(novo)};
 usarSelecaoPrevia("previa-colar:"+t+":"+e+":"+ids,(valor,acao)=>{let novo=new Set(marcados);let marcar=acao==="marcar"?true:acao==="desmarcar"?false:!novo.has(valor);if(marcar)novo.add(valor);else novo.delete(valor);setSel(novo)});
-let m=nn({mutationFn:()=>an.importEntries({reconciliationId:e,side:t,entries:soCM?h.map((w)=>({...w,amountCents:-w.amountCents})):h}),
-onSuccess:(w)=>{i(""),o(""),setSel(null),r(e),
-window.dispatchEvent(new CustomEvent("apollis-feed-salvou",{detail:{area:soCM?"acessInvest":t,origem:"colar",chave:"lancamentos:"+t+":"+(soCM?"contamax":"conta-corrente")+":"+e}})),
+let m=nn({mutationFn:(uid)=>an.importEntries({reconciliationId:e,side:t,entries:soCM?h.map((w)=>({...w,amountCents:-w.amountCents})):h}),
+onSuccess:(w,uid)=>{if(donoRef.current===uid){i(""),o(""),setSel(null)}r(e),
+window.dispatchEvent(new CustomEvent("apollis-feed-salvou",{detail:{area:soCM?"acessInvest":t,origem:"colar",chave:chaveColar,tabUid:uid||null}})),
 n(w.imported===1?`1 lançamento importado para o ${Cn[t]}.`:`${w.imported.toLocaleString("pt-BR")} lançamentos importados para o ${Cn[t]}.`)},
-onError:(w)=>o(Ua(w))});
+onError:(w,uid)=>{if(donoRef.current===uid)o(Ua(w))}});
 let C=De.useMemo(()=>{let w=0,x=0;for(let v of h)if(v.amountCents>0)w+=v.amountCents;else x+=v.amountCents;return{cred:w,deb:x}},[h]);
 let rotPos=soCM?"aplicações":"créditos",rotNeg=soCM?"resgates":"débitos";
 let foraLista=d.foraEntries||[];
@@ -10747,7 +10791,7 @@ y.jsxs("ul",{className:"mt-1 max-h-28 overflow-y-auto rounded-lg bg-[var(--exced
 d.skipped.map((w,x)=>y.jsx("li",{className:"truncate",children:w},x))]})]})]}),
 l&&y.jsx("p",{role:"alert",className:"mt-2 text-xs text-[var(--faltante)]",children:l}),
 d.entries.length>0&&h.length===0&&y.jsx("p",{className:"mt-2 text-xs font-medium text-[var(--excedente)]",children:"Nada marcado para importar."}),
-y.jsxs("button",{type:"button",disabled:h.length===0||m.isPending,onClick:()=>{if(outroAnoSel.length){setJanelaAno(!0);return}m.mutate()},className:"mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent)] disabled:opacity-40",children:[
+y.jsxs("button",{type:"button",disabled:h.length===0||m.isPending,onClick:()=>{if(outroAnoSel.length){setJanelaAno(!0);return}m.mutate(donoUid)},className:"mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent)] disabled:opacity-40",children:[
 y.jsx(jc,{size:16,"aria-hidden":!0}),
 m.isPending?"Importando…":h.length===1?"Importar 1 lançamento":h.length>0?`Importar ${h.length.toLocaleString("pt-BR")} lançamentos`:"Importar lançamentos"]}),
 janelaAno&&y.jsx(janelaOutroAnoImportacao,{anoRec:recYear,recId:e,
@@ -12702,7 +12746,7 @@ function acessInvestimento({reconciliationId:e,entries:a,anchors:anch=[],daysSan
       lotes.temMais && y.jsx("div", { ref: lotes.sentinelaRef,
         "aria-hidden": true, style: { height: 1 } }) ] });
 }
-function n7e({reconciliationId:e,name:t,days:a,acessEntries:n,anchors:anch=[],year:recYear=2026,onGoToSide:r}){let[s,i]=De.useState(()=>window.__apollisUiGet?window.__apollisUiGet("investTab","extrato"):"extrato");De.useEffect(()=>{if(window.__apollisUiSet)window.__apollisUiSet("investTab",s);if(msgTab.current&&msgTab.current!==s){o("");f("");msgTab.current=null}},[s]);let [l,o]=De.useState(""),[c,f]=De.useState(""),msgTab=De.useRef(null),d=De.useMemo(()=>[...a].sort((k,T)=>k.date.localeCompare(T.date)),[a]),u=De.useMemo(()=>{let k=(T)=>d.reduce((A,I)=>A+I[T],0);return{application:k("applicationCents"),principalRedeemed:k("principalRedeemedCents"),grossRedeemed:k("grossRedeemedCents"),netRedeemed:k("netRedeemedCents"),iof:k("iofWithheldCents"),ir:k("irWithheldCents"),yieldGross:k("yieldGrossCents"),yieldNet:k("yieldNetCents"),movementDays:d.filter((T)=>Vh(T)).length}},[d]),h=d[0],p=d[d.length-1],m=De.useMemo(()=>dG(d,n,e),[d,n,e]),C=m.filter((k)=>k.status==="faltante"||k.status==="excedente").length,w=(k)=>{msgTab.current=s,o(k),f("")},wf=(k)=>{msgTab.current=s,f(k)},x=[{key:"extrato",label:"SANTANDER",icon:y.jsx(jo,{size:17,"aria-hidden":!0})},{key:"acess",label:"ACESS",icon:y.jsx(Al,{size:17,"aria-hidden":!0})},{key:"conciliacao",label:"CONCILIAÇÃO",icon:y.jsx(Ro,{size:17,"aria-hidden":!0})}],v=(k,T,A,D)=>y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3"+(D?" "+D:""),children:[y.jsx("p",{className:"text-[11px] font-bold uppercase tracking-wide text-[var(--comp)]",children:k}),y.jsx("div",{className:"mt-1 text-base font-bold tabular-nums sm:text-lg",children:T})]});return y.jsxs("section",{"aria-label":"Área CONTAMAX",children:[y.jsx("div",{role:"tablist","aria-label":"Sub-áreas da ContaMax",className:"grid grid-cols-3 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]",style:{marginTop:"-0.25rem"},children:x.map((k)=>{let T=s===k.key;return y.jsxs("button",{type:"button",role:"tab","aria-selected":T,onClick:()=>i(k.key),className:`flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-2 text-center text-[11px] font-bold leading-tight tracking-tight transition-colors sm:flex-row sm:gap-2 sm:px-1 sm:text-sm sm:tracking-wide ${T?"bg-[var(--comp)] text-white":"text-[var(--dim)] hover:bg-[var(--surface-alt)]"}`,children:[y.jsxs("span",{className:"flex min-w-0 items-center justify-center gap-1",children:[y.jsx("span",{className:"inline-flex shrink-0",children:k.icon}),y.jsx("span",{className:"min-w-0 break-words",children:k.label})]}),k.badge&&y.jsx("span",{className:`rounded-full px-1.5 py-px text-[11px] font-bold ${T?"bg-white/25 text-white":"bg-[var(--surface-alt)] text-[var(--dim)]"}`,children:k.badge})]},k.key)})}),s==="extrato"&&y.jsxs("div",{className:"mt-4 rounded-xl border border-[var(--border)] bg-[var(--comp-soft)] px-4 py-3",children:[y.jsxs("h2",{className:"flex items-center gap-2 text-base font-bold text-[var(--comp)]",children:[y.jsx(jo,{size:18,"aria-hidden":!0})," CONTAMAX"]}),(d.length>0||s==="extrato")&&y.jsxs("div",{className:"mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-6 invest-resumo-grid"+(s==="extrato"?" invest-resumo-santander":""),children:[v("Aplicações (total)",zt(u.application),"Soma do período alimentado"),s==="extrato"&&v("Princ. resgatado (total)",zt(-u.principalRedeemed)),s==="extrato"&&v("Rend. pago bruto princ. (total)",zt(u.yieldGross)),v("Resgate bruto (total)",zt(-u.grossRedeemed),"Antes de IOF e IR"),v("IOF retido (total)",zt(u.iof)),v("IR retido (total)",zt(u.ir)),v("Rend. pago líq. (total)",zt(u.yieldNet)),s==="extrato"&&v("Líquido resgatado (total)",zt(-u.netRedeemed)),v("Saldo disponível",zt(p?p.availableBalanceCents:0),p?`Posição de ${D3(p.date)}`:void 0)]})]}),l&&y.jsx("p",{role:"status",className:"mt-3 rounded-lg bg-[var(--ok-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--ok)]",children:l}),c&&y.jsx("p",{role:"alert",className:"mt-3 rounded-lg bg-[var(--faltante-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--faltante)]",children:c}),y.jsxs("div",{className:"mt-4",children:[y.jsx(i7e,{reconciliationId:e,days:d,onSaved:w,onError:wf,onImported:()=>i("extrato")},"invest:"+e),s==="extrato"&&y.jsx(l7e,{reconciliationId:e,name:t,days:d,onSaved:w,onError:wf,onGoFeed:()=>i("extrato")}),s==="acess"&&y.jsx(acessInvestimento,{reconciliationId:e,entries:n,anchors:anch,daysSantander:d,year:recYear,onSaved:w,onError:wf,onGoToSide:r}),s==="conciliacao"&&y.jsx(o7e,{name:t,days:d,acessEntries:n,anchors:anch,onGoFeed:()=>i("extrato"),onGoToSide:(k)=>i(k),reconciliationId:e})]})]})}function r7e(e,t,a,n){let r=ps();return nn({mutationFn:(s)=>an.importInvestmentDays({reconciliationId:e,days:s}),onSuccess:(s)=>{r(e),t(s.imported===1?"1 dia importado. Dia que já existia foi atualizado.":`${s.imported.toLocaleString("pt-BR")} dias importados. Dia que já existia foi atualizado.`),window.__apollisInvestColar&&(window.__apollisInvestColar=!1,window.dispatchEvent(new CustomEvent("apollis-feed-salvou",{detail:{area:"invest",origem:"colar",chave:"investimento:"+e}}))),n?.()},onError:(s)=>a(Ua(s))})}function invCheckDays(e,t){let byDate=new Map,list=[],sorted=[...e].sort((a,b)=>a.date.localeCompare(b.date)),existing=[...(t||[])].sort((a,b)=>a.date.localeCompare(b.date)),imported=new Set(sorted.map((d)=>d.date));let blocks=(d)=>(d.judicialBlockPrincipalCents||0)+(d.judicialBlockNetInterestCents||0);sorted.forEach((day,idx)=>{let msgs=[],prev=null;if(idx>0)prev=sorted[idx-1];else{for(let x of existing){if(x.date<day.date&&!imported.has(x.date))prev=x}}if(prev){let gap=(Date.parse(day.date)-Date.parse(prev.date))/86400000;if(gap>=0&&gap<=10){let expected=(prev.availableBalanceCents||0)+(day.applicationCents||0)-(day.netRedeemedCents||0)-(blocks(day)-blocks(prev));if(Math.abs(expected-(day.availableBalanceCents||0))>5)msgs.push("Saldo não fecha em "+vt(day.date)+": anterior "+zt(prev.availableBalanceCents||0)+" + aplicação "+zt(day.applicationCents||0)+" − resgate líquido "+zt(day.netRedeemedCents||0)+" = "+zt(expected)+"; lido "+zt(day.availableBalanceCents||0)+".")}}let check=(label,expected,found,active)=>{if(active&&Math.abs(expected-found)>5)msgs.push("Colunas não fecham em "+vt(day.date)+" ("+label+"): esperado "+zt(expected)+", lido "+zt(found)+".")};check("resgate bruto = principal + rendimento", (day.principalRedeemedCents||0)+(day.yieldGrossCents||0), day.grossRedeemedCents||0, !!(day.grossRedeemedCents||day.principalRedeemedCents||day.yieldGrossCents));check("resgate líquido = bruto − IOF − IR", (day.grossRedeemedCents||0)-(day.iofWithheldCents||0)-(day.irWithheldCents||0), day.netRedeemedCents||0, !!(day.netRedeemedCents||day.grossRedeemedCents));check("saldo líquido = saldo bruto − provisão de impostos", (day.balanceGrossCents||0)-(day.taxProvisionIofCents||0)-(day.taxProvisionIrCents||0), day.netBalanceCents||0, !!(day.netBalanceCents||day.balanceGrossCents));check("saldo disponível = saldo líquido − bloqueio judicial", (day.netBalanceCents||0)-blocks(day), day.availableBalanceCents||0, !!(day.availableBalanceCents||day.netBalanceCents));if((day.applicationCents||0)<0||(day.grossRedeemedCents||0)<0||(day.netRedeemedCents||0)<0)msgs.push("Valor negativo em "+vt(day.date)+" (aplicação "+zt(day.applicationCents||0)+", resgate bruto "+zt(day.grossRedeemedCents||0)+", resgate líquido "+zt(day.netRedeemedCents||0)+").");if(msgs.length){byDate.set(day.date,msgs);list.push(day.date)}});return{byDate:byDate,list:list}}function conflitosContaMax(dias){
+function n7e({reconciliationId:e,name:t,days:a,acessEntries:n,anchors:anch=[],year:recYear=2026,onGoToSide:r}){let[s,i]=De.useState(()=>window.__apollisUiGet?window.__apollisUiGet("investTab","extrato"):"extrato");De.useEffect(()=>{if(window.__apollisUiSet)window.__apollisUiSet("investTab",s);if(msgTab.current&&msgTab.current!==s){o("");f("");msgTab.current=null}},[s]);let [l,o]=De.useState(""),[c,f]=De.useState(""),msgTab=De.useRef(null),d=De.useMemo(()=>[...a].sort((k,T)=>k.date.localeCompare(T.date)),[a]),u=De.useMemo(()=>{let k=(T)=>d.reduce((A,I)=>A+I[T],0);return{application:k("applicationCents"),principalRedeemed:k("principalRedeemedCents"),grossRedeemed:k("grossRedeemedCents"),netRedeemed:k("netRedeemedCents"),iof:k("iofWithheldCents"),ir:k("irWithheldCents"),yieldGross:k("yieldGrossCents"),yieldNet:k("yieldNetCents"),movementDays:d.filter((T)=>Vh(T)).length}},[d]),h=d[0],p=d[d.length-1],m=De.useMemo(()=>dG(d,n,e),[d,n,e]),C=m.filter((k)=>k.status==="faltante"||k.status==="excedente").length,w=(k)=>{msgTab.current=s,o(k),f("")},wf=(k)=>{msgTab.current=s,f(k)},x=[{key:"extrato",label:"SANTANDER",icon:y.jsx(jo,{size:17,"aria-hidden":!0})},{key:"acess",label:"ACESS",icon:y.jsx(Al,{size:17,"aria-hidden":!0})},{key:"conciliacao",label:"CONCILIAÇÃO",icon:y.jsx(Ro,{size:17,"aria-hidden":!0})}],v=(k,T,A,D)=>y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3"+(D?" "+D:""),children:[y.jsx("p",{className:"text-[11px] font-bold uppercase tracking-wide text-[var(--comp)]",children:k}),y.jsx("div",{className:"mt-1 text-base font-bold tabular-nums sm:text-lg",children:T})]});return y.jsxs("section",{"aria-label":"Área CONTAMAX",children:[y.jsx("div",{role:"tablist","aria-label":"Sub-áreas da ContaMax",className:"grid grid-cols-3 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]",style:{marginTop:"-0.25rem"},children:x.map((k)=>{let T=s===k.key;return y.jsxs("button",{type:"button",role:"tab","aria-selected":T,onClick:()=>i(k.key),className:`flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-2 text-center text-[11px] font-bold leading-tight tracking-tight transition-colors sm:flex-row sm:gap-2 sm:px-1 sm:text-sm sm:tracking-wide ${T?"bg-[var(--comp)] text-white":"text-[var(--dim)] hover:bg-[var(--surface-alt)]"}`,children:[y.jsxs("span",{className:"flex min-w-0 items-center justify-center gap-1",children:[y.jsx("span",{className:"inline-flex shrink-0",children:k.icon}),y.jsx("span",{className:"min-w-0 break-words",children:k.label})]}),k.badge&&y.jsx("span",{className:`rounded-full px-1.5 py-px text-[11px] font-bold ${T?"bg-white/25 text-white":"bg-[var(--surface-alt)] text-[var(--dim)]"}`,children:k.badge})]},k.key)})}),s==="extrato"&&y.jsxs("div",{className:"mt-4 rounded-xl border border-[var(--border)] bg-[var(--comp-soft)] px-4 py-3",children:[y.jsxs("h2",{className:"flex items-center gap-2 text-base font-bold text-[var(--comp)]",children:[y.jsx(jo,{size:18,"aria-hidden":!0})," CONTAMAX"]}),(d.length>0||s==="extrato")&&y.jsxs("div",{className:"mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-6 invest-resumo-grid"+(s==="extrato"?" invest-resumo-santander":""),children:[v("Aplicações (total)",zt(u.application),"Soma do período alimentado"),s==="extrato"&&v("Princ. resgatado (total)",zt(-u.principalRedeemed)),s==="extrato"&&v("Rend. pago bruto princ. (total)",zt(u.yieldGross)),v("Resgate bruto (total)",zt(-u.grossRedeemed),"Antes de IOF e IR"),v("IOF retido (total)",zt(u.iof)),v("IR retido (total)",zt(u.ir)),v("Rend. pago líq. (total)",zt(u.yieldNet)),s==="extrato"&&v("Líquido resgatado (total)",zt(-u.netRedeemed)),v("Saldo disponível",zt(p?p.availableBalanceCents:0),p?`Posição de ${D3(p.date)}`:void 0)]})]}),l&&y.jsx("p",{role:"status",className:"mt-3 rounded-lg bg-[var(--ok-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--ok)]",children:l}),c&&y.jsx("p",{role:"alert",className:"mt-3 rounded-lg bg-[var(--faltante-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--faltante)]",children:c}),y.jsxs("div",{className:"mt-4",children:[y.jsx(i7e,{reconciliationId:e,days:d,onSaved:w,onError:wf,onImported:()=>i("extrato")},"invest:"+e),s==="extrato"&&y.jsx(l7e,{reconciliationId:e,name:t,days:d,onSaved:w,onError:wf,onGoFeed:()=>i("extrato")}),s==="acess"&&y.jsx(acessInvestimento,{reconciliationId:e,entries:n,anchors:anch,daysSantander:d,year:recYear,onSaved:w,onError:wf,onGoToSide:r}),s==="conciliacao"&&y.jsx(o7e,{name:t,days:d,acessEntries:n,anchors:anch,onGoFeed:()=>i("extrato"),onGoToSide:(k)=>i(k),reconciliationId:e})]})]})}function r7e(e,t,a,n){let r=ps();return nn({mutationFn:(vars)=>an.importInvestmentDays({reconciliationId:e,days:vars.days||vars}),onSuccess:(s,vars)=>{r(e),t(s.imported===1?"1 dia importado. Dia que já existia foi atualizado.":`${s.imported.toLocaleString("pt-BR")} dias importados. Dia que já existia foi atualizado.`,vars),window.dispatchEvent(new CustomEvent("apollis-feed-salvou",{detail:{area:"invest",origem:(vars&&vars.origem)||"colar",chave:"investimento:"+e,tabUid:(vars&&vars.tabUid)||null}})),n?.()},onError:(s)=>a(Ua(s))})}function invCheckDays(e,t){let byDate=new Map,list=[],sorted=[...e].sort((a,b)=>a.date.localeCompare(b.date)),existing=[...(t||[])].sort((a,b)=>a.date.localeCompare(b.date)),imported=new Set(sorted.map((d)=>d.date));let blocks=(d)=>(d.judicialBlockPrincipalCents||0)+(d.judicialBlockNetInterestCents||0);sorted.forEach((day,idx)=>{let msgs=[],prev=null;if(idx>0)prev=sorted[idx-1];else{for(let x of existing){if(x.date<day.date&&!imported.has(x.date))prev=x}}if(prev){let gap=(Date.parse(day.date)-Date.parse(prev.date))/86400000;if(gap>=0&&gap<=10){let expected=(prev.availableBalanceCents||0)+(day.applicationCents||0)-(day.netRedeemedCents||0)-(blocks(day)-blocks(prev));if(Math.abs(expected-(day.availableBalanceCents||0))>5)msgs.push("Saldo não fecha em "+vt(day.date)+": anterior "+zt(prev.availableBalanceCents||0)+" + aplicação "+zt(day.applicationCents||0)+" − resgate líquido "+zt(day.netRedeemedCents||0)+" = "+zt(expected)+"; lido "+zt(day.availableBalanceCents||0)+".")}}let check=(label,expected,found,active)=>{if(active&&Math.abs(expected-found)>5)msgs.push("Colunas não fecham em "+vt(day.date)+" ("+label+"): esperado "+zt(expected)+", lido "+zt(found)+".")};check("resgate bruto = principal + rendimento", (day.principalRedeemedCents||0)+(day.yieldGrossCents||0), day.grossRedeemedCents||0, !!(day.grossRedeemedCents||day.principalRedeemedCents||day.yieldGrossCents));check("resgate líquido = bruto − IOF − IR", (day.grossRedeemedCents||0)-(day.iofWithheldCents||0)-(day.irWithheldCents||0), day.netRedeemedCents||0, !!(day.netRedeemedCents||day.grossRedeemedCents));check("saldo líquido = saldo bruto − provisão de impostos", (day.balanceGrossCents||0)-(day.taxProvisionIofCents||0)-(day.taxProvisionIrCents||0), day.netBalanceCents||0, !!(day.netBalanceCents||day.balanceGrossCents));check("saldo disponível = saldo líquido − bloqueio judicial", (day.netBalanceCents||0)-blocks(day), day.availableBalanceCents||0, !!(day.availableBalanceCents||day.netBalanceCents));if((day.applicationCents||0)<0||(day.grossRedeemedCents||0)<0||(day.netRedeemedCents||0)<0)msgs.push("Valor negativo em "+vt(day.date)+" (aplicação "+zt(day.applicationCents||0)+", resgate bruto "+zt(day.grossRedeemedCents||0)+", resgate líquido "+zt(day.netRedeemedCents||0)+").");if(msgs.length){byDate.set(day.date,msgs);list.push(day.date)}});return{byDate:byDate,list:list}}function conflitosContaMax(dias){
   let porData={};
   (dias||[]).forEach((d)=>{
     let g=porData[d.date]||(porData[d.date]={app:0,res:0});
@@ -12719,25 +12763,37 @@ function n7e({reconciliationId:e,name:t,days:a,acessEntries:n,anchors:anch=[],ye
   });
   return out;
 }
-function dne({days:e,existingDays:t,repeatedDates:a=[],pending:n,onConfirm:r,onCancel:s,reconciliationId:recId}){let[janelaAno,setJanelaAno]=De.useState(!1),[janelaConflito,setJanelaConflito]=De.useState(!1),[removidosAno,setRemovidosAno]=De.useState(new Set());
+function dne({days:e,existingDays:t,repeatedDates:a=[],pending:n,onConfirm:r,onCancel:s,reconciliationId:recId,tabUid:tabUid}){let[janelaAno,setJanelaAno]=De.useState(!1),[janelaConflito,setJanelaConflito]=De.useState(!1),[removidosAno,setRemovidosAno]=De.useState(new Set());
 let recYear=recId?anoRecPorId(recId):2026;
-let{uniqueDays:i,repeatedSet:l}=De.useMemo(()=>{let C=new Map,w=new Set(a);for(let x of e){if(C.has(x.date))w.add(x.date);C.set(x.date,x)}return{uniqueDays:[...C.values()].filter((x)=>!removidosAno.has(x.date)).sort((x,v)=>x.date.localeCompare(v.date)),repeatedSet:w}},[e,a,removidosAno]),o=De.useMemo(()=>sne(i,t),[i,t]),b7=De.useMemo(()=>invCheckDays(i,t),[i,t]),assinaturaSel=e.map((C)=>C.date+"|"+C.applicationCents+"|"+C.netRedeemedCents+"|"+C.availableBalanceCents).join(";"),[c,f]=De.useState(()=>{let guardado=window.__apollisInvestSel&&window.__apollisInvestSel[assinaturaSel];return guardado?new Set(guardado):new Set(i.map((C)=>C.date))}),d=i.filter((C)=>c.has(C.date)),outroAnoSel=d.filter((C)=>Number(C.date.slice(0,4))!==recYear),salvarOutroAno=()=>{if(outroAnoSel.some((C)=>!contaDestinoOutroAno(recId,Number(C.date.slice(0,4))))){setJanelaAno(!1);return}let destinos=outroAnoSel.map((C)=>salvarDiaOutroAno(recId,C));setRemovidosAno((prev)=>{let novo=new Set(prev);outroAnoSel.forEach((C)=>novo.add(C.date));return novo});setJanelaAno(!1);if(window.__apollisAtualizar)window.__apollisAtualizar()},conflitos=conflitosContaMax(e.filter((C)=>c.has(C.date))),u=d.filter((C)=>o.byDate.get(C.date)?.status==="identico").length,h={application:d.reduce((C,w)=>C+w.applicationCents,0),netRedeemed:d.reduce((C,w)=>C+w.netRedeemedCents,0),taxes:d.reduce((C,w)=>C+w.iofWithheldCents+w.irWithheldCents,0)},p=(C)=>{f((w)=>{let x=new Set(w);if(x.has(C))x.delete(C);else x.add(C);return x})},m=(C)=>{f((w)=>{let x=new Set(w);for(let v of i){if(o.byDate.get(v.date)?.status!=="identico")continue;if(C)x.add(v.date);else x.delete(v.date)}return x})};De.useEffect(()=>{window.__apollisInvestSel=window.__apollisInvestSel||{};window.__apollisInvestSel[assinaturaSel]=[...c]},[c,assinaturaSel]);usarSelecaoPrevia("previa-invest:"+recId,(valor,acao)=>f((prev)=>{let novo=new Set(prev);let marcar=acao==="marcar"?true:acao==="desmarcar"?false:!novo.has(valor);if(marcar)novo.add(valor);else novo.delete(valor);return novo}));return y.jsxs("div",{className:"mt-3",children:[y.jsxs("div",{className:`rounded-lg px-3 py-2 text-xs leading-relaxed ${o.identicalCount>0||l.size>0?"bg-[var(--excedente-soft)] font-medium text-[var(--excedente)]":"bg-[var(--ok-soft)] font-medium text-[var(--ok)]"}`,children:[y.jsxs("p",{className:"tabular-nums",children:[y.jsxs("strong",{children:[o.newCount.toLocaleString("pt-BR"),o.newCount===1?" dia novo":" dias novos"]})," · ",y.jsxs("strong",{children:[o.updateCount.toLocaleString("pt-BR")," já existem"]})," (atualizam) · ",y.jsxs("strong",{children:[o.identicalCount.toLocaleString("pt-BR"),o.identicalCount===1?" duplicado idêntico":" duplicados idênticos"]})," (nada muda)",l.size>0&&` · ${l.size.toLocaleString("pt-BR")} repetido${l.size===1?"":"s"} no arquivo (vale o último)`,"."]}),y.jsxs("p",{className:"mt-0.5",children:["Vêm marcados. Desmarque os duplicados se não quiser importar de novo.",u>0&&` ${u.toLocaleString("pt-BR")} duplicado${u===1?"":"s"} marcado${u===1?"":"s"}: nada muda.`]}),]}),conflitos.length>0&&y.jsxs("div",{className:"inv-warn-banner",role:"alert",children:[y.jsx("p",{children:y.jsx("strong",{children:"Não dá para importar assim:"})}),conflitos.slice(0,8).map((msg,idx)=>y.jsx("p",{children:msg},idx)),y.jsx("p",{children:"Desmarque esses dias ou corrija o arquivo."})]}),
+let{uniqueDays:i,repeatedSet:l}=De.useMemo(()=>{let C=new Map,w=new Set(a);for(let x of e){if(C.has(x.date))w.add(x.date);C.set(x.date,x)}return{uniqueDays:[...C.values()].filter((x)=>!removidosAno.has(x.date)).sort((x,v)=>x.date.localeCompare(v.date)),repeatedSet:w}},[e,a,removidosAno]),o=De.useMemo(()=>sne(i,t),[i,t]),b7=De.useMemo(()=>invCheckDays(i,t),[i,t]),assinaturaSel=e.map((C)=>C.date+"|"+C.applicationCents+"|"+C.netRedeemedCents+"|"+C.availableBalanceCents).join(";"),[c,f]=De.useState(()=>{let guardado=window.__apollisInvestSel&&window.__apollisInvestSel[assinaturaSel];return guardado?new Set(guardado):new Set(i.map((C)=>C.date))}),d=i.filter((C)=>c.has(C.date)),outroAnoSel=d.filter((C)=>Number(C.date.slice(0,4))!==recYear),salvarOutroAno=()=>{if(outroAnoSel.some((C)=>!contaDestinoOutroAno(recId,Number(C.date.slice(0,4))))){setJanelaAno(!1);return}let destinos=outroAnoSel.map((C)=>salvarDiaOutroAno(recId,C));setRemovidosAno((prev)=>{let novo=new Set(prev);outroAnoSel.forEach((C)=>novo.add(C.date));return novo});setJanelaAno(!1);if(window.__apollisAtualizar)window.__apollisAtualizar()},conflitos=conflitosContaMax(e.filter((C)=>c.has(C.date))),u=d.filter((C)=>o.byDate.get(C.date)?.status==="identico").length,h={application:d.reduce((C,w)=>C+w.applicationCents,0),netRedeemed:d.reduce((C,w)=>C+w.netRedeemedCents,0),taxes:d.reduce((C,w)=>C+w.iofWithheldCents+w.irWithheldCents,0)},p=(C)=>{f((w)=>{let x=new Set(w);if(x.has(C))x.delete(C);else x.add(C);return x})},m=(C)=>{f((w)=>{let x=new Set(w);for(let v of i){if(o.byDate.get(v.date)?.status!=="identico")continue;if(C)x.add(v.date);else x.delete(v.date)}return x})};De.useEffect(()=>{window.__apollisInvestSel=window.__apollisInvestSel||{};window.__apollisInvestSel[assinaturaSel]=[...c];if(tabUid)window.dispatchEvent(new CustomEvent("apollis-invest-sel",{detail:{recId:recId,tabUid:tabUid,assinatura:assinaturaSel,sel:[...c]}}))},[c,assinaturaSel,tabUid,recId]);usarSelecaoPrevia("previa-invest:"+recId,(valor,acao)=>f((prev)=>{let novo=new Set(prev);let marcar=acao==="marcar"?true:acao==="desmarcar"?false:!novo.has(valor);if(marcar)novo.add(valor);else novo.delete(valor);return novo}));return y.jsxs("div",{className:"mt-3",children:[y.jsxs("div",{className:`rounded-lg px-3 py-2 text-xs leading-relaxed ${o.identicalCount>0||l.size>0?"bg-[var(--excedente-soft)] font-medium text-[var(--excedente)]":"bg-[var(--ok-soft)] font-medium text-[var(--ok)]"}`,children:[y.jsxs("p",{className:"tabular-nums",children:[y.jsxs("strong",{children:[o.newCount.toLocaleString("pt-BR"),o.newCount===1?" dia novo":" dias novos"]})," · ",y.jsxs("strong",{children:[o.updateCount.toLocaleString("pt-BR")," já existem"]})," (atualizam) · ",y.jsxs("strong",{children:[o.identicalCount.toLocaleString("pt-BR"),o.identicalCount===1?" duplicado idêntico":" duplicados idênticos"]})," (nada muda)",l.size>0&&` · ${l.size.toLocaleString("pt-BR")} repetido${l.size===1?"":"s"} no arquivo (vale o último)`,"."]}),y.jsxs("p",{className:"mt-0.5",children:["Vêm marcados. Desmarque os duplicados se não quiser importar de novo.",u>0&&` ${u.toLocaleString("pt-BR")} duplicado${u===1?"":"s"} marcado${u===1?"":"s"}: nada muda.`]}),]}),conflitos.length>0&&y.jsxs("div",{className:"inv-warn-banner",role:"alert",children:[y.jsx("p",{children:y.jsx("strong",{children:"Não dá para importar assim:"})}),conflitos.slice(0,8).map((msg,idx)=>y.jsx("p",{children:msg},idx)),y.jsx("p",{children:"Desmarque esses dias ou corrija o arquivo."})]}),
 b7.list.length>0&&y.jsxs("div",{className:"inv-warn-banner",role:"alert",children:[y.jsxs("p",{children:[y.jsx("strong",{children:"Atenção: "+b7.list.length.toLocaleString("pt-BR")+(b7.list.length===1?" dia":" dias")+" com saldo que não fecha — "}),b7.list.slice(0,8).map((C)=>vt(C)).join(", "),b7.list.length>8?" e mais "+(b7.list.length-8).toLocaleString("pt-BR"):"","."]}),y.jsx("p",{children:"Confira o arquivo e as colunas. Pode importar mesmo assim ou desmarcar esses dias."})]}),outroAnoSel.length>0&&y.jsx("p",{className:"mt-2 rounded-lg bg-[var(--faltante-soft)] px-3 py-2 text-xs font-medium leading-relaxed text-[var(--faltante)]",children:outroAnoSel.length===1?"1 dia com data de outro ano (destacado).":""+outroAnoSel.length.toLocaleString("pt-BR")+" dias com data de outro ano (destacados)."}),y.jsxs("p",{className:"mt-2 text-xs tabular-nums text-[var(--dim)]",children:["Selecionados: ",d.length.toLocaleString("pt-BR"),d.length===1?" dia · aplicações":" dias · aplicações"," ",y.jsx("strong",{className:"text-[var(--text)]",children:zt(h.application)})," ","· resgate líquido"," ",y.jsx("strong",{className:"text-[var(--text)]",children:zt(-h.netRedeemed)})," ","· IOF+IR"," ",y.jsx("strong",{className:"text-[var(--text)]",children:zt(h.taxes)})]}),y.jsxs("div",{className:"mt-2 flex flex-wrap gap-2 text-xs font-semibold",children:[y.jsx("button",{type:"button",className:"rounded-lg border border-[var(--border)] px-2.5 py-1.5",onClick:()=>f(new Set(i.map((C)=>C.date))),children:"Marcar todos"}),y.jsx("button",{type:"button",className:"rounded-lg border border-[var(--border)] px-2.5 py-1.5",onClick:()=>f(new Set),children:"Desmarcar todos"}),o.identicalCount>0&&y.jsx("button",{type:"button",className:"rounded-lg border border-[var(--border)] px-2.5 py-1.5",onClick:()=>m(!1),children:"Desmarcar duplicados"})]}),y.jsx("div",{className:"mt-2 max-h-80 overflow-auto rounded-xl border border-[var(--border)]",children:y.jsxs("table",{className:"w-full min-w-[760px] border-collapse text-sm",children:[y.jsx("thead",{className:"sticky top-0 bg-[var(--surface-alt)]",children:y.jsxs("tr",{className:"text-left text-xs uppercase tracking-wide text-[var(--dim)]",children:[y.jsx("th",{scope:"col",className:"w-9 px-1 py-2",children:y.jsx("span",{className:"sr-only",children:"Importar"})}),y.jsx("th",{scope:"col",className:"px-2 py-2",children:"Data"}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"Aplicação"}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"Líquido Resgatado"}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"IOF Retido"}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"IR Retido"}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"Rend. Pago Líq."}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"Saldo Disponível"})]})}),y.jsx("tbody",{children:i.map((C)=>{let w=o.byDate.get(C.date);return y.jsxs("tr",{className:`border-t border-[var(--border)] ${c.has(C.date)?"desk-sel":"opacity-45"}`,...attrsSelecao("previa-invest:"+recId,"dia",C.date,c.has(C.date),false),onClick:()=>p(C.date),style:Number(C.date.slice(0,4))!==recYear?{background:"var(--faltante-soft)",fontWeight:600}:undefined,children:[y.jsx("td",{className:"px-1 py-1"}),y.jsxs("td",{className:"whitespace-nowrap px-2 py-1 font-medium tabular-nums",children:[vt(C.date),Number(C.date.slice(0,4))!==recYear&&y.jsx("span",{className:"ml-1.5 rounded bg-[var(--faltante)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-white",children:"outro ano"}),w?.status==="novo"&&y.jsx("span",{className:"ml-1.5 rounded bg-[var(--ok-soft)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--ok)]",children:"novo"}),w?.status==="atualiza"&&y.jsx("span",{className:"ml-1.5 rounded bg-[var(--excedente-soft)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--excedente)]",children:"já existe — atualiza"}),w?.status==="identico"&&y.jsx("span",{className:"ml-1.5 rounded bg-[var(--comp-soft)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--comp)]",children:"duplicado idêntico"}),l.has(C.date)&&y.jsx("span",{className:"ml-1.5 rounded bg-[var(--faltante-soft)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--faltante)]",children:"repetido no arquivo"}),b7.byDate.has(C.date)&&y.jsx("span",{className:"inv-warn-badge",children:"saldo não fecha"})]}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right tabular-nums",children:ra(C.applicationCents)}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right tabular-nums",children:ra(-C.netRedeemedCents)}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right tabular-nums",children:ra(C.iofWithheldCents)}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right tabular-nums",children:ra(C.irWithheldCents)}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right tabular-nums",children:ra(C.yieldNetCents)}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right font-medium tabular-nums",children:zt(C.availableBalanceCents)})]},C.date)})})]})}),d.length===0&&y.jsx("p",{className:"mt-2 text-xs font-medium text-[var(--excedente)]",children:"Nada marcado. Marque os dias."}),y.jsxs("div",{className:"mt-3 flex flex-wrap gap-2",children:[y.jsxs("button",{type:"button",disabled:d.length===0||n,onClick:()=>{if(conflitos.length){setJanelaConflito(!0);return}if(outroAnoSel.length){setJanelaAno(!0);return}if(window.__apollisInvestSel)delete window.__apollisInvestSel[assinaturaSel];r(d)},className:"flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--comp)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40",children:[y.jsx(Es,{size:16,"aria-hidden":!0}),n?"Importando…":d.length===1?"Importar 1 dia":`Importar ${d.length.toLocaleString("pt-BR")} dias`]}),s&&y.jsx("button",{type:"button",disabled:n,onClick:s,className:"rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold",children:"Cancelar"})]}),janelaConflito&&y.jsx(B3,{message:"Não dá para importar: "+conflitos[0],confirmLabel:"Voltar",tom:"normal",onCancel:()=>setJanelaConflito(!1),onConfirm:()=>setJanelaConflito(!1)}),
-janelaAno&&y.jsx(janelaOutroAnoImportacao,{anoRec:recYear,recId:recId,itens:outroAnoSel.map((C)=>({ano:Number(C.date.slice(0,4)),rotulo:vt(C.date)+" · extrato de investimento",valor:ra(C.applicationCents||-C.grossRedeemedCents)})),aoSalvarAno:salvarOutroAno,aoExcluir:()=>{setRemovidosAno((prev)=>{let novo=new Set(prev);outroAnoSel.forEach((C)=>novo.add(C.date));return novo});setJanelaAno(!1)},aoFechar:()=>setJanelaAno(!1)})]})}var s7e=["xlsx","xls","xlsm","ods","pdf","csv","tsv","txt"];function i7e({reconciliationId:e,days:t,onSaved:a,onError:n,onImported:r}){let __gi=(window.__apollisUiGet?window.__apollisUiGet("alimentar-invest:"+e,null):null)||{},[i,l]=De.useState(__gi.nome||""),[o,c]=De.useState(__gi.previa||null),[f,d]=De.useState(""),[u,h]=De.useState(!1),[p,m]=De.useState(__gi.colar||""),[C,w]=De.useState(!1),[avisosArq,setAvisosArq]=De.useState([]),
-__efeitoInvest=De.useEffect(()=>{if(window.__apollisUiSet)window.__apollisUiSet("alimentar-invest:"+e,{nome:i,previa:o,colar:p})},[i,o,p]),x=De.useMemo(()=>ine(p),[p]),v=r7e(e,(A)=>{c(null),l(""),m(""),a(A)},n,r),k=nn({mutationFn:async(A)=>{let{dataBase64:I}=await hne(A);return an.extractInvestmentFile({fileName:A.name,dataBase64:I})},onSuccess:(A,arquivo)=>{
+janelaAno&&y.jsx(janelaOutroAnoImportacao,{anoRec:recYear,recId:recId,itens:outroAnoSel.map((C)=>({ano:Number(C.date.slice(0,4)),rotulo:vt(C.date)+" · extrato de investimento",valor:ra(C.applicationCents||-C.grossRedeemedCents)})),aoSalvarAno:salvarOutroAno,aoExcluir:()=>{setRemovidosAno((prev)=>{let novo=new Set(prev);outroAnoSel.forEach((C)=>novo.add(C.date));return novo});setJanelaAno(!1)},aoFechar:()=>setJanelaAno(!1)})]})}var s7e=["xlsx","xls","xlsm","ods","pdf","csv","tsv","txt"];function i7e({reconciliationId:e,days:t,onSaved:a,onError:n,onImported:r}){let [i,l]=De.useState(""),[o,c]=De.useState(null),[f,d]=De.useState(""),[u,h]=De.useState(!1),[p,m]=De.useState(""),[C,w]=De.useState(!1),[avisosArq,setAvisosArq]=De.useState([]),
+[donoArquivoUid,setDonoArquivoUid]=De.useState(null),[donoColarUid,setDonoColarUid]=De.useState(null),[lendoUid,setLendoUid]=De.useState(null),[estadoCartao,setEstadoCartao]=De.useState(""),
+donoArquivoRef=De.useRef(null),donoColarRef=De.useRef(null);
+let chaveInvest="investimento:"+e;
+let marcarDonoArquivo=(uid)=>{donoArquivoRef.current=uid||null;setDonoArquivoUid(uid||null)};
+let marcarDonoColar=(uid)=>{donoColarRef.current=uid||null;setDonoColarUid(uid||null)};
+De.useEffect(()=>{let fn=(ev)=>{let det=ev.detail||{};
+if(det.chave!==chaveInvest)return;
+marcarDonoArquivo(det.tabUid||null);l(det.nome||"");
+c(det.previa||null);d(det.erro||"");
+setEstadoCartao(det.estado||"")};
+window.addEventListener("apollis-arquivo-mostrar",fn);
+return ()=>window.removeEventListener("apollis-arquivo-mostrar",fn)},[chaveInvest]);
+De.useEffect(()=>{if(donoArquivoUid)window.dispatchEvent(new CustomEvent("apollis-arquivo-estado",{detail:{chave:chaveInvest,tabUid:donoArquivoUid,nome:i,previa:o,erro:f}}))},[i,o,f,donoArquivoUid,chaveInvest]);
+let x=De.useMemo(()=>ine(p),[p]),v=r7e(e,(A,vars)=>{if(vars&&vars.origem==="arquivo"&&donoArquivoRef.current===vars.tabUid){c(null),l("")}if(vars&&vars.origem==="colar"&&donoColarRef.current===vars.tabUid)m("");a(A)},n,r),k=nn({mutationFn:async(vars)=>{let{dataBase64:I}=await hne(vars.arquivo);return an.extractInvestmentFile({fileName:vars.arquivo.name,dataBase64:I})},onSuccess:(A,vars)=>{setLendoUid(null);
 /* v386 (pedido dele): leu o arquivo, abre a janela do
    Colar com exatamente o texto lido do arquivo, editável
    antes de importar. */
 let texto=A.textoOriginal||A.days.map((dia)=>[vt(dia.date),...Xr.map((campo)=>pr(dia[campo]||0))].join("\t")).join("\n");
-setAvisosArq([...(A.warnings||[])]);
-c(null),d(""),m(texto);
-window.dispatchEvent(new CustomEvent("apollis-abrir-colar",{detail:{area:"invest",recId:e,texto:texto,avisos:[...(A.warnings||[])],nomeArquivo:arquivo?arquivo.name:""}}))},onError:(A)=>{c(null),d(Ua(A))}}),T=(A)=>{if(!A)return;let I=(A.name.split(".").pop()??"").toLowerCase();if(A.size>gne){d("Arquivo muito grande: envie no máximo 15 MB.");return}l(A.name),c(null),d(""),k.mutate(A)};De.useEffect(()=>{registrarArquivo("investimento:"+e,"Enviar arquivo do extrato de investimento",T);return ()=>{if(window.__apollisArquivo)delete window.__apollisArquivo["investimento:"+e]}});
+if(donoArquivoRef.current===vars.tabUid){c(null),d("")}
+window.dispatchEvent(new CustomEvent("apollis-abrir-colar",{detail:{area:"invest",recId:e,texto:texto,avisos:[...(A.warnings||[])],nomeArquivo:vars.arquivo?vars.arquivo.name:"",tabUid:vars.tabUid||null}}))},onError:(A,vars)=>{setLendoUid(null);let msg=Ua(A);if(donoArquivoRef.current===vars.tabUid){c(null),d(msg)}window.dispatchEvent(new CustomEvent("apollis-arquivo-erro",{detail:{chave:chaveInvest,tabUid:vars.tabUid||null,erro:msg,nomeArquivo:vars.arquivo?vars.arquivo.name:""}}))}}),T=(A,uid)=>{if(!A)return;uid=uid||(window.__apollisTabAtual||{})[chaveInvest]||null;marcarDonoArquivo(uid);if(A.size>gne){let msg="Arquivo muito grande: envie no máximo 15 MB.";l(A.name),c(null),d(msg);window.dispatchEvent(new CustomEvent("apollis-arquivo-erro",{detail:{chave:chaveInvest,tabUid:uid,erro:msg,nomeArquivo:A.name}}));return}l(A.name),c(null),d(""),setLendoUid(uid||"lendo"),k.mutate({arquivo:A,tabUid:uid})};De.useEffect(()=>{registrarArquivo("investimento:"+e,"Enviar arquivo do extrato de investimento",T);return ()=>{if(window.__apollisArquivo)delete window.__apollisArquivo["investimento:"+e]}});
 /* v390: voltando para um arquivo da fila, o texto editado
    dele volta para a janela (o destino aparece na fila). */
-De.useEffect(()=>{let fn=(ev)=>{let det=ev.detail||{};if(det.area!=="invest"||det.recId!==e||det.texto===undefined)return;m(det.texto||"");setAvisosArq(det.avisos||[]);c(null);d("")};window.addEventListener("apollis-abrir-colar",fn);return ()=>window.removeEventListener("apollis-abrir-colar",fn)},[e]);
-return y.jsxs("div",{children:[y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4","data-arquivo-chave":"investimento:"+e,"data-arquivo-destino":destinoArquivo(e,"Santander ContaMax"),"data-fila-chave":"investimento:"+e,"data-fila-destino":destinoArquivo(e,"Santander ContaMax"),children:[y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(Rs,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Enviar arquivo do extrato de investimento"]}),y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:"PDF ou Excel do extrato ContaMax, ou a conciliação em Excel (aba EXTRATO INVESTIMENTO). Confira na prévia. Dia que já existe é atualizado."}),y.jsxs("button",{type:"button",disabled:k.isPending,onClick:(ev)=>abrirSeletorArquivo("investimento:"+e,"Enviar arquivo do extrato de investimento",T,{host:ev.currentTarget.closest("[data-arquivo-chave]")||document.body}),onDragOver:(A)=>{A.preventDefault(),h(!0)},onDragLeave:()=>h(!1),onDrop:(A)=>{A.preventDefault(),h(!1),T(A.dataTransfer.files?.[0])},className:`mt-3 flex w-full flex-col items-center gap-1 rounded-xl border-2 border-dashed px-4 py-5 text-sm font-semibold transition-colors disabled:opacity-60 ${u?"border-[var(--comp)] bg-[var(--comp-soft)]":"border-[var(--border)] bg-[var(--surface-alt)]"}`,children:[y.jsx(Rs,{size:22,"aria-hidden":!0,className:"text-[var(--dim)]"}),k.isPending?`Lendo ${i}…`:"Escolher arquivo do extrato de investimento",y.jsx("span",{className:"text-xs font-normal text-[var(--dim)]",children:"toque para escolher ou arraste o arquivo para cá"})]}),f&&y.jsx("p",{role:"alert",className:"mt-2 rounded-lg bg-[var(--faltante-soft)] px-3 py-2 text-xs font-medium text-[var(--faltante)]",children:f}),o&&y.jsxs("div",{className:"mt-3",children:[y.jsxs("p",{className:"text-sm tabular-nums",children:[y.jsx("strong",{children:o.days.length.toLocaleString("pt-BR")})," ",o.days.length===1?"dia em":"dias em"," ",y.jsx("strong",{className:"break-all",children:i}),o.sheetName&&y.jsxs("span",{className:"text-[var(--dim)]",children:[" ","· aba ",o.sheetName]})]}),o.warnings.map((A)=>y.jsx("p",{className:"mt-2 rounded-lg bg-[var(--excedente-soft)] px-3 py-2 text-xs font-medium text-[var(--excedente)]",children:A},A)),o.skippedCount>0&&y.jsxs("details",{className:"mt-2",children:[y.jsxs("summary",{className:"cursor-pointer text-xs font-medium text-[var(--excedente)]",children:[o.skippedCount,o.skippedCount===1?" linha não reconhecida — ver":" linhas não reconhecidas — ver"]}),y.jsx("ul",{className:"mt-1 max-h-28 overflow-y-auto rounded-lg bg-[var(--excedente-soft)] px-3 py-2 font-mono text-[11px]",children:[o.skipped.map((A,I)=>y.jsx("li",{className:"truncate",children:A},I))]})]}),y.jsx(dne,{days:o.days,existingDays:t,repeatedDates:o.duplicateDates,pending:v.isPending,reconciliationId:e,onConfirm:(A)=>v.mutate(A),onCancel:()=>{c(null),l("")}},`${i}-${o.days.length}-${o.days[0]?.date??""}`)]})]}),y.jsxs("div",{className:"mt-4 grid gap-4 xl:grid-cols-2",children:[y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4","data-fila-chave":"investimento:"+e,"data-fila-destino":destinoArquivo(e,"Santander ContaMax"),children:[y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(jc,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Colar da planilha"]}),y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:"Cole as linhas da aba EXTRATO INVESTIMENTO. Pode incluir o cabeçalho."}),avisosArq.map((A,I)=>y.jsx("p",{className:"mt-2 rounded-lg bg-[var(--comp-soft)] px-3 py-2 text-xs font-medium text-[var(--comp)]",children:A},"arq"+I)),y.jsx("label",{htmlFor:"colar-investimento",className:"sr-only",children:"Colar linhas do extrato de investimento da planilha"}),y.jsx("textarea",{id:"colar-investimento",value:p,onChange:(A)=>m(A.target.value),rows:5,placeholder:"02/01/2026\t10.000,00\t0,00\t0,00\t0,00\t0,00\t0,00\t…",className:"mt-2.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 font-mono text-xs leading-relaxed outline-none focus:border-[var(--comp)]"}),p.trim()&&y.jsxs("div",{className:"mt-2 text-xs leading-relaxed",children:[x.days.length>0?y.jsxs("p",{className:"tabular-nums",children:[y.jsx("strong",{children:x.days.length.toLocaleString("pt-BR")})," ",x.days.length===1?"dia reconhecido":"dias reconhecidos",x.duplicateDates>0&&` · ${x.duplicateDates} repetido${x.duplicateDates===1?"":"s"} na colagem (vale o último)`,". Confira abaixo."]}):y.jsx("p",{className:"text-[var(--faltante)]",children:"Nenhum dia reconhecido. Precisa da data e das colunas do extrato."}),x.skipped.length>0&&y.jsxs("details",{className:"mt-1",children:[y.jsxs("summary",{className:"cursor-pointer font-medium text-[var(--excedente)]",children:[x.skipped.length,x.skipped.length===1?" linha não reconhecida — ver":" linhas não reconhecidas — ver"]}),y.jsx("ul",{className:"mt-1 max-h-28 overflow-y-auto rounded-lg bg-[var(--excedente-soft)] px-3 py-2 font-mono text-[11px]",children:[x.skipped.map((A,I)=>y.jsx("li",{className:"truncate",children:A},I))]})]})]}),x.days.length>0&&y.jsx(dne,{days:x.days,existingDays:t,repeatedDates:x.duplicateDateList,pending:v.isPending,reconciliationId:e,onConfirm:(A)=>{window.__apollisInvestColar=!0;v.mutate(A)}},`paste-${x.days.length}-${x.days[0]?.date??""}-${x.days[x.days.length-1]?.date??""}`)]}),y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4",children:[y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(Eo,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Lançamento manual"]}),y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:"Só dia novo. O resto fica R$ 0,00. Dia que já existe: abra o cadeado."}),C?y.jsx(Ane,{reconciliationId:e,onSaved:(A)=>{w(!1),a(A),r()},onError:n,onCancel:()=>w(!1)}):y.jsxs("button",{type:"button",onClick:()=>w(!0),className:"mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--comp)] px-4 py-2.5 text-sm font-semibold text-[var(--comp)]",children:[y.jsx(Eo,{size:16,"aria-hidden":!0})," Adicionar dia do investimento"]})]})]})]})}function Ane({reconciliationId:e,initial:t,onSaved:a,onError:n,onCancel:r}){let s=ps(),[janelaAno,setJanelaAno]=De.useState(null),[i,l]=De.useState(t?.date??lG()),[o,c]=De.useState(()=>{let m={};for(let C of Xr){let w=t?.[C]??0;m[C]=w===0?"":pr(w)}return m}),[f,d]=De.useState(""),[qtd,setQtd]=De.useState("1"),u=nn({mutationFn:async(m)=>{let res=await an.upsertInvestmentDay({reconciliationId:e,day:m.day,somenteNovo:!t});for(let k=1;k<(m.quantidade||1);k++)await an.duplicateInvestmentDay({reconciliationId:e,id:res.day.id});return res},onSuccess:(m,v)=>{s(e),d(""),setQtd("1"),a((v.quantidade||1)>1?`${v.quantidade} lançamentos de ${vt(m.day.date)} do extrato de investimento salvos.`:`Dia ${vt(m.day.date)} do extrato de investimento salvo.`)},onError:(m)=>{d(Ua(m)),n(Ua(m))}}),h=(m)=>{if(m.preventDefault(),!i){d("Informe a data.");return}let q=parseInt(qtd,10);if(!Number.isFinite(q)||q<1||q>1000){d("Quantidade de 1 a 1.000.");return}let C=fG(i);for(let w of Xr){let x=o[w].trim();if(!x)continue;let v=Kl(x);if(v===null){d(`Valor inválido em "${rc[w]}". Use o formato 1.234,56.`);return}C[w]=v}let conflitosManual=conflitosContaMax([C]);
+De.useEffect(()=>{let fn=(ev)=>{let det=ev.detail||{};if(det.area!=="invest"||det.recId!==e||det.texto===undefined)return;if(det.tabUid&&(window.__apollisTabAtual||{})[chaveInvest]!==det.tabUid)return;marcarDonoColar(det.tabUid||null);m(det.texto||"");setAvisosArq(det.avisos||[]);if(!det.tabUid||donoArquivoRef.current===det.tabUid){c(null);d("")}};window.addEventListener("apollis-abrir-colar",fn);return ()=>window.removeEventListener("apollis-abrir-colar",fn)},[e,chaveInvest]);
+return y.jsxs("div",{children:[y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4","data-arquivo-chave":"investimento:"+e,"data-arquivo-destino":destinoArquivo(e,"Santander ContaMax"),"data-fila-chave":"investimento:"+e,"data-fila-destino":destinoArquivo(e,"Santander ContaMax"),children:[y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(Rs,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Enviar arquivo do extrato de investimento"]}),y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:"PDF ou Excel do extrato ContaMax, ou a conciliação em Excel (aba EXTRATO INVESTIMENTO). Confira na prévia. Dia que já existe é atualizado."}),y.jsxs("button",{type:"button",disabled:k.isPending||estadoCartao==="aguardando",onClick:(ev)=>abrirSeletorArquivo("investimento:"+e,"Enviar arquivo do extrato de investimento",T,{host:ev.currentTarget.closest("[data-arquivo-chave]")||document.body}),onDragOver:(A)=>{A.preventDefault(),h(!0)},onDragLeave:()=>h(!1),onDrop:(A)=>{A.preventDefault(),h(!1),T(A.dataTransfer.files?.[0])},className:`mt-3 flex w-full flex-col items-center gap-1 rounded-xl border-2 border-dashed px-4 py-5 text-sm font-semibold transition-colors disabled:opacity-60 ${u?"border-[var(--comp)] bg-[var(--comp-soft)]":"border-[var(--border)] bg-[var(--surface-alt)]"}`,children:[y.jsx(Rs,{size:22,"aria-hidden":!0,className:"text-[var(--dim)]"}),lendoUid&&lendoUid===donoArquivoUid?`Lendo ${i}…`:estadoCartao==="aguardando"?`Aguardando ${i}…`:"Escolher arquivo do extrato de investimento",y.jsx("span",{className:"text-xs font-normal text-[var(--dim)]",children:"toque para escolher ou arraste o arquivo para cá"})]}),f&&y.jsx("p",{role:"alert",className:"mt-2 rounded-lg bg-[var(--faltante-soft)] px-3 py-2 text-xs font-medium text-[var(--faltante)]",children:f}),o&&y.jsxs("div",{className:"mt-3",children:[y.jsxs("p",{className:"text-sm tabular-nums",children:[y.jsx("strong",{children:o.days.length.toLocaleString("pt-BR")})," ",o.days.length===1?"dia em":"dias em"," ",y.jsx("strong",{className:"break-all",children:i}),o.sheetName&&y.jsxs("span",{className:"text-[var(--dim)]",children:[" ","· aba ",o.sheetName]})]}),o.warnings.map((A)=>y.jsx("p",{className:"mt-2 rounded-lg bg-[var(--excedente-soft)] px-3 py-2 text-xs font-medium text-[var(--excedente)]",children:A},A)),o.skippedCount>0&&y.jsxs("details",{className:"mt-2",children:[y.jsxs("summary",{className:"cursor-pointer text-xs font-medium text-[var(--excedente)]",children:[o.skippedCount,o.skippedCount===1?" linha não reconhecida — ver":" linhas não reconhecidas — ver"]}),y.jsx("ul",{className:"mt-1 max-h-28 overflow-y-auto rounded-lg bg-[var(--excedente-soft)] px-3 py-2 font-mono text-[11px]",children:[o.skipped.map((A,I)=>y.jsx("li",{className:"truncate",children:A},I))]})]}),y.jsx(dne,{days:o.days,existingDays:t,repeatedDates:o.duplicateDates,pending:v.isPending,reconciliationId:e,onConfirm:(A)=>v.mutate({days:A,tabUid:donoArquivoUid,origem:"arquivo"}),onCancel:()=>{c(null),l("")},tabUid:donoArquivoUid},`${i}-${o.days.length}-${o.days[0]?.date??""}-${donoArquivoUid||""}`)]})]}),y.jsxs("div",{className:"mt-4 grid gap-4 xl:grid-cols-2",children:[y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4","data-fila-chave":"investimento:"+e,"data-fila-destino":destinoArquivo(e,"Santander ContaMax"),children:[y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(jc,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Colar da planilha"]}),y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:"Cole as linhas da aba EXTRATO INVESTIMENTO. Pode incluir o cabeçalho."}),avisosArq.map((A,I)=>y.jsx("p",{className:"mt-2 rounded-lg bg-[var(--comp-soft)] px-3 py-2 text-xs font-medium text-[var(--comp)]",children:A},"arq"+I)),y.jsx("label",{htmlFor:"colar-investimento",className:"sr-only",children:"Colar linhas do extrato de investimento da planilha"}),y.jsx("textarea",{id:"colar-investimento",value:p,onChange:(A)=>m(A.target.value),rows:5,placeholder:"02/01/2026\t10.000,00\t0,00\t0,00\t0,00\t0,00\t0,00\t…",className:"mt-2.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 font-mono text-xs leading-relaxed outline-none focus:border-[var(--comp)]"}),p.trim()&&y.jsxs("div",{className:"mt-2 text-xs leading-relaxed",children:[x.days.length>0?y.jsxs("p",{className:"tabular-nums",children:[y.jsx("strong",{children:x.days.length.toLocaleString("pt-BR")})," ",x.days.length===1?"dia reconhecido":"dias reconhecidos",x.duplicateDates>0&&` · ${x.duplicateDates} repetido${x.duplicateDates===1?"":"s"} na colagem (vale o último)`,". Confira abaixo."]}):y.jsx("p",{className:"text-[var(--faltante)]",children:"Nenhum dia reconhecido. Precisa da data e das colunas do extrato."}),x.skipped.length>0&&y.jsxs("details",{className:"mt-1",children:[y.jsxs("summary",{className:"cursor-pointer font-medium text-[var(--excedente)]",children:[x.skipped.length,x.skipped.length===1?" linha não reconhecida — ver":" linhas não reconhecidas — ver"]}),y.jsx("ul",{className:"mt-1 max-h-28 overflow-y-auto rounded-lg bg-[var(--excedente-soft)] px-3 py-2 font-mono text-[11px]",children:[x.skipped.map((A,I)=>y.jsx("li",{className:"truncate",children:A},I))]})]})]}),x.days.length>0&&y.jsx(dne,{days:x.days,existingDays:t,repeatedDates:x.duplicateDateList,pending:v.isPending,reconciliationId:e,onConfirm:(A)=>{v.mutate({days:A,tabUid:donoColarUid,origem:"colar"})},tabUid:donoColarUid},`paste-${x.days.length}-${x.days[0]?.date??""}-${x.days[x.days.length-1]?.date??""}-${donoColarUid||""}`)]}),y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4",children:[y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(Eo,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Lançamento manual"]}),y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:"Só dia novo. O resto fica R$ 0,00. Dia que já existe: abra o cadeado."}),C?y.jsx(Ane,{reconciliationId:e,onSaved:(A,vars)=>{let aindaAqui=!vars||!vars.tabUid||(window.__apollisTabAtual||{})[chaveInvest]===vars.tabUid;if(aindaAqui){w(!1),r()}a(A)},onError:n,onCancel:()=>w(!1)}):y.jsxs("button",{type:"button",onClick:()=>w(!0),className:"mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--comp)] px-4 py-2.5 text-sm font-semibold text-[var(--comp)]",children:[y.jsx(Eo,{size:16,"aria-hidden":!0})," Adicionar dia do investimento"]})]})]})]})}function Ane({reconciliationId:e,initial:t,onSaved:a,onError:n,onCancel:r}){let s=ps(),[janelaAno,setJanelaAno]=De.useState(null),[i,l]=De.useState(t?.date??lG()),[o,c]=De.useState(()=>{let m={};for(let C of Xr){let w=t?.[C]??0;m[C]=w===0?"":pr(w)}return m}),[f,d]=De.useState(""),[qtd,setQtd]=De.useState("1"),u=nn({mutationFn:async(m)=>{let res=await an.upsertInvestmentDay({reconciliationId:e,day:m.day,somenteNovo:!t});for(let k=1;k<(m.quantidade||1);k++)await an.duplicateInvestmentDay({reconciliationId:e,id:res.day.id});return res},onSuccess:(m,v)=>{s(e);let aindaAqui=!v.tabUid||(window.__apollisTabAtual||{})["investimento:"+e]===v.tabUid;if(aindaAqui){d(""),setQtd("1")}window.dispatchEvent(new CustomEvent("apollis-feed-salvou",{detail:{area:"invest",origem:"manual",chave:"investimento:"+e,tabUid:v.tabUid||null}}));a((v.quantidade||1)>1?`${v.quantidade} lançamentos de ${vt(m.day.date)} do extrato de investimento salvos.`:`Dia ${vt(m.day.date)} do extrato de investimento salvo.`,v)},onError:(m)=>{d(Ua(m)),n(Ua(m))}}),h=(m)=>{if(m.preventDefault(),!i){d("Informe a data.");return}let q=parseInt(qtd,10);if(!Number.isFinite(q)||q<1||q>1000){d("Quantidade de 1 a 1.000.");return}let C=fG(i);for(let w of Xr){let x=o[w].trim();if(!x)continue;let v=Kl(x);if(v===null){d(`Valor inválido em "${rc[w]}". Use o formato 1.234,56.`);return}C[w]=v}let conflitosManual=conflitosContaMax([C]);
 if(conflitosManual.length){d("Não dá para salvar: "+conflitosManual[0]);return}
-if(Number(i.slice(0,4))!==anoRecPorId(e)){setJanelaAno({day:C,quantidade:q});return}u.mutate({day:C,quantidade:q})},p="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)]";return y.jsxs("form",{onSubmit:h,className:"mt-3",children:[y.jsxs("div",{className:"max-w-52",children:[y.jsx("span",{className:"text-xs font-semibold text-[var(--dim)]",children:"Data"}),y.jsx("div",{className:"mt-1",children:y.jsx(caixaData,{rotulo:"Data",valor:i,aoMudar:l})})]}),y.jsxs("div",{className:"max-w-52 mt-2.5",children:[y.jsx("label",{htmlFor:"investimento-quantidade",className:"text-xs font-semibold text-[var(--dim)]",children:"Qtd. lançamentos"}),y.jsx("input",{id:"investimento-quantidade",type:"number",min:1,max:1000,step:1,inputMode:"numeric",value:qtd,onChange:(m)=>setQtd(m.target.value),className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)] mt-1 text-right tabular-nums"})]}),y.jsx("p",{className:"mt-3 text-xs font-bold uppercase tracking-wide text-[var(--dim)]",children:"Aplicações / Resgate Antecipados / Vencimentos"}),y.jsx("div",{className:"mt-1.5 grid grid-cols-2 gap-2.5 lg:grid-cols-3",children:L3.map((m)=>y.jsxs("div",{children:[y.jsxs("label",{htmlFor:`investimento-${m}`,className:"text-xs font-semibold text-[var(--dim)]",children:rotulosCurtosInvest[m]||rc[m]+" (R$)"}),y.jsx("input",{id:`investimento-${m}`,inputMode:"decimal",value:o[m],onChange:(C)=>c((w)=>({...w,[m]:C.target.value})),placeholder:"0,00",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)] mt-1 text-right tabular-nums"})]},m))}),y.jsx("p",{className:"mt-3 text-xs font-bold uppercase tracking-wide text-[var(--dim)]",children:"Posição no Dia"}),y.jsx("div",{className:"mt-1.5 grid grid-cols-2 gap-2.5 lg:grid-cols-3",children:F3.map((m)=>y.jsxs("div",{children:[y.jsxs("label",{htmlFor:`investimento-${m}`,className:"text-xs font-semibold text-[var(--dim)]",children:rotulosCurtosInvest[m]||rc[m]+" (R$)"}),y.jsx("input",{id:`investimento-${m}`,inputMode:"decimal",value:o[m],onChange:(C)=>c((w)=>({...w,[m]:C.target.value})),placeholder:"0,00",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)] mt-1 text-right tabular-nums"})]},m))}),f&&y.jsx("p",{role:"alert",className:"mt-2 text-xs text-[var(--faltante)]",children:f}),y.jsxs("div",{className:"mt-3 flex flex-wrap gap-2",children:[y.jsxs("button",{type:"submit",disabled:u.isPending,className:"flex items-center gap-1.5 rounded-lg bg-[var(--comp)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60",children:[y.jsx(Es,{size:16,"aria-hidden":!0}),u.isPending?"Salvando…":"Salvar dia do investimento"]}),y.jsx("button",{type:"button",onClick:r,className:"rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold",children:"Cancelar"})]}),janelaAno&&y.jsx(janelaOutroAnoImportacao,{anoRec:anoRecPorId(e),recId:e,itens:[{ano:Number(janelaAno.day.date.slice(0,4)),rotulo:vt(janelaAno.day.date)+" · Santander ContaMax"+((janelaAno.quantidade||1)>1?` · ${(janelaAno.quantidade).toLocaleString("pt-BR")} dias iguais`:""),valor:(()=>{let v=janelaAno.day.applicationCents||-janelaAno.day.grossRedeemedCents;let q=janelaAno.quantidade||1;return q>1&&v?ra(v)+" × "+q.toLocaleString("pt-BR")+" = "+ra(v*q):ra(v)})()}],aoSalvarAno:()=>{let q=janelaAno.quantidade||1;let dest=salvarDiaOutroAno(e,janelaAno.day,q);setJanelaAno(null);if(!dest){d("Não existe essa conta em "+janelaAno.day.date.slice(0,4)+".");return}s(e);a(q>1?`${q} lançamentos de ${vt(janelaAno.day.date)} do Santander ContaMax salvos em ${dest.ano}, na mesma empresa e conta.`:`Dia salvo em ${dest.ano}, na mesma empresa e conta.`)},aoFechar:()=>setJanelaAno(null)})]})}function l7e({reconciliationId:e,name:t,days:a,onSaved:n,onError:r,onGoFeed:s}){let i=ps(),__fg=filtroGuardado("filtro:lista-santander-invest:"+e),[l,o]=De.useState(__fg.busca||""),[dataIni,setDataIni]=De.useState(__fg.dataIni||""),[dataFim,setDataFim]=De.useState(__fg.dataFim||""),[valorTxt,setValorTxt]=De.useState(__fg.valorTxt||""),[valorCent,setValorCent]=De.useState(__fg.valorCent===void 0?null:__fg.valorCent),[valorTxtFim,setValorTxtFim]=De.useState(__fg.valorTxtFim||""),[valorCentFim,setValorCentFim]=De.useState(__fg.valorCentFim===void 0?null:__fg.valorCentFim),[d,u]=De.useState(!!__fg.soMovimento),[w,x]=De.useState(null),[v,k]=De.useState(!1),[T,A]=De.useState(null),[dupDia,setDupDia]=De.useState(null),[D,N]=De.useState(()=>new Set),[B,G]=De.useState(!1),[mesesAbertos,setMesesAbertos]=De.useState(()=>new Set(window.__apollisAbaGet?window.__apollisAbaGet("meses:lista-santander-invest:"+e,[]):[])),R=De.useMemo(()=>{let W=l.trim().toLowerCase();return a.filter((P)=>{if(dataIni&&P.date<dataIni)return!1;if(dataFim&&P.date>dataFim)return!1;if(d&&!Vh(P))return!1;if(faixaValorAtiva(valorCent,valorCentFim)&&!Xr.some((fe)=>valorNaFaixa(Math.abs(P[fe]),valorCent,valorCentFim))&&!valorNaFaixa(Math.abs((P.netBalanceCents||0)-(P.balancePrincipalCents||0)),valorCent,valorCentFim))return!1;if(!W)return!0;return buscaCasa(W,vt(P.date)+" "+(P.applicationCents?"aplicacao":"")+" "+(P.grossRedeemedCents?"resgate":"")+" "+Xr.map((fe)=>pr(Math.abs(P[fe]))).join(" ")+" "+pr(Math.abs((P.netBalanceCents||0)-(P.balancePrincipalCents||0))))})},[a,l,d,dataIni,dataFim,valorCent,valorCentFim]);/* Filtro novo (v215): a seleção fica só com o que continua no filtro. */De.useEffect(()=>{let ids=new Set(R.map((W)=>W.id));N((P)=>{let fe=new Set([...P].filter((id)=>ids.has(id)));return fe.size===P.size?P:fe})},[R]);let E=R,j=De.useMemo(()=>{let W={};for(let P of Xr)W[P]=R.reduce((fe,Y)=>fe+Y[P],0);return W},[R]),q=nn({mutationFn:(W)=>an.deleteInvestmentDays({ids:W}),onSuccess:(W,P)=>{A(null),G(!1),N((fe)=>{let Y=new Set(fe);return P.forEach((ee)=>Y.delete(ee)),Y}),i(e),n(`${W.deleted} dia(s) do extrato de investimento excluído(s).`)},onError:(W)=>r(Ua(W))}),O=nn({mutationFn:()=>an.clearInvestment({reconciliationId:e}),onSuccess:()=>{k(!1),i(e),n("Extrato de investimento limpo. Os lançamentos SANTANDER e ACESS não foram tocados.")},onError:(W)=>r(Ua(W))}),upd=nn({mutationFn:(W)=>an.updateInvestmentDay(W),onSuccess:()=>i(e),onError:(W)=>r(Ua(W))}),dup=nn({mutationFn:(W)=>an.duplicateInvestmentDay({reconciliationId:e,id:W.id,day:W.day}),onSuccess:()=>{setDupDia(null),i(e),n("Lançamento duplicado.")},onError:(W)=>r(Ua(W))});let filtroAtivo=!!(l||dataIni||dataFim||(valorCent!==null||valorCentFim!==null)),gruposMes=agruparPorMes(R).filter((grupo)=>!d||grupo.itens.some((W)=>Vh(W))),alternarMes=alternarMesFn(setMesesAbertos,"meses:lista-santander-invest:"+e),cabMes=(grupo,colSpan)=>{let apl=0,res=0,qApl=0,qRes=0;for(let W of grupo.itens){apl+=Math.abs(W.applicationCents||0);res+=Math.abs(W.grossRedeemedCents||0);if(W.applicationCents)qApl++;if(W.grossRedeemedCents)qRes++;}let ultimo=null;for(let W of a)if(W.date.startsWith(grupo.mes))ultimo=W;return{mes:grupo.mes,anoBase:grupo.anoBase,aberto:mesesAbertos.has(grupo.mes),aoAlternar:()=>alternarMes(grupo.mes),quantidade:grupo.itens.length,rotuloQtd:"dia(s)",rotuloCred:"Aplicações",rotuloDeb:"Resgates",creditos:apl,debitos:-res,totalDesktop:!0,qtdCredDesktop:qApl,qtdDebDesktop:qRes,saldoFinal:ultimo?ultimo.availableBalanceCents:0,rotuloSaldoFinal:"Saldo final disponível ",cor:"var(--comp)",colSpan:colSpan,mesSelecionado:grupo.itens.length>0&&grupo.itens.every((W)=>D.has(W.id)),mesParcial:grupo.itens.some((W)=>D.has(W.id))&&!grupo.itens.every((W)=>D.has(W.id)),chaveSelecao:"lista-santander-invest:"+e};};let U=a.filter((W)=>D.has(W.id)).map((W)=>W.id),Q=R.length>0&&D.size===R.length&&R.every((W)=>D.has(W.id));
+if(Number(i.slice(0,4))!==anoRecPorId(e)){setJanelaAno({day:C,quantidade:q});return}u.mutate({day:C,quantidade:q,tabUid:(window.__apollisTabAtual||{})["investimento:"+e]||null})},p="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)]";return y.jsxs("form",{onSubmit:h,className:"mt-3",children:[y.jsxs("div",{className:"max-w-52",children:[y.jsx("span",{className:"text-xs font-semibold text-[var(--dim)]",children:"Data"}),y.jsx("div",{className:"mt-1",children:y.jsx(caixaData,{rotulo:"Data",valor:i,aoMudar:l})})]}),y.jsxs("div",{className:"max-w-52 mt-2.5",children:[y.jsx("label",{htmlFor:"investimento-quantidade",className:"text-xs font-semibold text-[var(--dim)]",children:"Qtd. lançamentos"}),y.jsx("input",{id:"investimento-quantidade",type:"number",min:1,max:1000,step:1,inputMode:"numeric",value:qtd,onChange:(m)=>setQtd(m.target.value),className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)] mt-1 text-right tabular-nums"})]}),y.jsx("p",{className:"mt-3 text-xs font-bold uppercase tracking-wide text-[var(--dim)]",children:"Aplicações / Resgate Antecipados / Vencimentos"}),y.jsx("div",{className:"mt-1.5 grid grid-cols-2 gap-2.5 lg:grid-cols-3",children:L3.map((m)=>y.jsxs("div",{children:[y.jsxs("label",{htmlFor:`investimento-${m}`,className:"text-xs font-semibold text-[var(--dim)]",children:rotulosCurtosInvest[m]||rc[m]+" (R$)"}),y.jsx("input",{id:`investimento-${m}`,inputMode:"decimal",value:o[m],onChange:(C)=>c((w)=>({...w,[m]:C.target.value})),placeholder:"0,00",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)] mt-1 text-right tabular-nums"})]},m))}),y.jsx("p",{className:"mt-3 text-xs font-bold uppercase tracking-wide text-[var(--dim)]",children:"Posição no Dia"}),y.jsx("div",{className:"mt-1.5 grid grid-cols-2 gap-2.5 lg:grid-cols-3",children:F3.map((m)=>y.jsxs("div",{children:[y.jsxs("label",{htmlFor:`investimento-${m}`,className:"text-xs font-semibold text-[var(--dim)]",children:rotulosCurtosInvest[m]||rc[m]+" (R$)"}),y.jsx("input",{id:`investimento-${m}`,inputMode:"decimal",value:o[m],onChange:(C)=>c((w)=>({...w,[m]:C.target.value})),placeholder:"0,00",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)] mt-1 text-right tabular-nums"})]},m))}),f&&y.jsx("p",{role:"alert",className:"mt-2 text-xs text-[var(--faltante)]",children:f}),y.jsxs("div",{className:"mt-3 flex flex-wrap gap-2",children:[y.jsxs("button",{type:"submit",disabled:u.isPending,className:"flex items-center gap-1.5 rounded-lg bg-[var(--comp)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60",children:[y.jsx(Es,{size:16,"aria-hidden":!0}),u.isPending?"Salvando…":"Salvar dia do investimento"]}),y.jsx("button",{type:"button",onClick:r,className:"rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold",children:"Cancelar"})]}),janelaAno&&y.jsx(janelaOutroAnoImportacao,{anoRec:anoRecPorId(e),recId:e,itens:[{ano:Number(janelaAno.day.date.slice(0,4)),rotulo:vt(janelaAno.day.date)+" · Santander ContaMax"+((janelaAno.quantidade||1)>1?` · ${(janelaAno.quantidade).toLocaleString("pt-BR")} dias iguais`:""),valor:(()=>{let v=janelaAno.day.applicationCents||-janelaAno.day.grossRedeemedCents;let q=janelaAno.quantidade||1;return q>1&&v?ra(v)+" × "+q.toLocaleString("pt-BR")+" = "+ra(v*q):ra(v)})()}],aoSalvarAno:()=>{let q=janelaAno.quantidade||1;let dest=salvarDiaOutroAno(e,janelaAno.day,q);setJanelaAno(null);if(!dest){d("Não existe essa conta em "+janelaAno.day.date.slice(0,4)+".");return}s(e);a(q>1?`${q} lançamentos de ${vt(janelaAno.day.date)} do Santander ContaMax salvos em ${dest.ano}, na mesma empresa e conta.`:`Dia salvo em ${dest.ano}, na mesma empresa e conta.`)},aoFechar:()=>setJanelaAno(null)})]})}function l7e({reconciliationId:e,name:t,days:a,onSaved:n,onError:r,onGoFeed:s}){let i=ps(),__fg=filtroGuardado("filtro:lista-santander-invest:"+e),[l,o]=De.useState(__fg.busca||""),[dataIni,setDataIni]=De.useState(__fg.dataIni||""),[dataFim,setDataFim]=De.useState(__fg.dataFim||""),[valorTxt,setValorTxt]=De.useState(__fg.valorTxt||""),[valorCent,setValorCent]=De.useState(__fg.valorCent===void 0?null:__fg.valorCent),[valorTxtFim,setValorTxtFim]=De.useState(__fg.valorTxtFim||""),[valorCentFim,setValorCentFim]=De.useState(__fg.valorCentFim===void 0?null:__fg.valorCentFim),[d,u]=De.useState(!!__fg.soMovimento),[w,x]=De.useState(null),[v,k]=De.useState(!1),[T,A]=De.useState(null),[dupDia,setDupDia]=De.useState(null),[D,N]=De.useState(()=>new Set),[B,G]=De.useState(!1),[mesesAbertos,setMesesAbertos]=De.useState(()=>new Set(window.__apollisAbaGet?window.__apollisAbaGet("meses:lista-santander-invest:"+e,[]):[])),R=De.useMemo(()=>{let W=l.trim().toLowerCase();return a.filter((P)=>{if(dataIni&&P.date<dataIni)return!1;if(dataFim&&P.date>dataFim)return!1;if(d&&!Vh(P))return!1;if(faixaValorAtiva(valorCent,valorCentFim)&&!Xr.some((fe)=>valorNaFaixa(Math.abs(P[fe]),valorCent,valorCentFim))&&!valorNaFaixa(Math.abs((P.netBalanceCents||0)-(P.balancePrincipalCents||0)),valorCent,valorCentFim))return!1;if(!W)return!0;return buscaCasa(W,vt(P.date)+" "+(P.applicationCents?"aplicacao":"")+" "+(P.grossRedeemedCents?"resgate":"")+" "+Xr.map((fe)=>pr(Math.abs(P[fe]))).join(" ")+" "+pr(Math.abs((P.netBalanceCents||0)-(P.balancePrincipalCents||0))))})},[a,l,d,dataIni,dataFim,valorCent,valorCentFim]);/* Filtro novo (v215): a seleção fica só com o que continua no filtro. */De.useEffect(()=>{let ids=new Set(R.map((W)=>W.id));N((P)=>{let fe=new Set([...P].filter((id)=>ids.has(id)));return fe.size===P.size?P:fe})},[R]);let E=R,j=De.useMemo(()=>{let W={};for(let P of Xr)W[P]=R.reduce((fe,Y)=>fe+Y[P],0);return W},[R]),q=nn({mutationFn:(W)=>an.deleteInvestmentDays({ids:W}),onSuccess:(W,P)=>{A(null),G(!1),N((fe)=>{let Y=new Set(fe);return P.forEach((ee)=>Y.delete(ee)),Y}),i(e),n(`${W.deleted} dia(s) do extrato de investimento excluído(s).`)},onError:(W)=>r(Ua(W))}),O=nn({mutationFn:()=>an.clearInvestment({reconciliationId:e}),onSuccess:()=>{k(!1),i(e),n("Extrato de investimento limpo. Os lançamentos SANTANDER e ACESS não foram tocados.")},onError:(W)=>r(Ua(W))}),upd=nn({mutationFn:(W)=>an.updateInvestmentDay(W),onSuccess:()=>i(e),onError:(W)=>r(Ua(W))}),dup=nn({mutationFn:(W)=>an.duplicateInvestmentDay({reconciliationId:e,id:W.id,day:W.day}),onSuccess:()=>{setDupDia(null),i(e),n("Lançamento duplicado.")},onError:(W)=>r(Ua(W))});let filtroAtivo=!!(l||dataIni||dataFim||(valorCent!==null||valorCentFim!==null)),gruposMes=agruparPorMes(R).filter((grupo)=>!d||grupo.itens.some((W)=>Vh(W))),alternarMes=alternarMesFn(setMesesAbertos,"meses:lista-santander-invest:"+e),cabMes=(grupo,colSpan)=>{let apl=0,res=0,qApl=0,qRes=0;for(let W of grupo.itens){apl+=Math.abs(W.applicationCents||0);res+=Math.abs(W.grossRedeemedCents||0);if(W.applicationCents)qApl++;if(W.grossRedeemedCents)qRes++;}let ultimo=null;for(let W of a)if(W.date.startsWith(grupo.mes))ultimo=W;return{mes:grupo.mes,anoBase:grupo.anoBase,aberto:mesesAbertos.has(grupo.mes),aoAlternar:()=>alternarMes(grupo.mes),quantidade:grupo.itens.length,rotuloQtd:"dia(s)",rotuloCred:"Aplicações",rotuloDeb:"Resgates",creditos:apl,debitos:-res,totalDesktop:!0,qtdCredDesktop:qApl,qtdDebDesktop:qRes,saldoFinal:ultimo?ultimo.availableBalanceCents:0,rotuloSaldoFinal:"Saldo final disponível ",cor:"var(--comp)",colSpan:colSpan,mesSelecionado:grupo.itens.length>0&&grupo.itens.every((W)=>D.has(W.id)),mesParcial:grupo.itens.some((W)=>D.has(W.id))&&!grupo.itens.every((W)=>D.has(W.id)),chaveSelecao:"lista-santander-invest:"+e};};let U=a.filter((W)=>D.has(W.id)).map((W)=>W.id),Q=R.length>0&&D.size===R.length&&R.every((W)=>D.has(W.id));
 let editarDataDia=(W,valor)=>{let nova=iG(valor.trim());if(!nova)return!1;
   if(nova!==W.date){if(a.some((P)=>P.id!==W.id&&P.date===nova)){r(`Já existe um dia ${vt(nova)} no extrato de investimento.`);return!1}
   upd.mutate({id:W.id,date:nova})}return!0};
@@ -20047,7 +20103,8 @@ var ConciliacaoExcel = (function () {
 </script>
   
 <script>
-/* Abas de alimentação (v393, pedido dele): o menu Alimentar
+/* Abas de alimentação (v393, pedido dele; v395 corrige
+   A1–A7 da auditoria + Ctrl+−): o menu Alimentar
    saiu de vez. No lugar fica só o círculo cheio com + (sem a
    palavra). Apertar o + abre uma aba nova com as 3 opções
    (Enviar arquivo, Colar da planilha, Lançamento manual);
@@ -20136,7 +20193,6 @@ var ConciliacaoExcel = (function () {
   var pendingArquivo = { santander: false, acess: false, invest: false, acessInvest: false };
   var arquivoPrevia = { santander: false, acess: false, invest: false, acessInvest: false };
   var arquivoEscolhidoEm = { santander: 0, acess: 0, invest: 0, acessInvest: 0 };
-  var pendingManualSave = false;
   var contaDaArea = {};
   var areasVisiveis = {};
 
@@ -20166,13 +20222,34 @@ var ConciliacaoExcel = (function () {
   function tabAtiva(set) {
     return set ? tabPorId(set, set.activeId) : null;
   }
+  function novoUid() {
+    return "aba-" + Date.now().toString(36) + "-" + (++seq) +
+      "-" + Math.random().toString(36).slice(2, 8);
+  }
   function novaTab(set, kind) {
-    var tab = { id: ++seq, kind: kind || "nova",
+    var tab = { id: ++seq, uid: novoUid(), kind: kind || "nova",
       label: "Nova aba", estado: "", file: null,
       texto: "", avisos: [], sel: null, excluidos: [],
-      campos: null, tipo: "", lendoDesde: 0 };
+      campos: null, tipo: "", lendoDesde: 0, erro: "",
+      previa: null, excluidosPrevia: [], selInvest: null,
+      selAssinatura: "", cancelada: false };
     set.tabs.push(tab);
     return tab;
+  }
+  function tabPorUid(set, uid) {
+    if (!set || !uid) return null;
+    for (var i = 0; i < set.tabs.length; i++)
+      if (set.tabs[i].uid === uid) return set.tabs[i];
+    return null;
+  }
+  function acharTab(uid) {
+    if (!uid) return null;
+    var achado = null;
+    tabSets.forEach(function (set) {
+      var tab = tabPorUid(set, uid);
+      if (tab) achado = { area: set.area, set: set, tab: tab };
+    });
+    return achado;
   }
   function rotuloNumerado(set, base) {
     var n = (set.contadores[base] || 0) + 1;
@@ -20218,6 +20295,275 @@ var ConciliacaoExcel = (function () {
     return set ? set.tabs.length : 0;
   }
 
+  /* ===== v395 (A5): abas guardadas só neste aparelho,
+     só enquanto estiverem abertas. Importou, salvou ou
+     fechou no ×, a aba sai do aparelho. Nada sincroniza:
+     fica num IndexedDB próprio, fora dos dados. ===== */
+  var DB_ABAS = "apollis-alimentar-abas-v1";
+  var ESPELHO_ABAS = "apollis-alimentar-abas-espelho-v1";
+  var dbAbasPromise = null;
+  var persistTimer = null;
+  var ultimoMetaJson = "";
+  var abasCarregadas = false;
+  function dbAbas() {
+    if (dbAbasPromise) return dbAbasPromise;
+    dbAbasPromise = new Promise(function (res) {
+      if (!window.indexedDB) { res(null); return; }
+      try {
+        var req = window.indexedDB.open(DB_ABAS, 1);
+        req.onupgradeneeded = function () {
+          try { req.result.createObjectStore("kv"); } catch (e) {}
+        };
+        req.onsuccess = function () { res(req.result); };
+        req.onerror = function () { res(null); };
+        req.onblocked = function () { res(null); };
+      } catch (e) { res(null); }
+    });
+    return dbAbasPromise;
+  }
+  function dbPut(chave, valor) {
+    return dbAbas().then(function (db) {
+      if (!db) return false;
+      return new Promise(function (res) {
+        try {
+          var tx = db.transaction("kv", "readwrite");
+          tx.objectStore("kv").put(valor, chave);
+          tx.oncomplete = function () { res(true); };
+          tx.onerror = function () { res(false); };
+          tx.onabort = function () { res(false); };
+        } catch (e) { res(false); }
+      });
+    });
+  }
+  function dbDel(chave) {
+    return dbAbas().then(function (db) {
+      if (!db) return false;
+      return new Promise(function (res) {
+        try {
+          var tx = db.transaction("kv", "readwrite");
+          tx.objectStore("kv").delete(chave);
+          tx.oncomplete = function () { res(true); };
+          tx.onerror = function () { res(false); };
+          tx.onabort = function () { res(false); };
+        } catch (e) { res(false); }
+      });
+    });
+  }
+  function dbGet(chave) {
+    return dbAbas().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (res) {
+        try {
+          var req = db.transaction("kv", "readonly")
+            .objectStore("kv").get(chave);
+          req.onsuccess = function () {
+            res(req.result === undefined ? null : req.result);
+          };
+          req.onerror = function () { res(null); };
+        } catch (e) { res(null); }
+      });
+    });
+  }
+  function serializarTab(tab) {
+    var estado = tab.estado;
+    var kind = tab.kind;
+    if (kind === "arquivo" && estado === "escolhendo" &&
+        !tab.file) { kind = "nova"; estado = ""; }
+    if (estado === "lendo") estado = "aguardando";
+    return { uid: tab.uid, kind: kind, label: tab.label,
+      estado: estado, texto: tab.texto || "",
+      avisos: tab.avisos || [], sel: tab.sel,
+      excluidos: tab.excluidos || [], campos: tab.campos,
+      tipo: tab.tipo || "", erro: tab.erro || "",
+      previa: tab.previa || null,
+      excluidosPrevia: tab.excluidosPrevia || [],
+      selInvest: tab.selInvest, selAssinatura: tab.selAssinatura || "",
+      temArquivo: !!tab.file,
+      arquivoNome: tab.file ? tab.file.name : "" };
+  }
+  function metaAbas() {
+    var sets = [];
+    tabSets.forEach(function (set) {
+      if (!set.tabs.length) return;
+      var ativa = tabAtiva(set);
+      sets.push({ area: set.area, conta: set.conta,
+        activeUid: ativa ? ativa.uid : null,
+        expanded: !!set.expanded, contadores: set.contadores,
+        tabs: set.tabs.map(serializarTab) });
+    });
+    return { v: 1, sets: sets };
+  }
+  function persistirAbas(agora) {
+    if (!abasCarregadas) return;
+    var gravar = function () {
+      persistTimer = null;
+      var meta = metaAbas();
+      var json = "";
+      try { json = JSON.stringify(meta); } catch (e) { return; }
+      if (json === ultimoMetaJson) return;
+      ultimoMetaJson = json;
+      try {
+        if (window.apollisStorage)
+          window.apollisStorage.setItem(ESPELHO_ABAS, json);
+      } catch (e) {}
+      dbPut("abas", meta);
+    };
+    if (agora) {
+      if (persistTimer) clearTimeout(persistTimer);
+      gravar();
+      return;
+    }
+    if (persistTimer) clearTimeout(persistTimer);
+    persistTimer = setTimeout(gravar, 250);
+  }
+  function persistirArquivoTab(tab) {
+    if (!tab || !tab.file) return;
+    dbPut("arquivo:" + tab.uid, { blob: tab.file,
+      name: tab.file.name, type: tab.file.type || "",
+      lastModified: tab.file.lastModified || Date.now() });
+  }
+  function apagarArquivoTab(tab) {
+    if (tab && tab.uid) dbDel("arquivo:" + tab.uid);
+  }
+  window.addEventListener("pagehide", function () {
+    persistirAbas(true);
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) persistirAbas(true);
+  });
+
+  /* ===== v395 (A3): uma leitura por vez, na ordem em que
+     os arquivos foram escolhidos, em qualquer conta/lado.
+     Fechar a aba que está lendo cancela a leitura dela: o
+     texto não fica órfão nem cai em outra aba. ===== */
+  var filaLeitura = [];
+  var lendoAtual = null;
+  function enfileirarLeitura(areaKey, set, tab) {
+    if (!tab || tab.kind !== "arquivo" || !tab.file) return;
+    if (lendoAtual && lendoAtual.tab.uid === tab.uid) return;
+    for (var i = 0; i < filaLeitura.length; i++)
+      if (filaLeitura[i].tab.uid === tab.uid) return;
+    tab.cancelada = false;
+    if (tab.estado !== "lendo") tab.estado = "aguardando";
+    filaLeitura.push({ area: areaKey, set: set, tab: tab });
+    bombearFila();
+  }
+  function bombearFila() {
+    if (lendoAtual) return;
+    for (var i = 0; i < filaLeitura.length; i++) {
+      var item = filaLeitura[i];
+      var tab = item.tab, set = item.set;
+      if (tab.cancelada || !tab.file ||
+          set.tabs.indexOf(tab) < 0) {
+        filaLeitura.splice(i, 1); i--; continue;
+      }
+      var registro = registroArquivo(item.area, set);
+      if (!registro) continue;
+      filaLeitura.splice(i, 1);
+      tab.estado = "lendo";
+      tab.erro = "";
+      tab.lendoDesde = Date.now();
+      lendoAtual = item;
+      arquivoEscolhidoEm[item.area] = Date.now();
+      if (set.expanded && set.activeId === tab.id &&
+          areasVisiveis[item.area])
+        mostrarArquivo(item.area, set, tab);
+      syncStateFromTab(item.area);
+      ensure();
+      try {
+        registro.receber(tab.file, tab.uid);
+      } catch (e) {
+        tab.estado = "erro";
+        tab.erro = "Não consegui ler este arquivo.";
+        lendoAtual = null;
+        ensure();
+        bombearFila();
+        return;
+      }
+      setTimeout(function () {
+        conferirLeitura(item.area, set, tab);
+      }, 91000);
+      return;
+    }
+  }
+  function terminarLeitura(uid) {
+    if (lendoAtual && lendoAtual.tab.uid === uid) {
+      lendoAtual = null;
+      bombearFila();
+      return;
+    }
+    filaLeitura = filaLeitura.filter(function (item) {
+      return item.tab.uid !== uid;
+    });
+  }
+  function mostrarArquivo(areaKey, set, tab) {
+    window.dispatchEvent(new CustomEvent(
+      "apollis-arquivo-mostrar", { detail: {
+        chave: chaveDaArea(areaKey, set.conta),
+        tabUid: tab.uid, nome: tab.label,
+        previa: tab.previa || null,
+        excluidos: tab.excluidosPrevia || [],
+        erro: tab.erro || "", estado: tab.estado } }));
+  }
+
+  /* ===== v395 (A7): abas fechadas no ×/Ctrl+W voltam com
+     Desfazer ou Ctrl+Shift+T, só nesta sessão aberta. ===== */
+  var fechadas = [];
+  function restaurarFechada(entry) {
+    if (!entry) return;
+    var set = getSet(entry.area, entry.conta, true);
+    if (tabPorUid(set, entry.tab.uid)) return;
+    var idx = Math.min(entry.idx, set.tabs.length);
+    entry.tab.cancelada = false;
+    set.tabs.splice(idx, 0, entry.tab);
+    persistirArquivoTab(entry.tab);
+    var aqui = areasVisiveis[entry.area] &&
+      contaDaArea[entry.area] === entry.conta;
+    if (aqui) {
+      ativarTab(entry.area, set, entry.tab, { reveal: true });
+    } else {
+      if (!set.activeId) set.activeId = entry.tab.id;
+      set.expanded = false;
+      ensure();
+    }
+    persistirAbas();
+  }
+
+  /* Esconder as abas (trocar de conta/sub-aba, −): a aba
+     aberta sem nada escolhido fecha de vez (A6), as outras
+     ficam escondidas com o selinho, sem perder nada. */
+  /* Esconder sozinho é resposta à navegação dele. Na
+     abertura, as telas transitórias do boot não escondem:
+     a aba guardada aberta volta onde parou (A5). */
+  var houveInteracao = false;
+  ["pointerdown", "keydown", "touchstart"].forEach(
+    function (tipo) {
+      document.addEventListener(tipo, function () {
+        houveInteracao = true;
+      }, true);
+    });
+  function esconderSet(areaKey, set) {
+    if (!set) return;
+    var ativa = tabAtiva(set);
+    if (set.expanded && ativa) snapshotTab(areaKey, set, ativa);
+    if (ativa && ativa.kind === "nova") {
+      var idx = set.tabs.indexOf(ativa);
+      if (idx >= 0) set.tabs.splice(idx, 1);
+      var restante = set.tabs[Math.min(idx, set.tabs.length - 1)];
+      set.activeId = restante ? restante.id : null;
+    }
+    set.expanded = false;
+    aplicadoUid[areaKey] = null;
+    persistirAbas();
+  }
+  var aplicadoUid = { santander: null, acess: null,
+    invest: null, acessInvest: null };
+  function marcarTabAtual(areaKey, set, tab) {
+    window.__apollisTabAtual = window.__apollisTabAtual || {};
+    window.__apollisTabAtual[chaveDaArea(areaKey, set.conta)] =
+      tab ? tab.uid : null;
+  }
+
   function contaDaSecao(section) {
     var conta = "";
     section.querySelectorAll("div[data-fila-chave]").forEach(
@@ -20236,16 +20582,14 @@ var ConciliacaoExcel = (function () {
     if (!conta) return;
     var anterior = contaDaArea[areaKey];
     if (anterior === conta) return;
-    if (anterior) {
+    if (anterior && houveInteracao) {
       var setAnt = getSet(areaKey, anterior, false);
-      if (setAnt && setAnt.expanded) {
-        snapshotTab(areaKey, setAnt, tabAtiva(setAnt));
-        setAnt.expanded = false;
-      }
+      if (setAnt && setAnt.expanded) esconderSet(areaKey, setAnt);
     }
     contaDaArea[areaKey] = conta;
     var setNovo = getSet(areaKey, conta, false);
-    if (setNovo) setNovo.expanded = false;
+    if (setNovo && setNovo.expanded && houveInteracao)
+      esconderSet(areaKey, setNovo);
   }
 
   function areaOf(section) {
@@ -20605,6 +20949,9 @@ var ConciliacaoExcel = (function () {
   }
   function snapshotTab(areaKey, set, tab) {
     if (!set || !tab) return;
+    var atual = (window.__apollisTabAtual || {})[
+      chaveDaArea(areaKey, set.conta)];
+    if (atual && atual !== tab.uid) return;
     var cards = cardsMap(areaKey);
     if (tab.kind === "colar" ||
         (tab.kind === "arquivo" && tab.estado === "pronto")) {
@@ -20616,6 +20963,7 @@ var ConciliacaoExcel = (function () {
         tab.tipo = tipoDoCartao(cards.manual);
       }
     }
+    persistirAbas();
   }
   function setValor(el, valor) {
     var proto = el.tagName === "TEXTAREA"
@@ -20686,10 +21034,16 @@ var ConciliacaoExcel = (function () {
     var recId = /^\d+$/.test(set.conta)
       ? Number(set.conta) : set.conta;
     if (areaKey === "invest") {
+      if (tab.selInvest && tab.selAssinatura) {
+        window.__apollisInvestSel =
+          window.__apollisInvestSel || {};
+        window.__apollisInvestSel[tab.selAssinatura] =
+          tab.selInvest.slice();
+      }
       return { area: "invest", recId: recId,
         texto: tab.texto || "", avisos: tab.avisos || [],
         nomeArquivo: tab.kind === "arquivo" ? tab.label : "",
-        restaurando: true };
+        tabUid: tab.uid, restaurando: true };
     }
     var a = areaByKey(areaKey);
     return { area: areaKey, side: a.side, recId: recId,
@@ -20697,7 +21051,8 @@ var ConciliacaoExcel = (function () {
       avisos: tab.avisos || [],
       nomeArquivo: tab.kind === "arquivo" ? tab.label : "",
       sel: tab.sel === undefined ? null : tab.sel,
-      excluidos: tab.excluidos || [], restaurando: true };
+      excluidos: tab.excluidos || [], tabUid: tab.uid,
+      restaurando: true };
   }
 
   function syncStateFromTab(areaKey) {
@@ -20716,7 +21071,8 @@ var ConciliacaoExcel = (function () {
     } else if (tab.kind === "arquivo") {
       pendingArquivo[areaKey] = tab.estado === "escolhendo";
       arquivoPrevia[areaKey] = tab.estado === "lendo" ||
-        tab.estado === "erro" || tab.estado === "previa";
+        tab.estado === "erro" || tab.estado === "previa" ||
+        tab.estado === "aguardando";
       state[areaKey] = tab.estado === "pronto" ? "colar" : "arquivo";
     } else {
       pendingArquivo[areaKey] = false;
@@ -20745,13 +21101,16 @@ var ConciliacaoExcel = (function () {
     if (!attempt()) setTimeout(attempt, 90);
   }
 
+  var manualRestoreSeq = 0;
   function ativarTab(areaKey, set, tab, opts) {
     opts = opts || {};
     var anterior = tabAtiva(set);
-    if (anterior && anterior.id !== tab.id)
+    if (anterior && anterior.id !== tab.id && set.expanded)
       snapshotTab(areaKey, set, anterior);
     set.activeId = tab.id;
     set.expanded = true;
+    aplicadoUid[areaKey] = tab.uid;
+    marcarTabAtual(areaKey, set, tab);
     syncStateFromTab(areaKey);
     ensure();
     if (tab.kind === "colar" ||
@@ -20760,15 +21119,22 @@ var ConciliacaoExcel = (function () {
         { detail: detalheColar(areaKey, set, tab) }));
     } else if (tab.kind === "manual") {
       if (areaKey === "invest") openManualForm(areaKey);
+      var seqManual = ++manualRestoreSeq;
+      var uidManual = tab.uid;
       setTimeout(function () {
+        var ativaAgora = tabAtiva(set);
+        if (seqManual !== manualRestoreSeq || !set.expanded ||
+            !ativaAgora || ativaAgora.uid !== uidManual) return;
         if (areaKey === "invest") openManualForm(areaKey);
         restaurarManual(areaKey, tab);
         ensure();
       }, 30);
-    } else if (tab.kind === "arquivo" &&
-        tab.estado === "aguardando" && tab.file) {
-      entregarArquivo(areaKey, set, tab);
+    } else if (tab.kind === "arquivo") {
+      mostrarArquivo(areaKey, set, tab);
+      if (tab.estado === "aguardando" && tab.file)
+        enfileirarLeitura(areaKey, set, tab);
     }
+    persistirAbas();
     if (opts.reveal) reveal(areaKey);
     if (opts.focus) {
       setTimeout(function () {
@@ -20788,33 +21154,56 @@ var ConciliacaoExcel = (function () {
       }, 280);
     }
   }
-  function fecharTab(areaKey, set, tab) {
+  function fecharTab(areaKey, set, tab, opts) {
+    opts = opts || {};
     var idx = set.tabs.indexOf(tab);
     if (idx < 0) return;
     var eraAtiva = set.activeId === tab.id;
+    if (eraAtiva && set.expanded) snapshotTab(areaKey, set, tab);
     set.tabs.splice(idx, 1);
+    /* Fechar aba lendo/aguardando cancela a leitura dela. */
+    if (tab.kind === "arquivo" &&
+        (tab.estado === "lendo" || tab.estado === "aguardando")) {
+      tab.cancelada = true;
+      tab.estado = "aguardando";
+      filaLeitura = filaLeitura.filter(function (item) {
+        return item.tab.uid !== tab.uid;
+      });
+    }
+    apagarArquivoTab(tab);
+    if (opts.desfazer) {
+      var entry = { area: areaKey, conta: set.conta,
+        idx: idx, tab: tab };
+      fechadas.push(entry);
+      if (fechadas.length > 10) fechadas.shift();
+      toastDesfazer(entry);
+    }
     if (!set.tabs.length) {
       set.activeId = null;
       set.expanded = false;
+      aplicadoUid[areaKey] = null;
       syncStateFromTab(areaKey);
       ensure();
+      persistirAbas();
       return;
     }
     if (eraAtiva) {
       var proxima = set.tabs[Math.min(idx, set.tabs.length - 1)];
       ativarTab(areaKey, set, proxima, {});
     } else ensure();
+    persistirAbas();
   }
-  function abrirNovaAba(areaKey) {
+  function abrirNovaAba(areaKey, sempreNova) {
     var conta = contaDaArea[areaKey];
-    if (!conta) return;
+    if (!conta) return null;
     var set = getSet(areaKey, conta, true);
     var existente = null;
-    set.tabs.forEach(function (t) {
+    if (!sempreNova) set.tabs.forEach(function (t) {
       if (t.kind === "nova") existente = t;
     });
     var tab = existente || novaTab(set, "nova");
     ativarTab(areaKey, set, tab, { reveal: true });
+    return tab;
   }
   /* Círculo do topo: + abre/mostra as abas; − esconde se
      alguma tiver prévia/edição, senão fecha de vez. */
@@ -20823,17 +21212,16 @@ var ConciliacaoExcel = (function () {
     if (!conta) return;
     var set = getSet(areaKey, conta, true);
     if (set.expanded) {
-      snapshotTab(areaKey, set, tabAtiva(set));
-      if (set.tabs.some(tabTemConteudo)) {
-        set.expanded = false;
-      } else {
+      esconderSet(areaKey, set);
+      if (!set.tabs.some(tabTemConteudo)) {
+        set.tabs.forEach(apagarArquivoTab);
         set.tabs = [];
         set.activeId = null;
-        set.expanded = false;
         set.contadores = {};
       }
       syncStateFromTab(areaKey);
       ensure();
+      persistirAbas();
       return;
     }
     if (set.tabs.length) {
@@ -20855,42 +21243,30 @@ var ConciliacaoExcel = (function () {
       window.__apollisArquivo[chave];
   }
   function entregarArquivo(areaKey, set, tab) {
-    var registro = registroArquivo(areaKey, set);
-    tab.estado = "lendo";
-    tab.lendoDesde = Date.now();
-    arquivoEscolhidoEm[areaKey] = Date.now();
+    tab.erro = "";
+    tab.estado = "aguardando";
+    marcarTabAtual(areaKey, set, tab);
+    mostrarArquivo(areaKey, set, tab);
+    enfileirarLeitura(areaKey, set, tab);
     syncStateFromTab(areaKey);
     ensure();
-    if (!registro || !tab.file) {
-      tab.estado = "erro";
-      syncStateFromTab(areaKey);
-      ensure();
-      return;
-    }
-    registro.receber(tab.file);
-    setTimeout(function () { conferirLeitura(areaKey, set, tab); },
-      900);
-    setTimeout(function () { conferirLeitura(areaKey, set, tab); },
-      91000);
+    persistirAbas();
   }
   function conferirLeitura(areaKey, set, tab) {
     if (tab.estado !== "lendo") return;
-    var card = cardsMap(areaKey).arquivo;
-    var alerta = card && card.querySelector('[role="alert"]');
-    var lendo = card && /Lendo .+…/.test(card.textContent || "");
-    if (alerta && !lendo &&
-        Date.now() - tab.lendoDesde > 600) {
-      tab.estado = "erro";
-      if (set.expanded && set.activeId === tab.id)
-        syncStateFromTab(areaKey);
-      ensure();
-      toast("Erro neste arquivo (" + tab.label + "). Veja a aba dele.");
-    } else if (Date.now() - tab.lendoDesde > 90000) {
-      tab.estado = "erro";
-      ensure();
-      toast("Sem prévia: " + tab.label +
-        ". Toque na aba dele para tentar de novo.");
-    }
+    if (Date.now() - tab.lendoDesde <= 90000) return;
+    tab.cancelada = true;
+    tab.estado = "erro";
+    tab.erro = "Sem prévia: " + tab.label +
+      ". Toque na aba dele para tentar de novo.";
+    terminarLeitura(tab.uid);
+    if (set.expanded && set.activeId === tab.id &&
+        areasVisiveis[areaKey])
+      mostrarArquivo(areaKey, set, tab);
+    syncStateFromTab(areaKey);
+    ensure();
+    persistirAbas();
+    toast(tab.erro);
   }
   function openArquivoPicker(areaKey, set, tab) {
     var card = arquivoCard(areaKey);
@@ -20899,17 +21275,17 @@ var ConciliacaoExcel = (function () {
     tab.kind = "arquivo";
     tab.estado = "escolhendo";
     tab.label = "Enviar arquivo";
+    tab.erro = "";
     set.activeId = tab.id;
     set.expanded = true;
+    aplicadoUid[areaKey] = tab.uid;
+    marcarTabAtual(areaKey, set, tab);
     syncStateFromTab(areaKey);
     ensure();
+    mostrarArquivo(areaKey, set, tab);
     var escolhido = function () {
       /* O change (captura) já ligou o(s) arquivo(s) à(s)
-         aba(s); aqui só mostra a prévia/erro do primeiro. */
-      if (tab.estado === "escolhendo") {
-        tab.estado = "lendo";
-        tab.lendoDesde = Date.now();
-      }
+         aba(s) e pôs na fila de leitura, um por vez. */
       arquivoEscolhidoEm[areaKey] = Date.now();
       syncStateFromTab(areaKey);
       ensure();
@@ -20921,8 +21297,10 @@ var ConciliacaoExcel = (function () {
       tab.estado = "";
       tab.label = "Nova aba";
       tab.file = null;
+      tab.erro = "";
       syncStateFromTab(areaKey);
       ensure();
+      persistirAbas();
     };
     var input = registro.abrir({
       host: wrapRegistry[areaKey] || document.body,
@@ -20952,29 +21330,45 @@ var ConciliacaoExcel = (function () {
     if (!primeira) {
       primeira = novaTab(set, "arquivo");
     }
+    var anterior = tabAtiva(set);
+    if (anterior && anterior.id !== primeira.id && set.expanded)
+      snapshotTab(areaKey, set, anterior);
     primeira.kind = "arquivo";
     primeira.file = files[0];
     primeira.label = files[0].name;
-    primeira.estado = "lendo";
-    primeira.lendoDesde = Date.now();
+    primeira.estado = "aguardando";
     primeira.texto = "";
     primeira.avisos = [];
     primeira.sel = null;
     primeira.excluidos = [];
+    primeira.erro = "";
+    primeira.previa = null;
+    primeira.excluidosPrevia = [];
+    primeira.selInvest = null;
+    primeira.selAssinatura = "";
+    primeira.cancelada = false;
+    persistirArquivoTab(primeira);
+    var criadas = [primeira];
     for (var i = 1; i < files.length; i++) {
       var extra = novaTab(set, "arquivo");
       extra.file = files[i];
       extra.label = files[i].name;
       extra.estado = "aguardando";
+      persistirArquivoTab(extra);
+      criadas.push(extra);
     }
     set.activeId = primeira.id;
     set.expanded = true;
+    aplicadoUid[areaKey] = primeira.uid;
+    marcarTabAtual(areaKey, set, primeira);
     arquivoEscolhidoEm[areaKey] = Date.now();
     syncStateFromTab(areaKey);
     ensure();
-    setTimeout(function () {
-      conferirLeitura(areaKey, set, primeira);
-    }, 900);
+    mostrarArquivo(areaKey, set, primeira);
+    criadas.forEach(function (t) {
+      enfileirarLeitura(areaKey, set, t);
+    });
+    persistirAbas();
     return primeira;
   }
   document.addEventListener("change", function (ev) {
@@ -20994,15 +21388,17 @@ var ConciliacaoExcel = (function () {
     if (base && ativa.id !== set.activeId) base = null;
     if (!base && set.expanded && ativa && ativa.kind === "nova")
       base = ativa;
-    receberArquivos(parsed.area, set, base, files);
-    /* O evento segue: o cartão lê só o primeiro arquivo e
-       abre a janela de edição dele na aba dele. */
+    var primeira = receberArquivos(parsed.area, set, base, files);
+    /* A leitura é da fila das abas, uma por vez: o cartão
+       não lê direto no change (A3). */
+    input.__apollisTabUid = primeira ? primeira.uid : null;
+    input.__apollisAguardandoFila = true;
   }, true);
 
   /* Arrastar arquivo: em cima do cartão/aba de enviar vale;
      fora, avisa em vez de o navegador abrir o arquivo. */
   var toastTimer = null;
-  function toast(text) {
+  function toast(text, acao) {
     var el = document.querySelector(".feed-tabs-toast");
     if (!el) {
       el = document.createElement("div");
@@ -21010,18 +21406,46 @@ var ConciliacaoExcel = (function () {
       el.setAttribute("role", "status");
       var span = document.createElement("span");
       span.className = "feed-tabs-toast-texto";
+      var acaoBtn = document.createElement("button");
+      acaoBtn.type = "button";
+      acaoBtn.className = "feed-tabs-toast-acao";
       var btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = "×";
       btn.setAttribute("aria-label", "Fechar aviso");
       btn.addEventListener("click", function () { el.remove(); });
       el.appendChild(span);
+      el.appendChild(acaoBtn);
       el.appendChild(btn);
       document.body.appendChild(el);
     }
     el.querySelector(".feed-tabs-toast-texto").textContent = text;
+    var acaoEl = el.querySelector(".feed-tabs-toast-acao");
+    if (acao) {
+      acaoEl.textContent = acao.rotulo;
+      acaoEl.style.display = "";
+      acaoEl.onclick = function () {
+        el.remove();
+        acao.fn();
+      };
+    } else {
+      acaoEl.textContent = "";
+      acaoEl.style.display = "none";
+      acaoEl.onclick = null;
+    }
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.remove(); }, 10000);
+    toastTimer = setTimeout(function () { el.remove(); },
+      acao ? 6000 : 10000);
+  }
+  function toastDesfazer(entry) {
+    toast("Aba fechada: " + entry.tab.label, {
+      rotulo: "Desfazer",
+      fn: function () {
+        var i = fechadas.indexOf(entry);
+        if (i >= 0) fechadas.splice(i, 1);
+        restaurarFechada(entry);
+      }
+    });
   }
   function hasFiles(ev) {
     return !!(ev.dataTransfer && ev.dataTransfer.types &&
@@ -21059,12 +21483,13 @@ var ConciliacaoExcel = (function () {
     var ativa = tabAtiva(set);
     var base = ativa && ativa.kind === "nova" ? ativa : null;
     var primeira = receberArquivos(areaKey, set, base, files);
-    var registro = registroArquivo(areaKey, set);
-    if (primeira && registro) registro.receber(files[0]);
-    else if (primeira) {
+    if (primeira && !registroArquivo(areaKey, set)) {
       primeira.estado = "erro";
+      primeira.erro = "Não abriu " + files[0].name +
+        ". Veja a aba dele.";
+      mostrarArquivo(areaKey, set, primeira);
       ensure();
-      toast("Não abriu " + files[0].name + ". Veja a aba dele.");
+      toast(primeira.erro);
     }
     reveal(areaKey);
   }, true);
@@ -21099,13 +21524,12 @@ var ConciliacaoExcel = (function () {
     var btn = ev.target.closest("button");
     if (!btn || btn.textContent.trim() !== "Cancelar") return;
     if (!investManualForm(btn)) return;
-    pendingManualSave = false;
     var set = setAtual("invest");
     var tab = tabAtiva(set);
-    if (tab && tab.kind === "manual") fecharTab("invest", set, tab);
-  }, true);
-  document.addEventListener("submit", function (ev) {
-    if (investManualForm(ev.target)) pendingManualSave = true;
+    var atual = (window.__apollisTabAtual || {})[
+      chaveDaArea("invest", set ? set.conta : "")];
+    if (tab && tab.kind === "manual" && atual === tab.uid)
+      fecharTab("invest", set, tab);
   }, true);
 
   /* Escolha na aba nova. */
@@ -21120,40 +21544,13 @@ var ConciliacaoExcel = (function () {
       set.expanded = true;
     }
     if (optionKey === "arquivo") {
-      /* Prévia de arquivo já aberta no cartão (guardada de
-         antes) volta na aba, em vez de abrir o explorador
-         por cima dela. */
-      var cardAtual = arquivoCard(areaKey);
-      var previaAberta = cardAtual && cardAtual.isConnected &&
-        cardAtual.querySelector(":scope > div");
-      var jaTemArquivo = set.tabs.some(function (t) {
-        return t.kind === "arquivo" && t.estado === "previa";
-      });
-      if (previaAberta && !jaTemArquivo) {
-        tab.kind = "arquivo";
-        tab.estado = "previa";
-        tab.label = "Enviar arquivo";
-        arquivoEscolhidoEm[areaKey] = Date.now() - 2000;
-        syncStateFromTab(areaKey);
-        ensure();
-        reveal(areaKey);
-        return;
-      }
       openArquivoPicker(areaKey, set, tab);
       return;
     }
     if (optionKey === "colar") {
       tab.kind = "colar";
       tab.label = rotuloNumerado(set, "Colar da planilha");
-      /* Primeira aba de colar: se o cartão já tinha texto
-         guardado (de antes de recarregar), ele entra nela. */
-      var outraColar = set.tabs.some(function (t) {
-        return t !== tab && (t.kind === "colar" ||
-          (t.kind === "arquivo" && t.estado === "pronto"));
-      });
-      var cards = cardsMap(areaKey);
-      var ta = cards.colar && cards.colar.querySelector("textarea");
-      tab.texto = !outraColar && ta ? ta.value : "";
+      tab.texto = "";
       tab.sel = null;
       tab.excluidos = [];
       tab.avisos = [];
@@ -21163,16 +21560,8 @@ var ConciliacaoExcel = (function () {
     if (optionKey === "manual") {
       tab.kind = "manual";
       tab.label = rotuloNumerado(set, "Lançamento manual");
-      var outraManual = set.tabs.some(function (t) {
-        return t !== tab && t.kind === "manual";
-      });
-      var cardM = cardsMap(areaKey).manual;
-      if (!outraManual && cardM) {
-        tab.campos = camposDoCartao(cardM);
-        tab.tipo = tipoDoCartao(cardM);
-        if (!tabTemConteudo(tab)) tab.campos = null;
-      } else tab.campos = null;
-      if (areaKey === "invest") pendingManualSave = false;
+      tab.campos = null;
+      tab.tipo = "";
       ativarTab(areaKey, set, tab, { reveal: true, focus: true });
     }
   }
@@ -21184,7 +21573,8 @@ var ConciliacaoExcel = (function () {
       var areaX = tabX.dataset.area;
       var setX = setAtual(areaX);
       var tabFechar = tabPorId(setX, Number(tabX.dataset.tabX));
-      if (setX && tabFechar) fecharTab(areaX, setX, tabFechar);
+      if (setX && tabFechar)
+        fecharTab(areaX, setX, tabFechar, { desfazer: true });
       return;
     }
     var mais = ev.target.closest(".feed-tab-mais");
@@ -21264,47 +21654,107 @@ var ConciliacaoExcel = (function () {
     var areaKey = d.area;
     if (!areaKey || !d.recId) return;
     var set = getSet(areaKey, d.recId, true);
-    var tab = null;
-    set.tabs.forEach(function (t) {
-      if (t.kind === "arquivo" && t.estado === "lendo" &&
-          (!d.nomeArquivo || t.label === d.nomeArquivo))
-        tab = tab || t;
-    });
-    if (!tab) {
+    var tab = d.tabUid ? tabPorUid(set, d.tabUid) : null;
+    if (!d.tabUid) {
       set.tabs.forEach(function (t) {
-        if (t.kind === "arquivo" && t.estado === "lendo")
-          tab = tab || t;
+        if (!tab && t.kind === "arquivo" &&
+            t.estado === "lendo" &&
+            (!d.nomeArquivo || t.label === d.nomeArquivo))
+          tab = t;
       });
     }
-    if (!tab) return;
+    if (d.tabUid) terminarLeitura(d.tabUid);
+    if (!tab || tab.cancelada) {
+      if (tab) tab.estado = "aguardando";
+      ensure();
+      return;
+    }
     tab.estado = "pronto";
     tab.texto = d.texto || "";
     tab.avisos = d.avisos || [];
     tab.sel = null;
     tab.excluidos = [];
+    tab.erro = "";
+    tab.previa = null;
+    tab.selInvest = null;
+    tab.selAssinatura = "";
     if (d.nomeArquivo) tab.label = d.nomeArquivo;
     var visivelAqui = areasVisiveis[areaKey] &&
-      contaDaArea[areaKey] === d.recId && set.expanded &&
-      set.activeId === tab.id;
+      String(contaDaArea[areaKey]) === String(d.recId) &&
+      set.expanded && set.activeId === tab.id;
     if (visivelAqui) {
+      aplicadoUid[areaKey] = tab.uid;
+      marcarTabAtual(areaKey, set, tab);
       syncStateFromTab(areaKey);
       ensure();
       reveal(areaKey);
     } else {
       ensure();
     }
+    persistirAbas();
   });
-  window.addEventListener("apollis-colar-estado", function (ev) {
+  window.addEventListener("apollis-arquivo-erro", function (ev) {
     var d = ev.detail || {};
     var parsed = parseChave(d.chave);
     if (!parsed) return;
     var set = getSet(parsed.area, parsed.conta, false);
-    var tab = tabAtiva(set);
+    var tab = d.tabUid ? tabPorUid(set, d.tabUid) : null;
+    if (d.tabUid) terminarLeitura(d.tabUid);
+    if (!tab || tab.cancelada) {
+      if (tab) tab.estado = "aguardando";
+      ensure();
+      return;
+    }
+    tab.estado = "erro";
+    tab.erro = d.erro || "Erro neste arquivo.";
+    if (d.nomeArquivo) tab.label = d.nomeArquivo;
+    var visivelAqui = areasVisiveis[parsed.area] &&
+      set.expanded && set.activeId === tab.id;
+    if (visivelAqui) mostrarArquivo(parsed.area, set, tab);
+    syncStateFromTab(parsed.area);
+    ensure();
+    persistirAbas();
+    if (!visivelAqui)
+      toast("Erro neste arquivo (" + tab.label +
+        "). Veja a aba dele.");
+  });
+  window.addEventListener("apollis-arquivo-estado", function (ev) {
+    var d = ev.detail || {};
+    var parsed = parseChave(d.chave);
+    if (!parsed || !d.tabUid) return;
+    var set = getSet(parsed.area, parsed.conta, false);
+    var tab = tabPorUid(set, d.tabUid);
+    if (!tab || tab.kind !== "arquivo" ||
+        tab.estado === "pronto") return;
+    if (d.nome) tab.label = d.nome;
+    tab.previa = d.previa || null;
+    if (d.excluidos) tab.excluidosPrevia = d.excluidos;
+    if (tab.estado === "previa" || d.previa)
+      tab.estado = d.previa ? "previa" : tab.estado;
+    if (d.erro && tab.estado === "erro") tab.erro = d.erro;
+    persistirAbas();
+  });
+  window.addEventListener("apollis-invest-sel", function (ev) {
+    var d = ev.detail || {};
+    if (!d.tabUid) return;
+    var achado = acharTab(d.tabUid);
+    if (!achado) return;
+    achado.tab.selInvest = d.sel || [];
+    achado.tab.selAssinatura = d.assinatura || "";
+    persistirAbas();
+  });
+  window.addEventListener("apollis-colar-estado", function (ev) {
+    var d = ev.detail || {};
+    var parsed = parseChave(d.chave);
+    if (!parsed || !d.tabUid) return;
+    var set = getSet(parsed.area, parsed.conta, false);
+    var tab = tabPorUid(set, d.tabUid);
     if (!tab) return;
     if (tab.kind === "colar" ||
         (tab.kind === "arquivo" && tab.estado === "pronto")) {
       tab.sel = d.sel;
       tab.excluidos = d.excluidos || [];
+      persistirAbas();
     }
   });
   /* Importou/salvou: a aba fecha e a próxima abre, sem
@@ -21316,10 +21766,12 @@ var ConciliacaoExcel = (function () {
     var parsed = parseChave(d.chave);
     var conta = parsed ? parsed.conta : contaDaArea[areaKey];
     var set = getSet(areaKey, conta, false);
-    var tab = tabAtiva(set);
-    if (!set || !tab) return;
+    if (!set) return;
+    var tab = d.tabUid ? tabPorUid(set, d.tabUid)
+      : tabAtiva(set);
+    if (!tab) return;
     if (tab.kind === "colar" || tab.kind === "manual" ||
-        (tab.kind === "arquivo" && tab.estado === "pronto"))
+        tab.kind === "arquivo")
       fecharTab(areaKey, set, tab);
   });
 
@@ -21372,7 +21824,7 @@ var ConciliacaoExcel = (function () {
     var set = setAtual(areaKey);
     var tab = tabAtiva(set);
     if (tab && tab.kind === "arquivo" &&
-        (tab.estado === "previa" || tab.estado === "lendo") &&
+        tab.estado === "previa" && !tab.previa &&
         state[areaKey] === "arquivo" && arquivoPrevia[areaKey] &&
         !pendingArquivo[areaKey] && visible &&
         Date.now() - arquivoEscolhidoEm[areaKey] > 1500 &&
@@ -21383,8 +21835,6 @@ var ConciliacaoExcel = (function () {
         fecharTab(areaKey, set, tab);
       }
     }
-    if (tab && tab.kind === "arquivo" && tab.estado === "lendo")
-      conferirLeitura(areaKey, set, tab);
   }
   function manualTitleCheck(cards, areaKey) {
     if (!cards.manual) return;
@@ -21399,6 +21849,14 @@ var ConciliacaoExcel = (function () {
       node.textContent = title;
   }
 
+  function aplicarSePreciso(areaKey, visible) {
+    if (!visible) return;
+    var set = setAtual(areaKey);
+    var tab = tabAtiva(set);
+    if (set && set.expanded && tab &&
+        aplicadoUid[areaKey] !== tab.uid)
+      ativarTab(areaKey, set, tab, {});
+  }
   var ensureRodando = false;
   function ensure() {
     if (ensureRodando) return;
@@ -21466,10 +21924,11 @@ var ConciliacaoExcel = (function () {
           if (area.key === "invest" && areasVisiveis[k] &&
               !visiveisAgora[k]) {
             var setSaiu = setAtual(k);
-            if (setSaiu && setSaiu.expanded) {
-              snapshotTab(k, setSaiu, tabAtiva(setSaiu));
-              setSaiu.expanded = false;
-            }
+            if (setSaiu && setSaiu.expanded &&
+                areasVisiveis[k] && houveInteracao)
+              esconderSet(k, setSaiu);
+            var elSaiu = tabsWrapRegistry[k];
+            if (elSaiu && elSaiu.isConnected) elSaiu.remove();
           }
         });
         areasVisiveis = Object.assign({}, areasVisiveis,
@@ -21492,39 +21951,42 @@ var ConciliacaoExcel = (function () {
           arquivoPreviaCheck(cardsAcess, "acessInvest", inAcess);
           manualTitleCheck(cardsAcess, "acessInvest");
           syncTabsWrap(section, "acessInvest", inAcess);
+          aplicarSePreciso("acessInvest", inAcess);
         } else {
           cards = toggleCards(section, area.key, feedVisible);
         }
         arquivoPreviaCheck(cards, area.key, feedVisible);
-        if (area.key === "invest" && pendingManualSave &&
-            cards.manual &&
-            !cards.manual.querySelector('input[id^="investimento-"]') &&
-            manualInvestButton(cards.manual)) {
-          pendingManualSave = false;
-          var setInv = setAtual("invest");
-          var tabInv = tabAtiva(setInv);
-          if (tabInv && tabInv.kind === "manual")
-            fecharTab("invest", setInv, tabInv);
-        }
         manualTitleCheck(cards, area.key);
         syncTabsWrap(section, area.key, feedVisible);
+        aplicarSePreciso(area.key, feedVisible);
       });
       /* Áreas que sumiram da tela (outra sub-aba, outra
-         conta, conciliação): abas escondidas sozinhas. */
-      ["santander", "acess"].forEach(function (k) {
-        if (areasVisiveis[k] && !visiveisAgora[k]) {
-          var set = setAtual(k);
-          if (set && set.expanded) {
-            snapshotTab(k, set, tabAtiva(set));
-            set.expanded = false;
+         conta, conciliação, Conta Corrente↔ContaMax):
+         abas escondidas sozinhas, selinho só na sub-aba
+         delas (A4/A6). */
+      ["santander", "acess", "invest", "acessInvest"]
+        .forEach(function (k) {
+          if (!visiveisAgora[k]) {
+            var set = setAtual(k);
+            /* Só esconde quem estava visível e saiu: na
+               abertura, aba guardada aberta volta onde
+               parou, sem o boot esconder sozinho. */
+            if (set && set.expanded && areasVisiveis[k] &&
+                houveInteracao)
+              esconderSet(k, set);
+            syncStateFromTab(k);
+            var el = tabsWrapRegistry[k];
+            if (el && el.isConnected) el.remove();
+            var wrapK = wrapRegistry[k];
+            if (wrapK && wrapK.isConnected &&
+                (k === "invest" || k === "acessInvest"))
+              wrapK.remove();
           }
-          syncStateFromTab(k);
-          var el = tabsWrapRegistry[k];
-          if (el && el.isConnected) el.remove();
-        }
-        areasVisiveis[k] = !!visiveisAgora[k];
-      });
+          areasVisiveis[k] = !!visiveisAgora[k];
+        });
       syncAllWraps();
+      bombearFila();
+      persistirAbas();
     } finally {
       ensureRodando = false;
     }
@@ -21539,9 +22001,278 @@ var ConciliacaoExcel = (function () {
       ensure();
     });
   }
+  /* ===== v395 (A5): voltar onde parou ao reabrir. ===== */
+  function tabDeMeta(m) {
+    var tab = { id: ++seq, uid: m.uid || novoUid(),
+      kind: m.kind || "nova", label: m.label || "Nova aba",
+      estado: m.estado || "", file: null,
+      texto: m.texto || "", avisos: m.avisos || [],
+      sel: m.sel === undefined ? null : m.sel,
+      excluidos: m.excluidos || [], campos: m.campos || null,
+      tipo: m.tipo || "", lendoDesde: 0, erro: m.erro || "",
+      previa: m.previa || null,
+      excluidosPrevia: m.excluidosPrevia || [],
+      selInvest: m.selInvest || null,
+      selAssinatura: m.selAssinatura || "",
+      cancelada: false };
+    if (tab.estado === "lendo") tab.estado = "aguardando";
+    if (tab.kind === "arquivo" && tab.estado === "escolhendo")
+      { tab.kind = "nova"; tab.estado = ""; tab.label = "Nova aba"; }
+    return tab;
+  }
+  function mesclarMeta(meta) {
+    if (!meta || !Array.isArray(meta.sets)) return false;
+    var algum = false;
+    meta.sets.forEach(function (ms) {
+      if (!ms || !ms.area || !ms.conta ||
+          !Array.isArray(ms.tabs) || !ms.tabs.length) return;
+      var set = getSet(ms.area, String(ms.conta), true);
+      var jaTinha = set.tabs.length > 0;
+      var novas = [];
+      ms.tabs.forEach(function (mt) {
+        if (mt && mt.uid && !tabPorUid(set, mt.uid)) {
+          var tab = tabDeMeta(mt);
+          novas.push({ tab: tab, temArquivo: !!mt.temArquivo });
+        }
+      });
+      if (!novas.length) return;
+      algum = true;
+      set.tabs = novas.map(function (n) { return n.tab; })
+        .concat(set.tabs);
+      if (ms.contadores) {
+        Object.keys(ms.contadores).forEach(function (k) {
+          set.contadores[k] = Math.max(
+            set.contadores[k] || 0, ms.contadores[k] || 0);
+        });
+      }
+      if (!jaTinha) {
+        var ativa = tabPorUid(set, ms.activeUid) ||
+          set.tabs[set.tabs.length - 1];
+        set.activeId = ativa ? ativa.id : null;
+        set.expanded = !!ms.expanded;
+      }
+      novas.forEach(function (n) {
+        if (!n.temArquivo) return;
+        dbGet("arquivo:" + n.tab.uid).then(function (reg) {
+          if (!reg || !reg.blob) {
+            if (n.tab.estado === "aguardando" ||
+                n.tab.estado === "lendo") {
+              n.tab.estado = "erro";
+              n.tab.erro = "Arquivo não ficou guardado " +
+                "neste aparelho. Escolha de novo.";
+            }
+            ensure();
+            persistirAbas();
+            return;
+          }
+          try {
+            n.tab.file = new File([reg.blob],
+              reg.name || n.tab.label,
+              { type: reg.type || "",
+                lastModified: reg.lastModified || Date.now() });
+          } catch (e) {
+            n.tab.file = reg.blob;
+            try { n.tab.file.name = reg.name; } catch (e2) {}
+          }
+          if (n.tab.estado === "aguardando")
+            enfileirarLeitura(ms.area, set, n.tab);
+          ensure();
+        });
+      });
+    });
+    return algum;
+  }
+  function migrarLegadoAlimentar() {
+    var pos = null;
+    try {
+      var bruto = window.apollisStorage &&
+        window.apollisStorage.getItem("apollis-posicao-v1");
+      pos = bruto ? (JSON.parse(bruto) || {}).v : null;
+    } catch (e) { pos = null; }
+    if (!pos || typeof pos !== "object") return;
+    Object.keys(pos).forEach(function (chave) {
+      if (chave.indexOf("alimentar-") !== 0) return;
+      var valor = pos[chave] || {};
+      var partes = chave.split(":");
+      var tipo = partes[0], lado = partes[1], conta = partes[2];
+      var area = null, tab = null;
+      if (tipo === "alimentar-invest" && lado) {
+        conta = lado; area = "invest";
+        var setInv = getSet(area, String(conta), true);
+        if (valor.colar && String(valor.colar).trim()) {
+          tab = novaTab(setInv, "colar");
+          tab.label = rotuloNumerado(setInv, "Colar da planilha");
+          tab.texto = String(valor.colar);
+        }
+        if (valor.previa) {
+          var tabArq = novaTab(setInv, "arquivo");
+          tabArq.estado = "previa";
+          tabArq.label = valor.nome || "Enviar arquivo";
+          tabArq.previa = valor.previa;
+        }
+        if (setInv.tabs.length && !setInv.activeId)
+          setInv.activeId = setInv.tabs[0].id;
+      } else if (conta && (lado === "santander" ||
+          lado === "acess")) {
+        area = lado;
+        var set = getSet(area, String(conta), true);
+        if (tipo === "alimentar-colar" && valor.texto &&
+            String(valor.texto).trim()) {
+          tab = novaTab(set, "colar");
+          tab.label = rotuloNumerado(set, "Colar da planilha");
+          tab.texto = String(valor.texto);
+          tab.excluidos = valor.excluidos || [];
+        } else if (tipo === "alimentar-arquivo" && valor.previa) {
+          tab = novaTab(set, "arquivo");
+          tab.estado = "previa";
+          tab.label = valor.nome || "Enviar arquivo";
+          tab.previa = valor.previa;
+          tab.excluidosPrevia = valor.excluidos || [];
+        } else if (tipo === "alimentar-manual" &&
+            (valor.historico || valor.valor)) {
+          tab = novaTab(set, "manual");
+          tab.label = rotuloNumerado(set, "Lançamento manual");
+          var dataTxt = "";
+          if (valor.data &&
+              /^\d{4}-\d{2}-\d{2}$/.test(valor.data)) {
+            var dp = valor.data.split("-");
+            dataTxt = dp[2] + "/" + dp[1] + "/" + dp[0];
+          }
+          tab.campos = [
+            { key: "text:0", idx: 0, value: dataTxt },
+            { key: "historico-" + lado, idx: 1,
+              value: valor.historico || "" },
+            { key: "valor-" + lado, idx: 2,
+              value: valor.valor || "" },
+            { key: "quantidade-" + lado, idx: 3,
+              value: valor.qtd || "1" }];
+          tab.tipo = valor.tipo || "credito";
+        }
+        if (tab && !set.activeId) set.activeId = tab.id;
+      }
+      if (window.__apollisUiSet)
+        window.__apollisUiSet(chave, null);
+    });
+  }
+  function carregarAbas() {
+    dbGet("abas").then(function (meta) {
+      var tinha = mesclarMeta(meta);
+      if (!tinha) {
+        var espelho = null;
+        try {
+          var bruto = window.apollisStorage &&
+            window.apollisStorage.getItem(ESPELHO_ABAS);
+          espelho = bruto ? JSON.parse(bruto) : null;
+        } catch (e) { espelho = null; }
+        tinha = mesclarMeta(espelho);
+      }
+      if (!tinha) migrarLegadoAlimentar();
+      else {
+        /* Modelo antigo de cartão único sai de vez. */
+        try {
+          var brutoPos = window.apollisStorage &&
+            window.apollisStorage.getItem("apollis-posicao-v1");
+          var pos = brutoPos
+            ? (JSON.parse(brutoPos) || {}).v : null;
+          if (pos) Object.keys(pos).forEach(function (chave) {
+            if (chave.indexOf("alimentar-") === 0 &&
+                window.__apollisUiSet)
+              window.__apollisUiSet(chave, null);
+          });
+        } catch (e) {}
+      }
+      abasCarregadas = true;
+      ultimoMetaJson = "";
+      ensure();
+      tabSets.forEach(function (set) {
+        set.tabs.forEach(function (tab) {
+          if (tab.kind === "arquivo" &&
+              tab.estado === "aguardando" && tab.file)
+            enfileirarLeitura(set.area, set, tab);
+        });
+      });
+      persistirAbas(true);
+    }).catch(function () {
+      abasCarregadas = true;
+      ensure();
+    });
+  }
+
+  /* ===== v395 (A7 + Ctrl+−): atalhos tipo Google.
+     Ctrl+T nova aba mesmo com o Alimentar fechado,
+     Ctrl+W fecha a aba atual, Ctrl+Shift+T recupera a
+     fechada, Ctrl+− exclui o selecionado pela mesma
+     janela do botão Excluir. ===== */
+  function areaAtualVisivel() {
+    var ordem = ["invest", "acessInvest", "santander", "acess"];
+    for (var i = 0; i < ordem.length; i++) {
+      var k = ordem[i];
+      if (areasVisiveis[k] && contaDaArea[k] &&
+          wrapRegistry[k] && wrapRegistry[k].isConnected)
+        return k;
+    }
+    return null;
+  }
+  function botaoExcluirSelecionados() {
+    var botoes = document.querySelectorAll("main button");
+    for (var i = 0; i < botoes.length; i++) {
+      var b = botoes[i];
+      if (b.disabled) continue;
+      if (!/^Excluir \(\d+\)$/.test(
+          (b.textContent || "").trim())) continue;
+      var rect = b.getBoundingClientRect();
+      if (!rect.width || !rect.height) continue;
+      var estilo = window.getComputedStyle(b);
+      if (estilo.display === "none" ||
+          estilo.visibility === "hidden") continue;
+      return b;
+    }
+    return null;
+  }
+  window.addEventListener("keydown", function (ev) {
+    if (ev.defaultPrevented || ev.altKey) return;
+    if (!ev.ctrlKey && !ev.metaKey) return;
+    var tecla = (ev.key || "").toLowerCase();
+    if (tecla === "t" && ev.shiftKey) {
+      if (!fechadas.length) return;
+      ev.preventDefault();
+      restaurarFechada(fechadas.pop());
+      return;
+    }
+    if (tecla === "t" && !ev.shiftKey) {
+      var areaT = areaAtualVisivel();
+      if (!areaT) return;
+      ev.preventDefault();
+      abrirNovaAba(areaT, true);
+      return;
+    }
+    if (tecla === "w" && !ev.shiftKey) {
+      var areaW = areaAtualVisivel();
+      if (!areaW) return;
+      var setW = setAtual(areaW);
+      var tabW = tabAtiva(setW);
+      if (!setW || !setW.expanded || !tabW) return;
+      ev.preventDefault();
+      fecharTab(areaW, setW, tabW, { desfazer: true });
+      return;
+    }
+    if (tecla === "-" || tecla === "_" ||
+        ev.code === "Minus" || ev.code === "NumpadSubtract") {
+      var alvo = ev.target;
+      if (alvo && (alvo.isContentEditable ||
+          /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName || "")))
+        return;
+      var btnExcluir = botaoExcluirSelecionados();
+      if (!btnExcluir) return;
+      ev.preventDefault();
+      btnExcluir.click();
+    }
+  });
+
   window.__apollisObservar(scheduleFeed, { childList: true, subtree: true });
   window.addEventListener("resize", scheduleFeed);
   ensure();
+  carregarAbas();
 })();
 </script>
 <script>
@@ -25464,6 +26195,12 @@ main section[aria-label="Área CONTA CORRENTE"]
         linha(mod + "+arrastar",
           "marca ou desmarca por onde passar") +
         linha("Segurar", "no celular, seleciona") +
+        linha(mod + "+−",
+          "exclui o selecionado, com a mesma confirmação") +
+        "<h4>Alimentar</h4>" +
+        linha(mod + "+T", "nova aba") +
+        linha(mod + "+W", "fecha a aba atual") +
+        linha(mod + "+Shift+T", "recupera a aba fechada") +
         "<h4>Opções</h4>" +
         linha(mod + "+,", "abre e fecha Opções") +
         "</div>";
@@ -27454,6 +28191,7 @@ div[data-acess-investimento="true"]>div:first-child{
   transform:translateX(-50%)!important;z-index:99991!important;
   bottom:calc(16px + max(env(safe-area-inset-bottom,0px),
     var(--bottom-padding,0px)))!important;
+  width:max-content!important;
   max-width:min(92vw,520px)!important;border-radius:12px!important;
   padding:10px 14px!important;font-size:13px!important;
   font-weight:600!important;line-height:1.4!important;
@@ -27462,6 +28200,11 @@ div[data-acess-investimento="true"]>div:first-child{
   box-shadow:0 12px 32px color-mix(in srgb,var(--sombra,#000) 25%,transparent)!important;
   display:flex!important;gap:10px!important;
   align-items:flex-start!important}
+.feed-tabs-toast .feed-tabs-toast-texto{flex:1!important;
+  min-width:0!important;overflow-wrap:anywhere!important}
+.feed-tabs-toast .feed-tabs-toast-acao{font-size:13px!important;
+  font-weight:800!important;text-decoration:underline!important;
+  white-space:nowrap!important;padding:2px 4px!important}
 .feed-tabs-toast button{flex:none!important;border:none!important;
   background:none!important;color:inherit!important;
   font-size:16px!important;font-weight:700!important;
