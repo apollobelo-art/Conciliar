@@ -2739,6 +2739,10 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
        mapa conta/empresa reparado. */
     if (window.__apollisRepararEmpresasContas)
       window.__apollisRepararEmpresasContas(store);
+    /* v400: saldo inicial herdado em dia no pacote que
+       sobe (manual dele nunca é tocado). */
+    if (window.__apollisHerancaSaldo)
+      window.__apollisHerancaSaldo(store);
     if (window.__apollisMemoriaCapturar)
       window.__apollisMemoriaCapturar(store);
     /* v375: ligação de sem par que não vale mais não sobe;
@@ -6040,6 +6044,28 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      novo.
      Erro novo também faz o aviso aparecer. Sem selo novo
      no círculo + nesta versão. Nada mais muda. */
+  /* v400 (N7, desenho dele): herança automática do saldo
+     inicial. Todo ano que se inicia já inicia, lado a lado
+     (Santander Conta Corrente, ACESS Conta Corrente e
+     ACESS ContaMax), com o saldo final do ano anterior da
+     mesma conta na mesma empresa — só onde ele ainda não
+     editou o saldo inicial manualmente: saldo editado
+     manualmente fica como está, nunca é sobrescrito.
+     2025, sem ano anterior, fica R$ 0,00 (salvo edição
+     manual dele). Conta do ano anterior sem lançamento
+     fecha no saldo inicial dela (zero, se não editado) e
+     é esse fechamento que herda. Santander ContaMax não
+     tem saldo inicial editável e não ganha um. A marca é
+     explícita nos dados: saldo inicial editado daqui em
+     diante grava manual:true; o herdado grava
+     herdado:true com o ano de origem (anoOrigem), sem
+     asterisco de ajuste manual na tela. Saldo inicial
+     antigo sem marca é edição manual dele e fica. Apagar
+     o manual volta ao herdado; editar o herdado (mesmo
+     pelo mesmo valor) vira manual. A herança recalcula
+     ao abrir, importar, baixar da sincronização e a cada
+     gravação: corrigir o ano anterior corrige o inicial
+     herdado do ano seguinte, em cadeia. Nada mais muda. */
   /* v399 (A13, desenho dele): havendo aba Erro esperando,
      em qualquer conta, antes de abrir o Alimentar o
      círculo mostra "!" no lugar do "+". O selinho de
@@ -6049,7 +6075,7 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      normal. Tocar no círculo com "!" abre o Alimentar
      da conta atual, como o + abriria, sem pular para a
      conta do erro. Nada mais muda. */
-  var APOLLIS_VERSAO = "v399-2026-12-30";
+  var APOLLIS_VERSAO = "v400-2026-12-30";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -8220,9 +8246,20 @@ let anoVigenteCarregado=new Date().getFullYear();
 function contaVaziaSemDados(rec){
   if(!rec)return false;
   for(let campo of ["entries","investmentDays",
-      "observations","balanceAnchors"])
-    if(Array.isArray(rec[campo])&&rec[campo].length)
-      return false;
+      "observations","balanceAnchors"]){
+    if(!Array.isArray(rec[campo])||!rec[campo].length)
+      continue;
+    /* v400: saldo inicial só herdado não é dado dele: conta
+       vazia com herança continua vazia (cópia de ano que
+       ainda não entrou sai, duplicada vazia sai). Saldo
+       inicial manual, ajuste e qualquer outra âncora
+       continuam sendo dado. */
+    if(campo==="balanceAnchors"&&rec[campo].every((a)=>
+        a&&a.herdado&&!a.manual&&
+        (a.date==null||a.date==="")&&a.entryId==null))
+      continue;
+    return false;
+  }
   for(let chave of Object.keys(rec)){
     if(["id","name","year","createdAt","updatedAt",
         "entries","investmentDays","observations",
@@ -8540,6 +8577,227 @@ function repararEmpresasContas(store){
   return removidas;
 }
 window.__apollisRepararEmpresasContas=repararEmpresasContas;
+/* v400 (N7, desenho dele): herança automática do saldo
+   inicial, lado a lado. Lados com saldo inicial editável:
+   Santander e ACESS da Conta Corrente e ACESS ContaMax
+   (âncora "acess-investimento-inv"; a antiga
+   "acess-investimento" vale invertida, como na tela).
+   Santander ContaMax não tem saldo inicial: não entra.
+   Saldo inicial manual (manual:true daqui em diante;
+   antigo sem marca também é manual, foi ele quem editou)
+   nunca é sobrescrito. Sem manual, o inicial é o saldo
+   final do ano anterior da mesma conta na mesma empresa,
+   gravado explícito como herdado:true + anoOrigem, e
+   recalculado a cada leitura/gravação (abrir, importar,
+   sincronizar e salvar): corrigir o ano anterior corrige
+   o herdado do seguinte, em cadeia ano a ano. 2025 não
+   tem ano anterior: sem manual, fica R$ 0,00, sem âncora
+   herdada. Sem a mesma conta no ano anterior, sem
+   herança (R$ 0,00) e herdado antigo sai. Conta anterior
+   sem lançamento fecha no inicial dela. */
+var LADOS_SALDO_INICIAL=[
+  {chave:"santander",ancoras:["santander"],
+   gravado:"santander",lancamento:"santander",sinal:1},
+  {chave:"acess",ancoras:["acess"],
+   gravado:"acess",lancamento:"acess",sinal:1},
+  {chave:"acess-contamax",
+   ancoras:["acess-investimento","acess-investimento-inv"],
+   gravado:"acess-investimento-inv",
+   lancamento:"acess-contamax",sinal:-1}
+];
+function ehAncoraInicialSaldo(a){
+  return !!a&&typeof a==="object"&&
+    (a.date==null||a.date==="")&&a.entryId==null;
+}
+function ancorasIniciaisDoLado(rec,lado){
+  return (rec.balanceAnchors||[]).filter((a)=>
+    ehAncoraInicialSaldo(a)&&lado.ancoras.includes(a.side));
+}
+function valorAncoraSaldo(a){
+  let v=Number(a.amountCents)||0;
+  return a.side==="acess-investimento"?-v:v;
+}
+/* Inicial que vale na tela: no ACESS ContaMax a âncora nova
+   (-inv) tem prioridade sobre a antiga, como em
+   saldoAcessInvestimento; nos outros lados, a última
+   gravada, como em rne e nas exportações. */
+function saldoInicialEfetivo(rec,lado){
+  let inicial=null;
+  for(let pass of lado.ancoras)
+    for(let a of rec.balanceAnchors||[])
+      if(ehAncoraInicialSaldo(a)&&a.side===pass)
+        inicial=valorAncoraSaldo(a);
+  return inicial;
+}
+/* Saldo final do lado, igual ao da tela e das exportações:
+   só o ano da conta, lançamento a lançamento (data e ordem
+   de entrada), ajuste de lançamento e de dia valendo onde
+   estão. ACESS ContaMax com o sinal invertido da tela. */
+function saldoFinalDoLado(rec,lado){
+  let ano=anoDaConciliacao(rec);
+  let running=saldoInicialEfetivo(rec,lado)??0;
+  let porLancamento=new Map(),porDia=new Map();
+  let lancamentos=(rec.entries||[]).filter((e)=>e&&
+    e.side===lado.lancamento&&
+    Number(String(e.date||"").slice(0,4))===ano)
+    .sort((a,b)=>String(a.date).localeCompare(String(b.date))||
+      (a.id-b.id));
+  let ids=new Set(lancamentos.map((e)=>String(e.id)));
+  for(let pass of lado.ancoras)
+    for(let a of rec.balanceAnchors||[]){
+      if(!a||a.side!==pass||ehAncoraInicialSaldo(a))continue;
+      if(a.entryId!=null){
+        if(ids.has(String(a.entryId)))
+          porLancamento.set(String(a.entryId),
+            valorAncoraSaldo(a));
+      }else if(Number(String(a.date||"").slice(0,4))===ano)
+        porDia.set(String(a.date),valorAncoraSaldo(a));
+    }
+  let datas=[...new Set([
+    ...lancamentos.map((e)=>String(e.date)),
+    ...porDia.keys()])].sort();
+  let porData=new Map();
+  for(let e of lancamentos){
+    let data=String(e.date);
+    if(!porData.has(data))porData.set(data,[]);
+    porData.get(data).push(e);
+  }
+  for(let data of datas){
+    for(let e of porData.get(data)||[]){
+      running+=lado.sinal*(Number(e.amountCents)||0);
+      if(porLancamento.has(String(e.id)))
+        running=porLancamento.get(String(e.id));
+    }
+    if(porDia.has(data))running=porDia.get(data);
+  }
+  return running;
+}
+function herancaSaldoInicial(store){
+  if(!store||!Array.isArray(store.reconciliations))return 0;
+  let emp=lerEmpresasAnos();
+  let indice=new Map();
+  for(let rec of [...store.reconciliations]
+      .sort((a,b)=>(a.id||0)-(b.id||0))){
+    let chave=empresaEfetivaAnos(emp,rec)+"\n"+
+      nomeBaseContaAnos(rec.name)+"\n"+anoDaConciliacao(rec);
+    if(!indice.has(chave))indice.set(chave,rec);
+  }
+  let mudancas=0;
+  /* Ano a ano, do mais antigo ao mais novo: o fechamento
+     do ano anterior já entra com a herança dele aplicada,
+     e a cadeia segue (2025 -> 2026 -> 2027 ...). */
+  let ordenadas=[...store.reconciliations].sort((a,b)=>
+    anoDaConciliacao(a)-anoDaConciliacao(b)||(a.id||0)-(b.id||0));
+  for(let rec of ordenadas){
+    if(!Array.isArray(rec.balanceAnchors))
+      rec.balanceAnchors=[];
+    let ano=anoDaConciliacao(rec);
+    let empresa=empresaEfetivaAnos(emp,rec);
+    let base=nomeBaseContaAnos(rec.name);
+    for(let lado of LADOS_SALDO_INICIAL){
+      let iniciais=ancorasIniciaisDoLado(rec,lado);
+      let manuais=iniciais.filter((a)=>a.manual||!a.herdado);
+      let herdadas=iniciais.filter((a)=>a.herdado&&!a.manual);
+      let tirarHerdadas=()=>{
+        if(!herdadas.length)return;
+        let tirar=new Set(herdadas);
+        rec.balanceAnchors=rec.balanceAnchors.filter(
+          (a)=>!tirar.has(a));
+        mudancas+=herdadas.length;
+      };
+      if(manuais.length){
+        /* Editado manualmente: fica como está. Herdado
+           junto (não deveria existir) sai, para não
+           esconder qual vale. */
+        tirarHerdadas();
+        for(let a of manuais)
+          if(a.herdado){
+            delete a.herdado;
+            delete a.anoOrigem;
+            mudancas++;
+          }
+        continue;
+      }
+      if(ano<=2025){
+        tirarHerdadas();
+        continue;
+      }
+      let anterior=indice.get(empresa+"\n"+base+"\n"+(ano-1));
+      if(!anterior||anterior===rec){
+        tirarHerdadas();
+        continue;
+      }
+      let valor=saldoFinalDoLado(anterior,lado);
+      if(herdadas.length){
+        let fica=herdadas[0];
+        if(fica.side!==lado.gravado||fica.date!==""||
+            fica.amountCents!==valor||
+            fica.anoOrigem!==ano-1){
+          fica.side=lado.gravado;
+          fica.date="";
+          fica.amountCents=valor;
+          fica.anoOrigem=ano-1;
+          mudancas++;
+        }
+        if(herdadas.length>1){
+          let tirar=new Set(herdadas.slice(1));
+          rec.balanceAnchors=rec.balanceAnchors.filter(
+            (a)=>!tirar.has(a));
+          mudancas+=tirar.size;
+        }
+      }else{
+        rec.balanceAnchors.push({side:lado.gravado,date:"",
+          amountCents:valor,herdado:true,anoOrigem:ano-1});
+        mudancas++;
+      }
+    }
+  }
+  return mudancas;
+}
+window.__apollisHerancaSaldo=herancaSaldoInicial;
+/* Para a tela do saldo inicial: manual (asterisco, como
+   sempre), herdado (sem asterisco, dizendo de que ano) ou
+   nenhum (2025/sem ano anterior, R$ 0,00). valorHerdado é
+   para onde apagar o manual volta. */
+function infoSaldoInicial(recId,sideUi){
+  let vazio={isAnchor:!1,herdado:!1,anoHerdado:null,
+    valorHerdado:null};
+  let lado=LADOS_SALDO_INICIAL.find((l)=>
+    l.gravado===sideUi||l.ancoras.includes(sideUi));
+  if(!lado)return vazio;
+  try{
+    let store=Fn();
+    let rec=(store.reconciliations||[])
+      .find((r)=>r.id===recId);
+    if(!rec)return vazio;
+    let iniciais=ancorasIniciaisDoLado(rec,lado);
+    let manuais=iniciais.filter((a)=>a.manual||!a.herdado);
+    let herdadas=iniciais.filter((a)=>a.herdado&&!a.manual);
+    let ano=anoDaConciliacao(rec);
+    if(herdadas.length&&!manuais.length)
+      return {isAnchor:!1,herdado:!0,
+        anoHerdado:herdadas[0].anoOrigem||ano-1,
+        valorHerdado:valorAncoraSaldo(herdadas[0])};
+    if(!manuais.length)return vazio;
+    let valorHerdado=null;
+    if(ano>2025){
+      let emp=lerEmpresasAnos();
+      let empresa=empresaEfetivaAnos(emp,rec);
+      let base=nomeBaseContaAnos(rec.name);
+      let anterior=[...(store.reconciliations||[])]
+        .sort((a,b)=>(a.id||0)-(b.id||0))
+        .find((r)=>r!==rec&&
+          anoDaConciliacao(r)===ano-1&&
+          nomeBaseContaAnos(r.name)===base&&
+          empresaEfetivaAnos(emp,r)===empresa);
+      if(anterior)
+        valorHerdado=saldoFinalDoLado(anterior,lado);
+    }
+    return {isAnchor:!0,herdado:!1,
+      anoHerdado:valorHerdado!==null?ano-1:null,
+      valorHerdado:valorHerdado};
+  }catch(e){return vazio}
+}
 function normalizarAnos(e,completar){
   corrigirSinalAcessContaMax(e);
   let anoCorrente=new Date().getFullYear();
@@ -8614,6 +8872,10 @@ function normalizarAnos(e,completar){
       repararEmpresasContas(e);
       completarContasNosAnos(e);
     }catch(err){}
+    /* v400: ano novo nasce com as contas completadas e já
+       com o saldo inicial herdado do ano anterior, onde
+       ele não editou manualmente. */
+    try{herancaSaldoInicial(e)}catch(err){}
   }
   return e;
 }
@@ -8657,7 +8919,7 @@ function fecharCadeadosSessao(e){
    (sem empresa, conta nem lançamento): os dados chegam
    pela sincronização ou pelo Importar dados, e a regra
    do ano novo continua valendo quando houver contas. */
-function Fn(){if(Wl)return Wl;try{let e=apollisStorage.getItem(Yae);if(e){let t=JSON.parse(e);if(t&&Array.isArray(t.reconciliations))return fecharCadeadosSessao(t),Wl=normalizarAnos(t),nc(1),Wl}}catch{}let base={version:1,nextRecId:1,nextEntryId:1,nextInvestmentId:1,reconciliations:[],years:[2025,2026],exportedAt:new Date().toISOString()};return Wl=normalizarAnos(base),nc(1),Wl}var ncT=0,ncP=false;function ncW(){ncT=0;if(!ncP)return;ncP=false;if(!Wl)return;try{apollisStorage.setItem(Yae,JSON.stringify(Wl));if(window.__apollisSalvarOk)window.__apollisSalvarOk("dados")}catch{ncP=true;if(window.__apollisAvisoSalvarFalhou)window.__apollisAvisoSalvarFalhou("dados")}}function nc(semCarimbo){if(!semCarimbo&&Wl)Wl.exportedAt=new Date().toISOString();ncP=true;if(!ncT)ncT=setTimeout(ncW,400)}addEventListener("pagehide",ncW);addEventListener("beforeunload",ncW);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")ncW()});function Qi(e){e.updatedAt=new Date().toISOString(),nc()}function Ws(e,t){let a=e.reconciliations.find((n)=>n.id===t);if(!a)throw Error("Conciliação não encontrada. Atualize a página.");return a}function Kae(e){let t=e.trim();if(!t)throw Error("Dê um nome à conciliação.");if(t.length>120)throw Error("Nome muito longo (máximo 120 caracteres).");return t}function Mve(e){let ano=String(anoDaConciliacao(e));let t=new Map,a=0,n=0;for(let s of e.entries){if(s.side!=="santander"&&s.side!=="acess")continue;if(String(s.date).slice(0,4)!==ano)continue;if(s.side==="santander")a+=1;else n+=1;let i=t.get(s.date);if(!i)i={credSant:0,debSant:0,credAcess:0,debAcess:0,credSantAll:0,debSantAll:0,credAcessAll:0,debAcessAll:0,compOcultado:false},t.set(s.date,i);if(Array.isArray(s.ocultoNosFiltros)&&s.ocultoNosFiltros.includes("comp-valores"))i.compOcultado=true;if(s.side==="santander"){if(s.amountCents>0)i.credSantAll+=s.amountCents;else if(s.amountCents<0)i.debSantAll+=s.amountCents}else if(s.amountCents>0)i.credAcessAll+=s.amountCents;else if(s.amountCents<0)i.debAcessAll+=s.amountCents;if(s.excludedContaCorrente)continue;if(s.side==="santander"){if(s.amountCents>0)i.credSant+=s.amountCents;else if(s.amountCents<0)i.debSant+=s.amountCents}else if(s.amountCents>0)i.credAcess+=s.amountCents;else if(s.amountCents<0)i.debAcess+=s.amountCents}let r=0;for(let s of t.values()){let dc=s.credAcess-s.credSant,dd=s.debSant-s.debAcess;/* CompValores (v193) não é divergência: marca histórica pelos
+function Fn(){if(Wl)return Wl;try{let e=apollisStorage.getItem(Yae);if(e){let t=JSON.parse(e);if(t&&Array.isArray(t.reconciliations))return fecharCadeadosSessao(t),Wl=normalizarAnos(t),nc(1),Wl}}catch{}let base={version:1,nextRecId:1,nextEntryId:1,nextInvestmentId:1,reconciliations:[],years:[2025,2026],exportedAt:new Date().toISOString()};return Wl=normalizarAnos(base),nc(1),Wl}var ncT=0,ncP=false;function ncW(){ncT=0;if(!ncP)return;ncP=false;if(!Wl)return;try{apollisStorage.setItem(Yae,JSON.stringify(Wl));if(window.__apollisSalvarOk)window.__apollisSalvarOk("dados")}catch{ncP=true;if(window.__apollisAvisoSalvarFalhou)window.__apollisAvisoSalvarFalhou("dados")}}function nc(semCarimbo){if(Wl){try{herancaSaldoInicial(Wl)}catch(e){}}if(!semCarimbo&&Wl)Wl.exportedAt=new Date().toISOString();ncP=true;if(!ncT)ncT=setTimeout(ncW,400)}addEventListener("pagehide",ncW);addEventListener("beforeunload",ncW);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")ncW()});function Qi(e){e.updatedAt=new Date().toISOString(),nc()}function Ws(e,t){let a=e.reconciliations.find((n)=>n.id===t);if(!a)throw Error("Conciliação não encontrada. Atualize a página.");return a}function Kae(e){let t=e.trim();if(!t)throw Error("Dê um nome à conciliação.");if(t.length>120)throw Error("Nome muito longo (máximo 120 caracteres).");return t}function Mve(e){let ano=String(anoDaConciliacao(e));let t=new Map,a=0,n=0;for(let s of e.entries){if(s.side!=="santander"&&s.side!=="acess")continue;if(String(s.date).slice(0,4)!==ano)continue;if(s.side==="santander")a+=1;else n+=1;let i=t.get(s.date);if(!i)i={credSant:0,debSant:0,credAcess:0,debAcess:0,credSantAll:0,debSantAll:0,credAcessAll:0,debAcessAll:0,compOcultado:false},t.set(s.date,i);if(Array.isArray(s.ocultoNosFiltros)&&s.ocultoNosFiltros.includes("comp-valores"))i.compOcultado=true;if(s.side==="santander"){if(s.amountCents>0)i.credSantAll+=s.amountCents;else if(s.amountCents<0)i.debSantAll+=s.amountCents}else if(s.amountCents>0)i.credAcessAll+=s.amountCents;else if(s.amountCents<0)i.debAcessAll+=s.amountCents;if(s.excludedContaCorrente)continue;if(s.side==="santander"){if(s.amountCents>0)i.credSant+=s.amountCents;else if(s.amountCents<0)i.debSant+=s.amountCents}else if(s.amountCents>0)i.credAcess+=s.amountCents;else if(s.amountCents<0)i.debAcess+=s.amountCents}let r=0;for(let s of t.values()){let dc=s.credAcess-s.credSant,dd=s.debSant-s.debAcess;/* CompValores (v193) não é divergência: marca histórica pelos
    lançamentos originais, só sai ocultando dentro do filtro
    CompValores. Ocultar em outro filtro não tira a marca. */
   let dcAll=s.credAcessAll-s.credSantAll,ddAll=s.debSantAll-s.debAcessAll;
@@ -8848,7 +9110,13 @@ for(let n of t.reconciliations){let tocou=!1;for(let r of n.entries){if(ids.has(
       ?n.entryId!=null&&String(n.entryId)===String(r)
       :n.entryId==null&&(n.date||"")===data)));
   if(e.amountCents!==null){
-    let n={side:e.side,date:data,amountCents:e.amountCents};
+    /* v400: saldo editado por ele grava manual:true,
+       explícito nos dados. A herança automática nunca
+       sobrescreve manual; apagar o saldo inicial manual
+       remove a âncora e a herança volta sozinha na
+       gravação (nc). */
+    let n={side:e.side,date:data,amountCents:e.amountCents,
+      manual:!0};
     if(r!==null)n.entryId=r;
     a.balanceAnchors.push(n);
   }
@@ -8946,7 +9214,7 @@ for(let n of t.reconciliations){let tocou=!1;for(let r of n.entries){if(ids.has(
     };
   });
 })();
-function Qae(){let store=Fn();if(window.__apollisMemoriaCapturar)window.__apollisMemoriaCapturar(store);if(window.__apollisLimparConectados)window.__apollisLimparConectados(store);let g=window.__apollisLoadGroups?window.__apollisLoadGroups():[];let memoriaGrupos=window.__apollisLoadGroupMemory?window.__apollisLoadGroupMemory():[];if(window.__apollisMigrarGrupos)g=window.__apollisMigrarGrupos(g,store);let notas={};try{notas=JSON.parse(apollisStorage.getItem("conciliacoes-detalhado-anotacoes-v1")||"{}")}catch{}if(!notas||typeof notas!=="object"||Array.isArray(notas))notas={};store.exportedAt=new Date().toISOString();nc(1);let trocas=window.__apollisTrocasLoad?window.__apollisTrocasLoad():[];let conectados=window.__apollisConectadosLoad?window.__apollisConectadosLoad():[];return JSON.stringify({app:"conciliacoes-arquivo-unico",exportedAt:store.exportedAt,store:store,groups:Array.isArray(g)?g:[],groupMemory:Array.isArray(memoriaGrupos)?memoriaGrupos:[],swaps:Array.isArray(trocas)?trocas:[],conectados:Array.isArray(conectados)?conectados:[],detailedNotes:notas,companies:(()=>{try{let c=JSON.parse(apollisStorage.getItem("conciliacoes-empresas-v1")||"null");return c&&typeof c==="object"&&!Array.isArray(c)?c:null}catch{return null}})()},null,2)}function Jae(e){let t;try{t=JSON.parse(e)}catch{throw Error("Esse arquivo não é um backup válido das conciliações.")}let a=t?.store??t;if(!a||!Array.isArray(a.reconciliations))throw Error("Esse arquivo não é um backup válido das conciliações.");for(let i of a.reconciliations){if(typeof i?.id!=="number"||typeof i?.name!=="string"||!Array.isArray(i.entries))throw Error("Esse arquivo não é um backup válido das conciliações.");i.observations=Array.isArray(i.observations)?i.observations:[],i.balanceAnchors=Array.isArray(i.balanceAnchors)?i.balanceAnchors:[],i.investmentDays=Array.isArray(i.investmentDays)?i.investmentDays:[],i.createdAt=i.createdAt??new Date().toISOString(),i.updatedAt=i.updatedAt??new Date().toISOString()}let n=Math.max(0,...a.reconciliations.map((i)=>i.id)),r=Math.max(0,...a.reconciliations.flatMap((i)=>i.entries.map((l)=>l.id))),s=Math.max(0,...a.reconciliations.flatMap((i)=>i.investmentDays.map((l)=>l.id)));for(let i of a.reconciliations){for(let l of i.entries)delete l.unlocked;for(let l of i.investmentDays)delete l.unlocked}normalizarAnos(a,false);a.exportedAt=new Date().toISOString();a.version=1,a.nextRecId=Math.max(a.nextRecId??0,n+1),a.nextEntryId=Math.max(a.nextEntryId??0,r+1),a.nextInvestmentId=Math.max(a.nextInvestmentId??0,s+1),Wl=a;try{apollisStorage.setItem(Yae,JSON.stringify(a))}catch{throw Error("Não consegui salvar os dados importados neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}let gruposImportados=Array.isArray(t?.groups)?t.groups:(window.__apollisLoadGroups?window.__apollisLoadGroups():[]);if(window.__apollisMigrarGrupos)gruposImportados=window.__apollisMigrarGrupos(gruposImportados,a);if(window.__apollisRenumerarGruposColididos){let rr=window.__apollisRenumerarGruposColididos(gruposImportados,Array.isArray(t?.swaps)?t.swaps:null,t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes)?t.detailedNotes:null);gruposImportados=rr.groups;if(Array.isArray(t?.swaps))t.swaps=rr.swaps;if(t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes))t.detailedNotes=rr.notes}try{apollisStorage.setItem("conciliacoes-agrupamentos-v1",JSON.stringify(gruposImportados)),apollisStorage.setItem("conciliacoes-agrupamentos-recid-v1","1"),apollisStorage.setItem("conciliacoes-agrupamentos-memoria-v1",JSON.stringify(Array.isArray(t?.groupMemory)?t.groupMemory:[]))}catch{throw Error("Os dados foram importados, mas não consegui salvar os agrupamentos neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(t&&Array.isArray(t.swaps)){try{apollisStorage.setItem("conciliacoes-trocas-v1",JSON.stringify(t.swaps))}catch{throw Error("Os dados foram importados, mas não consegui salvar as trocas de pareamento neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(window.__apollisTrocasSave)window.__apollisTrocasSave(t.swaps)}if(t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes)){try{apollisStorage.setItem("conciliacoes-detalhado-anotacoes-v1",JSON.stringify(t.detailedNotes))}catch{throw Error("Os dados foram importados, mas não consegui salvar as anotações do DETALHADO neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}}if(t&&t.companies&&typeof t.companies==="object"&&!Array.isArray(t.companies)){try{apollisStorage.setItem("conciliacoes-empresas-v1",JSON.stringify(t.companies))}catch{throw Error("Os dados foram importados, mas não consegui salvar as empresas neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}}if(t&&Array.isArray(t.conectados)){try{apollisStorage.setItem("conciliacoes-conectados-v1",JSON.stringify(t.conectados))}catch{throw Error("Os dados foram importados, mas não consegui salvar as ligações de sem par neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(window.__apollisConectadosSave)window.__apollisConectadosSave(t.conectados)}else if(t&&Array.isArray(t.colados)){if(window.__apollisConectadosSave)window.__apollisConectadosSave([])}if(window.__apollisLimparConectados)window.__apollisLimparConectados(a);try{repararEmpresasContas(a);completarContasNosAnos(a,(a.years||[]).filter((ano)=>ano<=new Date().getFullYear()));apollisStorage.setItem(Yae,JSON.stringify(a))}catch{}if(window.__apollisSalvarOk)window.__apollisSalvarOk("dados");return a.reconciliations.length}var Gh={"deu-certo":"Pares",faltante:"Faltante",excedente:"Excedente","comp-valores":"CompValores"},_ve=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});function zt(e){return _ve.format((e===0?0:e)/100)}function ra(e){if(e===0)return"—";return zt(e)}
+function Qae(){let store=Fn();if(window.__apollisMemoriaCapturar)window.__apollisMemoriaCapturar(store);if(window.__apollisLimparConectados)window.__apollisLimparConectados(store);let g=window.__apollisLoadGroups?window.__apollisLoadGroups():[];let memoriaGrupos=window.__apollisLoadGroupMemory?window.__apollisLoadGroupMemory():[];if(window.__apollisMigrarGrupos)g=window.__apollisMigrarGrupos(g,store);let notas={};try{notas=JSON.parse(apollisStorage.getItem("conciliacoes-detalhado-anotacoes-v1")||"{}")}catch{}if(!notas||typeof notas!=="object"||Array.isArray(notas))notas={};store.exportedAt=new Date().toISOString();nc(1);let trocas=window.__apollisTrocasLoad?window.__apollisTrocasLoad():[];let conectados=window.__apollisConectadosLoad?window.__apollisConectadosLoad():[];return JSON.stringify({app:"conciliacoes-arquivo-unico",exportedAt:store.exportedAt,store:store,groups:Array.isArray(g)?g:[],groupMemory:Array.isArray(memoriaGrupos)?memoriaGrupos:[],swaps:Array.isArray(trocas)?trocas:[],conectados:Array.isArray(conectados)?conectados:[],detailedNotes:notas,companies:(()=>{try{let c=JSON.parse(apollisStorage.getItem("conciliacoes-empresas-v1")||"null");return c&&typeof c==="object"&&!Array.isArray(c)?c:null}catch{return null}})()},null,2)}function Jae(e){let t;try{t=JSON.parse(e)}catch{throw Error("Esse arquivo não é um backup válido das conciliações.")}let a=t?.store??t;if(!a||!Array.isArray(a.reconciliations))throw Error("Esse arquivo não é um backup válido das conciliações.");for(let i of a.reconciliations){if(typeof i?.id!=="number"||typeof i?.name!=="string"||!Array.isArray(i.entries))throw Error("Esse arquivo não é um backup válido das conciliações.");i.observations=Array.isArray(i.observations)?i.observations:[],i.balanceAnchors=Array.isArray(i.balanceAnchors)?i.balanceAnchors:[],i.investmentDays=Array.isArray(i.investmentDays)?i.investmentDays:[],i.createdAt=i.createdAt??new Date().toISOString(),i.updatedAt=i.updatedAt??new Date().toISOString()}let n=Math.max(0,...a.reconciliations.map((i)=>i.id)),r=Math.max(0,...a.reconciliations.flatMap((i)=>i.entries.map((l)=>l.id))),s=Math.max(0,...a.reconciliations.flatMap((i)=>i.investmentDays.map((l)=>l.id)));for(let i of a.reconciliations){for(let l of i.entries)delete l.unlocked;for(let l of i.investmentDays)delete l.unlocked}normalizarAnos(a,false);a.exportedAt=new Date().toISOString();a.version=1,a.nextRecId=Math.max(a.nextRecId??0,n+1),a.nextEntryId=Math.max(a.nextEntryId??0,r+1),a.nextInvestmentId=Math.max(a.nextInvestmentId??0,s+1),Wl=a;try{apollisStorage.setItem(Yae,JSON.stringify(a))}catch{throw Error("Não consegui salvar os dados importados neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}let gruposImportados=Array.isArray(t?.groups)?t.groups:(window.__apollisLoadGroups?window.__apollisLoadGroups():[]);if(window.__apollisMigrarGrupos)gruposImportados=window.__apollisMigrarGrupos(gruposImportados,a);if(window.__apollisRenumerarGruposColididos){let rr=window.__apollisRenumerarGruposColididos(gruposImportados,Array.isArray(t?.swaps)?t.swaps:null,t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes)?t.detailedNotes:null);gruposImportados=rr.groups;if(Array.isArray(t?.swaps))t.swaps=rr.swaps;if(t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes))t.detailedNotes=rr.notes}try{apollisStorage.setItem("conciliacoes-agrupamentos-v1",JSON.stringify(gruposImportados)),apollisStorage.setItem("conciliacoes-agrupamentos-recid-v1","1"),apollisStorage.setItem("conciliacoes-agrupamentos-memoria-v1",JSON.stringify(Array.isArray(t?.groupMemory)?t.groupMemory:[]))}catch{throw Error("Os dados foram importados, mas não consegui salvar os agrupamentos neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(t&&Array.isArray(t.swaps)){try{apollisStorage.setItem("conciliacoes-trocas-v1",JSON.stringify(t.swaps))}catch{throw Error("Os dados foram importados, mas não consegui salvar as trocas de pareamento neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(window.__apollisTrocasSave)window.__apollisTrocasSave(t.swaps)}if(t&&t.detailedNotes&&typeof t.detailedNotes==="object"&&!Array.isArray(t.detailedNotes)){try{apollisStorage.setItem("conciliacoes-detalhado-anotacoes-v1",JSON.stringify(t.detailedNotes))}catch{throw Error("Os dados foram importados, mas não consegui salvar as anotações do DETALHADO neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}}if(t&&t.companies&&typeof t.companies==="object"&&!Array.isArray(t.companies)){try{apollisStorage.setItem("conciliacoes-empresas-v1",JSON.stringify(t.companies))}catch{throw Error("Os dados foram importados, mas não consegui salvar as empresas neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}}if(t&&Array.isArray(t.conectados)){try{apollisStorage.setItem("conciliacoes-conectados-v1",JSON.stringify(t.conectados))}catch{throw Error("Os dados foram importados, mas não consegui salvar as ligações de sem par neste aparelho (pode faltar espaço no navegador). Libere espaço e importe de novo.")}if(window.__apollisConectadosSave)window.__apollisConectadosSave(t.conectados)}else if(t&&Array.isArray(t.colados)){if(window.__apollisConectadosSave)window.__apollisConectadosSave([])}if(window.__apollisLimparConectados)window.__apollisLimparConectados(a);try{repararEmpresasContas(a);completarContasNosAnos(a,(a.years||[]).filter((ano)=>ano<=new Date().getFullYear()));herancaSaldoInicial(a);apollisStorage.setItem(Yae,JSON.stringify(a))}catch{}if(window.__apollisSalvarOk)window.__apollisSalvarOk("dados");return a.reconciliations.length}var Gh={"deu-certo":"Pares",faltante:"Faltante",excedente:"Excedente","comp-valores":"CompValores"},_ve=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});function zt(e){return _ve.format((e===0?0:e)/100)}function ra(e){if(e===0)return"—";return zt(e)}
 /* Valor em partes (sinal, cifrão e número): cifrão perto do
    número, cifrão embaixo de cifrão, vírgula embaixo de vírgula
    e sinal junto do cifrão ("-R$ 1.234,56", com o asterisco do
@@ -11179,7 +11447,7 @@ let diasLote=semCartoes?null:diasEmLotes(I,lotes.qtd);
 let itensMostrados=botaoUltimo.noUltimo&&ultimoItem?[ultimoItem]:semCartoes?I.slice(0,lotes.qtd):I;
 let gruposMes=agruparPorMes(itensMostrados),alternarMes=filtroMeses.alternarMes,saldoFinalMes=(mes)=>{let ultimo=null;for(let dy of bal.days)if(dy.date.startsWith(mes))ultimo=dy;return ultimo?ultimo[t].finalBalance:0;},saldoSantanderMes=(mes)=>{let ultimo=null;for(let dy of bal.days)if(dy.date.startsWith(mes))ultimo=dy;return ultimo?ultimo.santander.finalBalance:0;};
 let agrupadosIds=idsAgrupados(e,t);
-let ultimoRootRef=De.useRef(null),ultimoId=ultimoItem?ultimoItem.id:null,irUltimo=botaoUltimo.alternarUltimo;return y.jsxs("section",{ref:ultimoRootRef,"aria-label":`Área ${Cn[t]}`,children:[y.jsxs("div",{className:"rounded-xl border border-[var(--border)] px-4 py-3",style:{backgroundColor:T},children:[y.jsxs("h2",{className:"flex items-center gap-2 text-base font-bold",style:{color:k},children:[t==="santander"?y.jsx(To,{size:18,"aria-hidden":!0}):y.jsx(Al,{size:18,"aria-hidden":!0}),Cn[t]]}),y.jsxs("div",{className:"topo-totais-cc mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm tabular-nums",children:[y.jsxs("span",{children:[y.jsx("strong",{children:I.length.toLocaleString("pt-BR")})," ","lançamento(s)",(r||dataIni||dataFim||(valorCent!==null||valorCentFim!==null))&&y.jsxs("span",{className:"text-[var(--dim)]",children:[" ","de ",a.length.toLocaleString("pt-BR")]})]}),y.jsxs("span",{children:["Créditos"," ",y.jsx("strong",{className:"text-[var(--ok)]",children:zt(R.cred)}),y.jsxs("span",{className:"qtd-topo-cc",children:[" \u2022 ",y.jsx("strong",{children:R.qCred.toLocaleString("pt-BR")})]})]}),y.jsxs("span",{children:["Débitos"," ",y.jsx("strong",{className:"text-[var(--faltante)]",children:zt(R.deb)}),y.jsxs("span",{className:"qtd-topo-cc",children:[" \u2022 ",y.jsx("strong",{children:R.qDeb.toLocaleString("pt-BR")})]})]})]}),y.jsxs("div",{className:"saldo-top",children:[y.jsxs("div",{className:"st-cell",children:[y.jsx("p",{className:"st-label",children:"Saldo inicial"}),y.jsx("div",{className:"st-val",children:y.jsx(X2,{reconciliationId:e,side:t,date:"",value:bal.initial[t]??0,isAnchor:bal.initial[t]!==null})})]}),y.jsxs("div",{className:"st-cell",children:[y.jsx("p",{className:"st-label",children:"Saldo final"+(lastDay?" em "+D3(lastDay.date):"")}),y.jsx("p",{className:"st-val"+(bal.final[t]<0?" st-neg":""),children:zt(bal.final[t])})]})]}),orphanAdj.length>0&&y.jsxs("div",{className:"saldo-orphan",children:[y.jsx("span",{children:"Ajuste(s) manual(is) de saldo em dia sem lançamento neste lado:"}),orphanAdj.map((dy)=>y.jsxs("span",{className:"saldo-orphan-item",children:[D3(dy.date)," ",y.jsx(X2,{reconciliationId:e,side:t,date:dy.date,value:dy[t].finalBalance,isAnchor:!0})]},dy.date))]})]}),y.jsx("div",{className:"mt-4",children:y.jsx(Kve,{reconciliationId:e,side:t,existing:a,onSaved:(M)=>{w(M),v("")}},"arquivo:"+e)}),y.jsxs("div",{className:"mt-4 grid gap-4 xl:grid-cols-2",children:[y.jsx(Xve,{reconciliationId:e,side:t,existing:a,onSaved:(M)=>{w(M),v("")}},"manual:"+e),y.jsx($ve,{reconciliationId:e,side:t,existing:a,onSaved:(M)=>{w(M),v("")}},"colar:"+e)]}),C&&y.jsx("p",{role:"status",className:"mt-3 rounded-lg bg-[var(--ok-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--ok)]",children:C}),x&&y.jsx("p",{role:"alert",className:"mt-3 rounded-lg bg-[var(--faltante-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--faltante)]",children:x}),/* v338: Santander e ACESS da Conta Corrente sem lançamento ficam só o cartão de totais com o Alimentar; busca, datas e valores só com lançamento. */a.length>0&&y.jsxs("div",{className:"mt-3 flex flex-nowrap items-center gap-1 linha-filtros",children:[y.jsxs("div",{className:"relative busca-curta",children:[y.jsx(Li,{size:15,"aria-hidden":!0,className:"pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--dim)]"}),y.jsx("input",{"aria-label":`Buscar nos lançamentos ${Cn[t]}`,value:r,onChange:(M)=>{s(M.target.value)},placeholder:"Buscar por histórico, data ou valor…",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--acess)]"})]}),y.jsx(periodoFiltro,{inicio:dataIni,fim:dataFim,aoMudar:(ini,fim)=>{setDataIni(ini);setDataFim(fim)}}),y.jsx(caixaValorBusca,{valor:valorTxt,setValor:setValorTxt,centavos:valorCent,setCentavos:setValorCent,rotulo:`Pesquisar pelo valor inicial nos lançamentos ${Cn[t]}`}),y.jsx(caixaValorBusca,{valor:valorTxtFim,setValor:setValorTxtFim,centavos:valorCentFim,setCentavos:setValorCentFim,tipo:"final",rotulo:`Pesquisar pelo valor final nos lançamentos ${Cn[t]}`}),a.length>0&&y.jsx("button",{type:"button",disabled:I.length===0||(u.size===I.length&&I.every((M)=>u.has(M.id))),onClick:()=>h(new Set(I.map((M)=>M.id))),className:"selecionar-tudo-cc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:"Selecionar tudo"}),a.length>0&&y.jsx("button",{type:"button",disabled:I.length===0&&!botaoUltimo.noUltimo,onClick:irUltimo,className:"ultimo-lanc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:botaoUltimo.rotuloUltimo}),u.size>0&&y.jsx("button",{type:"button",onClick:()=>h(new Set),className:"limpar-selecao-cc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold",children:"Limpar seleção"}),u.size>0&&y.jsxs("button",{type:"button",disabled:E.isPending,onClick:()=>setConfirmDel([...u]),className:"flex items-center gap-1.5 rounded-lg bg-[var(--faltante)] px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-60",children:[y.jsx(kl,{size:15,"aria-hidden":!0}),"Excluir (",u.size,")"]}),t==="acess"&&u.size>0&&y.jsx("button",{type:"button",disabled:transfer.isPending,onClick:()=>{setTransferDate("");setAvisoTransferAno(!1);setConfirmTransfer([...u]);setTimeout(()=>{let inp=document.querySelector('.transferir-box input[data-periodo="Nova data"]');if(inp)inp.focus()},0)},className:"transferir-cc rounded-lg border border-[var(--acess)] bg-[var(--acess-soft)] px-3.5 py-2 text-sm font-semibold text-[var(--acess)] disabled:opacity-60",children:"Transferir"})]}),confirmDel&&y.jsx(B3,{message:confirmDel.length===a.length?(t==="acess"?"Apagar tudo do ACESS?":"Apagar tudo do Santander?"):confirmDel.length===1?"Excluir este lançamento?":`Excluir ${confirmDel.length} lançamentos?`,confirmLabel:"Excluir",pending:E.isPending,onCancel:()=>setConfirmDel(null),onConfirm:()=>E.mutate(confirmDel),extra:extraExcluirAgrupados(e,confirmDel,null,confirmDel.length===a.length)}),confirmDup&&y.jsx(janelaDuplicarLancamento,{dataInicial:confirmDup.date,historicoInicial:confirmDup.description,valorExibidoCent:confirmDup.amountCents,pendente:dup.isPending,anoRec:recYear,recId:e,agrupado:infoAgrupamento(e,confirmDup.id),aoCancelar:()=>setConfirmDup(null),aoSalvarOutroAno:(novo)=>{historicoContexto("Duplicar lançamento");let dest=salvarLancamentoOutroAno(e,t,{date:novo.date,description:novo.description,amountCents:novo.valorExibidoCent});if(!dest)return;setConfirmDup(null);v("");w(`Lançamento salvo em ${dest.ano}, na mesma empresa e conta.`);n(e)},aoConfirmar:(novo)=>{let info=infoAgrupamento(e,confirmDup.id);dup.mutate({date:novo.date,description:novo.description,amountCents:novo.valorExibidoCent,entrarGrupo:novo.entrarGrupo,grupoId:info?info.grupo.id:null})}},confirmDup.id),confirmTransfer&&y.jsx("div",{role:"dialog","aria-modal":!0,"aria-label":"Transferir lançamentos",className:"confirm-excluir-overlay transferir-overlay",onClick:(ev)=>{if(ev.target===ev.currentTarget&&!transfer.isPending)setConfirmTransfer(null)},onKeyDown:(ev)=>{if(ev.key==="Escape"&&!transfer.isPending)setConfirmTransfer(null)},children:y.jsxs("form",{className:"confirm-excluir-box transferir-box",onSubmit:(ev)=>{ev.preventDefault();if(!transferDate||transfer.isPending)return;if(Number(transferDate.slice(0,4))!==recYear){setAvisoTransferAno(!0);return}transfer.mutate({reconciliationId:e,ids:confirmTransfer,date:transferDate})},children:[y.jsx("p",{className:"confirm-excluir-texto",children:confirmTransfer.length===1?"Transferir 1 lançamento":`Transferir ${confirmTransfer.length} lançamentos`}),(()=>{let vistos=new Set();let infos=confirmTransfer.map((id)=>infoAgrupamento(e,id)).filter((info)=>info&&!vistos.has(info.grupo.id)&&vistos.add(info.grupo.id));return infos.length?y.jsxs("div",{children:[y.jsx("p",{className:"transferir-aviso-grupo",role:"alert",children:textoAvisoTransferirGrupo(infos,confirmTransfer)}),infos.map((info)=>previaAgrupamento(info,null))]}):null})(),avisoTransferAno&&y.jsx("p",{role:"alert",className:"aviso-outro-ano",children:avisoOutroAnoTexto(transferDate,recYear)}),y.jsxs("label",{className:"transferir-campo",children:[y.jsx("span",{children:"Nova data"}),y.jsx(caixaData,{rotulo:"Nova data",valor:transferDate,aoMudar:setTransferDate})]}),y.jsxs("div",{className:"confirm-excluir-acoes",children:[y.jsx("button",{type:"button",onClick:()=>setConfirmTransfer(null),disabled:transfer.isPending,className:"flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-60",children:"Cancelar"}),y.jsx("button",{type:"submit",disabled:!transferDate||transfer.isPending,className:"flex-1 rounded-lg bg-[var(--acess)] px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-50",children:transfer.isPending?"Transferindo…":"Transferir"})]})]})}),a.length===0?null:y.jsx("div",{className:"mt-3 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]",children:I.length===0?y.jsx("p",{className:"px-4 py-10 text-center text-sm text-[var(--dim)]",children:"Nenhum lançamento com esse filtro."}):y.jsx("div",{className:"overflow-x-auto tbl-scroll",tabIndex:0,children:y.jsxs("table",{className:"w-full border-collapse text-sm ext-table",children:[y.jsx("tbody",{children:gruposMes.flatMap((grupo,gi)=>{let aberto=mesesAbertos.has(grupo.mes),cred=0,deb=0,qCred=0,qDeb=0;for(let M of grupo.itens)if(M.amountCents>0){cred+=M.amountCents;qCred++}else{deb+=M.amountCents;if(M.amountCents<0)qDeb++}
+let ultimoRootRef=De.useRef(null),ultimoId=ultimoItem?ultimoItem.id:null,irUltimo=botaoUltimo.alternarUltimo;return y.jsxs("section",{ref:ultimoRootRef,"aria-label":`Área ${Cn[t]}`,children:[y.jsxs("div",{className:"rounded-xl border border-[var(--border)] px-4 py-3",style:{backgroundColor:T},children:[y.jsxs("h2",{className:"flex items-center gap-2 text-base font-bold",style:{color:k},children:[t==="santander"?y.jsx(To,{size:18,"aria-hidden":!0}):y.jsx(Al,{size:18,"aria-hidden":!0}),Cn[t]]}),y.jsxs("div",{className:"topo-totais-cc mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm tabular-nums",children:[y.jsxs("span",{children:[y.jsx("strong",{children:I.length.toLocaleString("pt-BR")})," ","lançamento(s)",(r||dataIni||dataFim||(valorCent!==null||valorCentFim!==null))&&y.jsxs("span",{className:"text-[var(--dim)]",children:[" ","de ",a.length.toLocaleString("pt-BR")]})]}),y.jsxs("span",{children:["Créditos"," ",y.jsx("strong",{className:"text-[var(--ok)]",children:zt(R.cred)}),y.jsxs("span",{className:"qtd-topo-cc",children:[" \u2022 ",y.jsx("strong",{children:R.qCred.toLocaleString("pt-BR")})]})]}),y.jsxs("span",{children:["Débitos"," ",y.jsx("strong",{className:"text-[var(--faltante)]",children:zt(R.deb)}),y.jsxs("span",{className:"qtd-topo-cc",children:[" \u2022 ",y.jsx("strong",{children:R.qDeb.toLocaleString("pt-BR")})]})]})]}),y.jsxs("div",{className:"saldo-top",children:[y.jsxs("div",{className:"st-cell",children:[y.jsx("p",{className:"st-label",children:"Saldo inicial"}),y.jsx("div",{className:"st-val",children:y.jsx(X2,{reconciliationId:e,side:t,date:"",value:bal.initial[t]??0,...infoSaldoInicial(e,t)})})]}),y.jsxs("div",{className:"st-cell",children:[y.jsx("p",{className:"st-label",children:"Saldo final"+(lastDay?" em "+D3(lastDay.date):"")}),y.jsx("p",{className:"st-val"+(bal.final[t]<0?" st-neg":""),children:zt(bal.final[t])})]})]}),orphanAdj.length>0&&y.jsxs("div",{className:"saldo-orphan",children:[y.jsx("span",{children:"Ajuste(s) manual(is) de saldo em dia sem lançamento neste lado:"}),orphanAdj.map((dy)=>y.jsxs("span",{className:"saldo-orphan-item",children:[D3(dy.date)," ",y.jsx(X2,{reconciliationId:e,side:t,date:dy.date,value:dy[t].finalBalance,isAnchor:!0})]},dy.date))]})]}),y.jsx("div",{className:"mt-4",children:y.jsx(Kve,{reconciliationId:e,side:t,existing:a,onSaved:(M)=>{w(M),v("")}},"arquivo:"+e)}),y.jsxs("div",{className:"mt-4 grid gap-4 xl:grid-cols-2",children:[y.jsx(Xve,{reconciliationId:e,side:t,existing:a,onSaved:(M)=>{w(M),v("")}},"manual:"+e),y.jsx($ve,{reconciliationId:e,side:t,existing:a,onSaved:(M)=>{w(M),v("")}},"colar:"+e)]}),C&&y.jsx("p",{role:"status",className:"mt-3 rounded-lg bg-[var(--ok-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--ok)]",children:C}),x&&y.jsx("p",{role:"alert",className:"mt-3 rounded-lg bg-[var(--faltante-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--faltante)]",children:x}),/* v338: Santander e ACESS da Conta Corrente sem lançamento ficam só o cartão de totais com o Alimentar; busca, datas e valores só com lançamento. */a.length>0&&y.jsxs("div",{className:"mt-3 flex flex-nowrap items-center gap-1 linha-filtros",children:[y.jsxs("div",{className:"relative busca-curta",children:[y.jsx(Li,{size:15,"aria-hidden":!0,className:"pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--dim)]"}),y.jsx("input",{"aria-label":`Buscar nos lançamentos ${Cn[t]}`,value:r,onChange:(M)=>{s(M.target.value)},placeholder:"Buscar por histórico, data ou valor…",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--acess)]"})]}),y.jsx(periodoFiltro,{inicio:dataIni,fim:dataFim,aoMudar:(ini,fim)=>{setDataIni(ini);setDataFim(fim)}}),y.jsx(caixaValorBusca,{valor:valorTxt,setValor:setValorTxt,centavos:valorCent,setCentavos:setValorCent,rotulo:`Pesquisar pelo valor inicial nos lançamentos ${Cn[t]}`}),y.jsx(caixaValorBusca,{valor:valorTxtFim,setValor:setValorTxtFim,centavos:valorCentFim,setCentavos:setValorCentFim,tipo:"final",rotulo:`Pesquisar pelo valor final nos lançamentos ${Cn[t]}`}),a.length>0&&y.jsx("button",{type:"button",disabled:I.length===0||(u.size===I.length&&I.every((M)=>u.has(M.id))),onClick:()=>h(new Set(I.map((M)=>M.id))),className:"selecionar-tudo-cc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:"Selecionar tudo"}),a.length>0&&y.jsx("button",{type:"button",disabled:I.length===0&&!botaoUltimo.noUltimo,onClick:irUltimo,className:"ultimo-lanc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:botaoUltimo.rotuloUltimo}),u.size>0&&y.jsx("button",{type:"button",onClick:()=>h(new Set),className:"limpar-selecao-cc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold",children:"Limpar seleção"}),u.size>0&&y.jsxs("button",{type:"button",disabled:E.isPending,onClick:()=>setConfirmDel([...u]),className:"flex items-center gap-1.5 rounded-lg bg-[var(--faltante)] px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-60",children:[y.jsx(kl,{size:15,"aria-hidden":!0}),"Excluir (",u.size,")"]}),t==="acess"&&u.size>0&&y.jsx("button",{type:"button",disabled:transfer.isPending,onClick:()=>{setTransferDate("");setAvisoTransferAno(!1);setConfirmTransfer([...u]);setTimeout(()=>{let inp=document.querySelector('.transferir-box input[data-periodo="Nova data"]');if(inp)inp.focus()},0)},className:"transferir-cc rounded-lg border border-[var(--acess)] bg-[var(--acess-soft)] px-3.5 py-2 text-sm font-semibold text-[var(--acess)] disabled:opacity-60",children:"Transferir"})]}),confirmDel&&y.jsx(B3,{message:confirmDel.length===a.length?(t==="acess"?"Apagar tudo do ACESS?":"Apagar tudo do Santander?"):confirmDel.length===1?"Excluir este lançamento?":`Excluir ${confirmDel.length} lançamentos?`,confirmLabel:"Excluir",pending:E.isPending,onCancel:()=>setConfirmDel(null),onConfirm:()=>E.mutate(confirmDel),extra:extraExcluirAgrupados(e,confirmDel,null,confirmDel.length===a.length)}),confirmDup&&y.jsx(janelaDuplicarLancamento,{dataInicial:confirmDup.date,historicoInicial:confirmDup.description,valorExibidoCent:confirmDup.amountCents,pendente:dup.isPending,anoRec:recYear,recId:e,agrupado:infoAgrupamento(e,confirmDup.id),aoCancelar:()=>setConfirmDup(null),aoSalvarOutroAno:(novo)=>{historicoContexto("Duplicar lançamento");let dest=salvarLancamentoOutroAno(e,t,{date:novo.date,description:novo.description,amountCents:novo.valorExibidoCent});if(!dest)return;setConfirmDup(null);v("");w(`Lançamento salvo em ${dest.ano}, na mesma empresa e conta.`);n(e)},aoConfirmar:(novo)=>{let info=infoAgrupamento(e,confirmDup.id);dup.mutate({date:novo.date,description:novo.description,amountCents:novo.valorExibidoCent,entrarGrupo:novo.entrarGrupo,grupoId:info?info.grupo.id:null})}},confirmDup.id),confirmTransfer&&y.jsx("div",{role:"dialog","aria-modal":!0,"aria-label":"Transferir lançamentos",className:"confirm-excluir-overlay transferir-overlay",onClick:(ev)=>{if(ev.target===ev.currentTarget&&!transfer.isPending)setConfirmTransfer(null)},onKeyDown:(ev)=>{if(ev.key==="Escape"&&!transfer.isPending)setConfirmTransfer(null)},children:y.jsxs("form",{className:"confirm-excluir-box transferir-box",onSubmit:(ev)=>{ev.preventDefault();if(!transferDate||transfer.isPending)return;if(Number(transferDate.slice(0,4))!==recYear){setAvisoTransferAno(!0);return}transfer.mutate({reconciliationId:e,ids:confirmTransfer,date:transferDate})},children:[y.jsx("p",{className:"confirm-excluir-texto",children:confirmTransfer.length===1?"Transferir 1 lançamento":`Transferir ${confirmTransfer.length} lançamentos`}),(()=>{let vistos=new Set();let infos=confirmTransfer.map((id)=>infoAgrupamento(e,id)).filter((info)=>info&&!vistos.has(info.grupo.id)&&vistos.add(info.grupo.id));return infos.length?y.jsxs("div",{children:[y.jsx("p",{className:"transferir-aviso-grupo",role:"alert",children:textoAvisoTransferirGrupo(infos,confirmTransfer)}),infos.map((info)=>previaAgrupamento(info,null))]}):null})(),avisoTransferAno&&y.jsx("p",{role:"alert",className:"aviso-outro-ano",children:avisoOutroAnoTexto(transferDate,recYear)}),y.jsxs("label",{className:"transferir-campo",children:[y.jsx("span",{children:"Nova data"}),y.jsx(caixaData,{rotulo:"Nova data",valor:transferDate,aoMudar:setTransferDate})]}),y.jsxs("div",{className:"confirm-excluir-acoes",children:[y.jsx("button",{type:"button",onClick:()=>setConfirmTransfer(null),disabled:transfer.isPending,className:"flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-60",children:"Cancelar"}),y.jsx("button",{type:"submit",disabled:!transferDate||transfer.isPending,className:"flex-1 rounded-lg bg-[var(--acess)] px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-50",children:transfer.isPending?"Transferindo…":"Transferir"})]})]})}),a.length===0?null:y.jsx("div",{className:"mt-3 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]",children:I.length===0?y.jsx("p",{className:"px-4 py-10 text-center text-sm text-[var(--dim)]",children:"Nenhum lançamento com esse filtro."}):y.jsx("div",{className:"overflow-x-auto tbl-scroll",tabIndex:0,children:y.jsxs("table",{className:"w-full border-collapse text-sm ext-table",children:[y.jsx("tbody",{children:gruposMes.flatMap((grupo,gi)=>{let aberto=mesesAbertos.has(grupo.mes),cred=0,deb=0,qCred=0,qDeb=0;for(let M of grupo.itens)if(M.amountCents>0){cred+=M.amountCents;qCred++}else{deb+=M.amountCents;if(M.amountCents<0)qDeb++}
 /* Cartão de dia (v265, só Santander/ACESS da Conta Corrente):
    total de lançamentos, créditos e débitos com soma e
    quantidade, e o saldo final do dia (sem filtro). */
@@ -13251,18 +13519,28 @@ return y.jsxs("div",{children:[
   exclTotal>0&&group("Ocultos","var(--dim)",exclSant,exclAcess,"— nenhum valor oculto neste lado"),
   !semCartoes&&i.length===0&&exclTotal===0&&y.jsx("p",{className:"mt-1.5 text-sm text-[var(--dim)]",children:"Nenhum lançamento neste dia."})
 ]})}
-function hG({cents:e}){if(e===0)return y.jsx("span",{className:"text-[var(--dim)]",children:"—"});return y.jsx("span",{className:`tabular-nums ${e<0?"text-[var(--faltante)]":"text-[var(--ok)]"}`,children:ra(e)})}function Cne({cents:e}){if(e===0)return y.jsx("span",{className:"tabular-nums text-[var(--dim)]",children:"R$ 0,00"});return y.jsx("strong",{className:"tabular-nums",style:{color:e<0?"var(--faltante)":"var(--excedente)"},children:zt(e)})}function t7e({day:e,reconciliationId:t,isFirst:a,initial:n,showHead:r}){return y.jsx("tr",{className:"border-t border-[var(--border)]",children:y.jsx("td",{colSpan:4,className:"px-4 py-3",children:y.jsx(vne,{day:e,reconciliationId:t,isFirst:a,initial:n,showHead:r})})})}function X2({reconciliationId:e,side:t,date:a,value:n,isAnchor:r,alignRight:s=!1,idSuffix:g="",entryId:q=null,entryLabel:j="",travado:travado=!1,resumoEdicao}){
+function hG({cents:e}){if(e===0)return y.jsx("span",{className:"text-[var(--dim)]",children:"—"});return y.jsx("span",{className:`tabular-nums ${e<0?"text-[var(--faltante)]":"text-[var(--ok)]"}`,children:ra(e)})}function Cne({cents:e}){if(e===0)return y.jsx("span",{className:"tabular-nums text-[var(--dim)]",children:"R$ 0,00"});return y.jsx("strong",{className:"tabular-nums",style:{color:e<0?"var(--faltante)":"var(--excedente)"},children:zt(e)})}function t7e({day:e,reconciliationId:t,isFirst:a,initial:n,showHead:r}){return y.jsx("tr",{className:"border-t border-[var(--border)]",children:y.jsx("td",{colSpan:4,className:"px-4 py-3",children:y.jsx(vne,{day:e,reconciliationId:t,isFirst:a,initial:n,showHead:r})})})}function X2({reconciliationId:e,side:t,date:a,value:n,isAnchor:r,alignRight:s=!1,idSuffix:g="",entryId:q=null,entryLabel:j="",travado:travado=!1,resumoEdicao,herdado:herdado=!1,anoHerdado:anoHerdado=null,valorHerdado:valorHerdado=null}){
   let i=ps();
   let p=nn({mutationFn:(w)=>an.setBalanceAnchor({reconciliationId:e,side:t,date:a,entryId:q,amountCents:w}),
             onSuccess:()=>i(e)});
   let m=a===""?`saldo anterior ${Cn[t]}`
         :q!==null?`saldo ${Cn[t]} após ${j||"o lançamento"} de ${vt(a)}`
         :`saldo ${Cn[t]} de ${vt(a)}`;
+  /* v400: saldo inicial herdado não é ajuste manual (sem
+     asterisco) e diz de onde veio; manual diz que apagar
+     volta ao herdado. */
+  let inicial=a===""&&q===null;
+  let notaInicial=!inicial?""
+    :herdado?` (herdado do saldo final de ${anoHerdado}; editar vira manual)`
+    :r?(valorHerdado!==null
+      ?` (manual; apague o valor para voltar ao herdado de ${anoHerdado})`
+      :" (manual; apague o valor para voltar a R$ 0,00)")
+    :"";
   return y.jsx(campoInline,{
     travado:travado,
     texto:pr(n),
     exibicao:valorAlinhado(n,r),
-    rotulo:`Alterar ${m}, hoje ${zt(n)}${r?" (ajustado por você; apague o valor para remover o ajuste)":""}`,
+    rotulo:`Alterar ${m}, hoje ${zt(n)}${inicial?notaInicial:(r?" (ajustado por você; apague o valor para remover o ajuste)":"")}`,
     classe:"inline-num"+(n<0?" text-[var(--faltante)]":""),
     classeInput:"inline-saldo-input",inputMode:"decimal",selecionarTudo:!0,
     /* v265: editar o saldo inicial abre a mesma janelinha
@@ -13271,20 +13549,40 @@ function hG({cents:e}){if(e===0)return y.jsx("span",{className:"text-[var(--dim)
     resumoEdicao:resumoEdicao||((valor)=>{
       let rotulo=a===""?"Saldo inicial":"Saldo";
       if(valor.trim()===""){
+        if(inicial&&herdado)
+          return {bloquear:!0,titulo:"Saldo herdado",
+            aviso:`Herdado do saldo final de ${anoHerdado}. Para mudar, digite o valor; apagar não desliga a herança.`,
+            linhas:[[rotulo,zt(n)+" herdado",
+              zt(n)+" herdado"]]};
         if(!r)return null;
+        if(inicial)
+          return [[rotulo,zt(n)+" manual",
+            valorHerdado!==null
+              ?zt(valorHerdado)+" herdado de "+anoHerdado
+              :"R$ 0,00"]];
         return [[rotulo,zt(n),"sem ajuste"]];
       }
       let novo=Kl(valor);
-      if(novo===null||novo===n)return null;
+      if(novo===null)return null;
+      if(novo===n&&!(inicial&&herdado))return null;
+      if(inicial)
+        return [[rotulo,
+          zt(n)+(herdado?" herdado":r?" manual":""),
+          zt(novo)+" manual"]];
       return [[rotulo,zt(n),zt(novo)]];
     }),
     aoSalvar:(valor)=>{
-      /* Apagar o valor remove o ajuste manual (volta ao calculado). */
+      /* Apagar o valor remove o ajuste manual (volta ao
+         calculado; no saldo inicial, volta ao herdado).
+         Herdado apagado continua herdado. */
       if(valor.trim()===""){if(r)p.mutate(null);return!0}
       let novo=Kl(valor);
       if(novo===null)return!1;
-      /* Sem mudança, não cria ajuste manual à toa. */
-      if(novo!==n)p.mutate(novo);
+      /* Sem mudança, não cria ajuste manual à toa — salvo
+         editar o herdado pelo mesmo valor, que é ele
+         assumindo o saldo: vira manual e a herança para
+         de mexer ali. */
+      if(novo!==n||(inicial&&herdado))p.mutate(novo);
       return!0;
     }});
 }
@@ -13579,7 +13877,8 @@ function acessInvestimento({reconciliationId:e,entries:a,anchors:anch=[],daysSan
             children: "Saldo inicial" }),
           y.jsx("div", { className: "st-val", children: y.jsx(X2,
             { reconciliationId: e, side: "acess-investimento-inv", date: "",
-              value: bal.initial ?? 0, isAnchor: bal.initial !== null }) })] }),
+              value: bal.initial ?? 0,
+              ...infoSaldoInicial(e, "acess-investimento-inv") }) })] }),
         y.jsxs("div", { className: "st-cell", children: [
           y.jsx("p", { className: "st-label", children: "Saldo final" + (bal.days.length ? " em " + D3(bal.days[bal.days.length-1].date) : "") }),
           y.jsx("p", { className: "st-val" + (bal.final < 0 ? " st-neg" : ""),
