@@ -5948,7 +5948,19 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      perder nada nem abrir janela na conta nova; em outra
      conta o + abre aba nova lá, e voltando à origem o +
      reabre as abas de lá onde pararam. */
-  var APOLLIS_VERSAO = "v393-2026-12-29";
+  /* v394 (correção dele, com prints do celular, valendo
+     para qualquer largura/dispositivo, sem ajuste isolado):
+     o nome da aba vazava para fora dela e encostava/
+     sobrepunha o × e o + ao lado — agora o nome é cortado
+     dentro da aba, com reticências, o × fica dentro da aba
+     e o + ao lado, sem sobrepor, na faixa rolável. E o
+     selinho do +/− contava as abas de todas as contas:
+     agora conta só as abas abertas na conta/lado/área
+     atual onde ele está na hora; em outra conta sem abas
+     ali, sem número. As abas das outras contas continuam
+     existindo escondidas/preservadas e voltam ao retornar,
+     só não contam no selinho da conta atual. */
+  var APOLLIS_VERSAO = "v394-2026-12-29";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -20193,16 +20205,17 @@ var ConciliacaoExcel = (function () {
     return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" +
       d.getFullYear();
   }
-  /* Selinho do +: total de abas abertas, em todas as
-     contas/lados, igual número de mensagens no ícone de
-     aplicativo. Estando em outra conta, o + abre aba nova
-     na conta atual; as da origem continuam escondidas e
-     preservadas, e voltando para lá o + reabre onde
-     pararam. */
-  function totalAbasAbertas() {
-    var total = 0;
-    tabSets.forEach(function (set) { total += set.tabs.length; });
-    return total;
+  /* Selinho do +/− (v394): conta só as abas abertas na
+     conta/lado/área atual onde ele está na hora, igual
+     número de mensagens no ícone de aplicativo; em outra
+     conta sem abas ali, sem número. As abas das outras
+     contas continuam existindo escondidas/preservadas e
+     voltam ao retornar, só não contam no selinho da conta
+     atual. Estando em outra conta, o + abre aba nova na
+     conta atual. */
+  function abasAbertasAqui(areaKey) {
+    var set = setAtual(areaKey);
+    return set ? set.tabs.length : 0;
   }
 
   function contaDaSecao(section) {
@@ -20425,7 +20438,7 @@ var ConciliacaoExcel = (function () {
         : "Nova aba " + areaByKey(areaKey).title);
     if (btn.getAttribute("aria-label") !== rotulo)
       btn.setAttribute("aria-label", rotulo);
-    var escondidas = totalAbasAbertas();
+    var escondidas = abasAbertasAqui(areaKey);
     var selo = btn.querySelector(".feed-badge");
     if (escondidas > 0) {
       if (!selo) {
@@ -27322,8 +27335,9 @@ body main :is(section[aria-label="Área SANTANDER"],
 /* v393 (pedido dele): abas de alimentação no lugar do menu
    Alimentar. O botão do topo é só o círculo cheio com + ou
    − dentro, na cor do lado, sem a palavra e sem círculo
-   vazado; o selinho no canto conta o total de abas abertas,
-   igual número de mensagens no ícone de aplicativo. A faixa
+   vazado; o selinho no canto conta só as abas abertas na
+   conta/lado/área atual (v394), igual número de mensagens
+   no ícone de aplicativo. A faixa
    de abas é fina, numa linha só rolando para o lado, com o
    + ao lado da última aba; a aba nova mostra as 3 opções
    (Enviar arquivo, Colar da planilha, Lançamento manual). */
@@ -27375,9 +27389,12 @@ div[data-acess-investimento="true"]>div:first-child{
   align-items:flex-end!important;overflow-x:auto!important;
   overflow-y:hidden!important;scrollbar-width:thin!important;
   border-bottom:1px solid var(--feed-accent,var(--accent))!important;
-  padding:0 2px!important;max-width:100%!important}
+  padding:0 2px!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important}
 .feed-tab{display:inline-flex!important;align-items:center!important;
-  flex:none!important;max-width:min(44vw,190px)!important;
+  flex:none!important;min-width:0!important;
+  max-width:min(44vw,190px)!important;box-sizing:border-box!important;
+  overflow:hidden!important;
   border:1px solid var(--feed-accent,var(--accent))!important;
   border-bottom:none!important;border-radius:8px 8px 0 0!important;
   padding:3px 3px 3px 9px!important;
@@ -27389,7 +27406,9 @@ div[data-acess-investimento="true"]>div:first-child{
   color:var(--faltante)!important}
 .feed-tab-erro.feed-tab-ativa{background:var(--faltante)!important;
   color:#fff!important}
-.feed-tab-btn{flex:none!important;width:auto!important;border:none!important;background:none!important;
+.feed-tab-btn{flex:1 1 auto!important;width:auto!important;max-width:100%!important;
+  box-sizing:border-box!important;text-align:left!important;
+  border:none!important;background:none!important;
   color:inherit!important;padding:0!important;margin:0!important;
   font-size:11.5px!important;line-height:1.35!important;
   min-width:0!important;min-height:0!important;height:auto!important;
@@ -27397,7 +27416,8 @@ div[data-acess-investimento="true"]>div:first-child{
   white-space:nowrap!important;overflow:hidden!important;
   text-overflow:ellipsis!important}
 .feed-tab-ativa .feed-tab-btn{font-weight:700!important}
-.feed-tab-x{flex:none!important;border:none!important;
+.feed-tab-x{flex:none!important;width:auto!important;box-sizing:border-box!important;
+  border:none!important;
   background:none!important;color:inherit!important;
   padding:0 3px!important;margin:0!important;
   font-size:12px!important;font-weight:700!important;
