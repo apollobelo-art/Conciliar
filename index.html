@@ -2184,7 +2184,7 @@ main header{padding-left:44px}main header .rec-top-name{min-width:0}.inline-obs{
    colar da planilha) saem da tela e ficam num menu pequeno no canto
    superior direito do resumo de cada área (Santander, ACESS e
    Investimento). Ao escolher, abre só aquela área, fechável no ×. */
-.feed-h2{flex-wrap:wrap}.feed-wrap{position:relative;margin-left:auto;flex-shrink:0}.feed-btn{display:inline-flex;align-items:center;gap:6px;min-height:0;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 11px 5px 6px;font-size:13px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 1px 2px color-mix(in srgb,var(--sombra,#000) 7%,transparent);transition:border-color .15s ease,background .15s ease}.feed-btn:hover{border-color:var(--feed-accent,var(--accent))}.feed-btn:focus-visible{outline:2px solid var(--feed-accent,var(--accent));outline-offset:2px}.feed-btn .feed-plus{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:999px;background:var(--feed-accent,var(--accent));color:var(--color-white,#fff)}.feed-btn .feed-chev{color:var(--dim);transition:transform .15s ease}.feed-btn[aria-expanded="true"] .feed-chev{transform:rotate(180deg)}.feed-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:274px;max-width:1100.8px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 18px 44px color-mix(in srgb,var(--sombra,#000) 24%,transparent);padding:6px;transform-origin:top right;animation:feed-menu-in .14s ease}@keyframes feed-menu-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}.feed-menu-title{padding:8px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}.feed-item{display:flex;align-items:center;gap:10px;width:100%;min-height:0;text-align:left;border:none;background:none;border-radius:11px;padding:9px 10px;cursor:pointer;color:var(--text)}.feed-item:hover{background:var(--surface-alt)}.feed-item:focus-visible{outline:2px solid var(--feed-accent,var(--accent));outline-offset:-2px}.feed-item .feed-ico{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex-shrink:0;border-radius:10px;background:var(--feed-soft,var(--surface-alt));color:var(--feed-accent,var(--accent))}.feed-item .feed-txt{flex:1;min-width:0}.feed-item .feed-name{display:block;font-size:13.5px;font-weight:700;line-height:1.25}.feed-item .feed-sub{display:block;font-size:11.5px;font-weight:400;color:var(--dim);line-height:1.3;margin-top:1px}.feed-item .feed-check{color:var(--feed-accent,var(--accent));flex-shrink:0}.feed-card{position:relative;scroll-margin-top:14px}.feed-card.feed-open{grid-column:1/-1;animation:feed-in .18s ease}
+.feed-h2{flex-wrap:wrap}.feed-wrap{position:relative;margin-left:auto;flex-shrink:0}.feed-btn{display:inline-flex;align-items:center;gap:6px;min-height:0;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 11px 5px 6px;font-size:13px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 1px 2px color-mix(in srgb,var(--sombra,#000) 7%,transparent);transition:border-color .15s ease,background .15s ease}.feed-btn:hover{border-color:var(--feed-accent,var(--accent))}.feed-btn:focus-visible{outline:2px solid var(--feed-accent,var(--accent));outline-offset:2px}.feed-btn .feed-plus{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:999px;background:var(--feed-accent,var(--accent));color:var(--color-white,#fff)}.feed-card{position:relative;scroll-margin-top:14px}.feed-card.feed-open{grid-column:1/-1;animation:feed-in .18s ease}
 /* Investimento sem sub-aba de alimentar: o painel aberto pelo menu
    ＋ Alimentar fica acima do extrato/conciliação, com respiro embaixo. */
 section[aria-label="Área CONTAMAX"] .feed-card.feed-open{margin-bottom:16px}.feed-close{position:absolute;top:10px;right:10px;z-index:5;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;min-height:0;border:1px solid var(--border);background:var(--surface);color:var(--dim);border-radius:999px;cursor:pointer;padding:0}.feed-close:hover{color:var(--text);background:var(--surface-alt)}
@@ -2194,7 +2194,7 @@ section[aria-label="Área CONTAMAX"] .feed-card.feed-open{margin-bottom:16px}.fe
    depois de escolher o arquivo, já na prévia (ou no erro), sem o
    texto explicativo e sem a área de arrastar. Enquanto o seletor
    está aberto o cartão não existe na tela. */
-@media (prefers-reduced-motion:reduce){.feed-menu,.feed-card.feed-open{animation:none}.feed-btn .feed-chev,.feed-btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.feed-card.feed-open{animation:none}.feed-btn{transition:none}}
 </style>
 <style>
 /* Áreas com colunas/tabelas (SANTANDER, ACESS e CONCILIAÇÃO, na Conta
@@ -5934,7 +5934,21 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      desmarca só os duplicados/repetidos identificados e
      mantém os novos marcados. Duplicado continua identificado
      e marcado por padrão até ele desmarcar. */
-  var APOLLIS_VERSAO = "v392-2026-12-29";
+  /* v393 (pedido dele): o menu Alimentar saiu de vez; no
+     lugar só o círculo cheio com + (sem a palavra), que abre
+     aba nova com Enviar arquivo, Colar da planilha e
+     Lançamento manual, quantas abas ele quiser misturando,
+     cada uma com a edição própria. Com abas abertas o
+     círculo vira −: esconde as abas se alguma tiver
+     prévia/edição, fecha de vez se nenhuma tiver. O aviso
+     de fila pausada saiu; o selinho no canto do + conta o
+     total de abas abertas, igual notificação de aplicativo.
+     Vários arquivos viram uma aba para cada um. Trocar de
+     conta ou de aba interna esconde as abas sozinho, sem
+     perder nada nem abrir janela na conta nova; em outra
+     conta o + abre aba nova lá, e voltando à origem o +
+     reabre as abas de lá onde pararam. */
+  var APOLLIS_VERSAO = "v393-2026-12-29";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -20021,19 +20035,28 @@ var ConciliacaoExcel = (function () {
 </script>
   
 <script>
-/* Menu de alimentação (Santander, ACESS e Investimento): os cartões
-   "Enviar arquivo", "Adicionar lançamento" e "Colar da planilha" não
-   aparecem mais de cara. Ficam num menu pequeno no canto superior
-   direito do resumo da área; ao escolher uma opção, abre só aquele
-   cartão (com todas as funções de hoje), fechável no × ou escolhendo
-   a mesma opção de novo. São quatro menus: Santander e ACESS da
-   Conta Corrente, Santander da ContaMax (extrato) e ACESS da
-   ContaMax (v199, na caixa azul, extrato próprio só de
-   aplicação/resgate ContaMax). Na ContaMax, cada sub-aba mostra só o
-   seu menu e os seus cartões: SANTANDER o do extrato, ACESS o da
-   caixa azul, CONCILIAÇÃO nenhum.
-   v360: menu e cartão fechados não existem na tela; só
-   nascem quando ele abre e saem de vez quando fecha. */
+/* Abas de alimentação (v393, pedido dele): o menu Alimentar
+   saiu de vez. No lugar fica só o círculo cheio com + (sem a
+   palavra). Apertar o + abre uma aba nova com as 3 opções
+   (Enviar arquivo, Colar da planilha, Lançamento manual);
+   ao lado da última aba fica outro + para abrir mais abas,
+   quantas ele quiser, misturando arquivo em análise, colar
+   e manual, várias da mesma coisa, cada aba com a edição
+   própria guardada ao transitar. Com as abas abertas o
+   círculo vira −: apertar o − esconde as abas se alguma
+   tiver prévia/edição, sem perder nada, e o + volta com o
+   selinho do número de abas abertas no canto, igual ao
+   número de mensagens no ícone de aplicativo (nunca entre
+   parênteses); se nenhuma aba tiver prévia, o − fecha de
+   vez. O aviso de fila pausada saiu de vez: vários arquivos
+   escolhidos de uma vez viram uma aba para cada arquivo.
+   Trocar de conta ou de aba interna (Santander/ACESS/
+   Conciliação, Conta Corrente/ContaMax) esconde as abas
+   sozinho, sem perder nada e sem abrir janela na conta
+   nova: cada aba fica amarrada à conta/lado/área onde
+   nasceu e só importa lá. Abrir o + de novo nunca faz a
+   prévia sumir sem meio visível de voltar: as abas ficam
+   na faixa, clicáveis. */
 (function () {
   "use strict";
 
@@ -20041,56 +20064,147 @@ var ConciliacaoExcel = (function () {
     upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
     plus: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>',
     clip: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
-    chev: '<polyline points="6 9 12 15 18 9"/>',
-    check: '<polyline points="20 6 9 17 4 12"/>',
     x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
-    plusSmall: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'
+    plusSmall: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    minusSmall: '<line x1="5" y1="12" x2="19" y2="12"/>'
   };
   function icon(name, size, width) {
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (width || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + "</svg>";
   }
 
   var AREAS = [
-    { key: "santander", re: /^SANTANDER/, title: "Alimentar Santander", accent: "var(--santander)", soft: "var(--santander-soft)" },
-    { key: "acess", re: /^ACESS/, title: "Alimentar ACESS", accent: "var(--acess)", soft: "var(--acess-soft)" },
-    { key: "invest", re: /^CONTAMAX/, title: "Alimentar Santander", accent: "var(--comp)", soft: "var(--comp-soft)" }
+    { key: "santander", re: /^SANTANDER/, title: "Santander", accent: "var(--santander)", soft: "var(--santander-soft)", side: "santander", soCM: false },
+    { key: "acess", re: /^ACESS/, title: "ACESS", accent: "var(--acess)", soft: "var(--acess-soft)", side: "acess", soCM: false },
+    { key: "invest", re: /^CONTAMAX/, title: "Santander ContaMax", accent: "var(--comp)", soft: "var(--comp-soft)", side: null, soCM: false }
   ];
-  /* ACESS da ContaMax (v199): quarto menu, dentro da seção do
-     Investimento, na caixa azul. Fica fora de AREAS porque a seção
-     dele é a mesma do extrato (h2 INVESTIMENTO); quem monta e
-     mostra/esconde é o trecho do Investimento no ensure(). */
-  var ACESS_INVEST_AREA = { key: "acessInvest", title: "Alimentar ACESS",
-    accent: "var(--acess)", soft: "var(--acess-soft)" };
+  /* ACESS da ContaMax (v199): quarta área, dentro da seção do
+     Investimento, na caixa azul. */
+  var ACESS_INVEST_AREA = { key: "acessInvest", title: "ACESS ContaMax",
+    accent: "var(--acess)", soft: "var(--acess-soft)",
+    side: "acess-contamax", soCM: true };
   var OPTIONS = [
-    { key: "arquivo", re: /^Enviar arquivo/, name: "Enviar arquivo", sub: "Escolher ou arrastar o arquivo", subInvest: "PDF ou Excel do extrato ContaMax", icon: "upload" },
-    { key: "manual", re: /^(Adicionar lançamento|Lançar um dia manualmente|Lançamento manual)/, name: "Lançamento manual", nameInvest: "Lançamento manual", sub: "Data, histórico e valor", subInvest: "Preencher os valores do dia", icon: "plus" },
-    { key: "colar", re: /^Colar da planilha/, name: "Colar da planilha", sub: "Copiar e colar do Excel", icon: "clip" }
+    { key: "arquivo", re: /^Enviar arquivo/, name: "Enviar arquivo", icon: "upload" },
+    { key: "manual", re: /^(Adicionar lançamento|Lançar um dia manualmente|Lançamento manual)/, name: "Lançamento manual", icon: "plus" },
+    { key: "colar", re: /^Colar da planilha/, name: "Colar da planilha", icon: "clip" }
   ];
+  function areaByKey(areaKey) {
+    if (areaKey === "acessInvest") return ACESS_INVEST_AREA;
+    for (var i = 0; i < AREAS.length; i++)
+      if (AREAS[i].key === areaKey) return AREAS[i];
+    return AREAS[0];
+  }
+  function optionOf(key) {
+    for (var i = 0; i < OPTIONS.length; i++)
+      if (OPTIONS[i].key === key) return OPTIONS[i];
+    return null;
+  }
+  function chaveDaArea(areaKey, conta) {
+    if (areaKey === "invest") return "investimento:" + conta;
+    var a = areaByKey(areaKey);
+    return "lancamentos:" + a.side + ":" +
+      (a.soCM ? "contamax" : "conta-corrente") + ":" + conta;
+  }
+  function parseChave(chave) {
+    if (!chave) return null;
+    if (chave.indexOf("investimento:") === 0)
+      return { area: "invest", conta: chave.slice(13) };
+    if (chave.indexOf("lancamentos:") === 0) {
+      var partes = chave.slice(12).split(":");
+      var conta = partes.pop(), tipo = partes.pop();
+      var side = partes.join(":");
+      var area = side === "santander" ? "santander"
+        : tipo === "contamax" ? "acessInvest" : "acess";
+      return { area: area, conta: conta };
+    }
+    return null;
+  }
 
-  /* Opção aberta em cada área (null = nenhuma, só extrato e resumo). */
+  /* Cartão mostrado em cada área (derivado da aba ativa). */
   var state = { santander: null, acess: null, invest: null, acessInvest: null };
-  var openMenu = null;
-  /* Celular: área aguardando a escolha no seletor de arquivos. */
   var pendingArquivo = { santander: false, acess: false, invest: false, acessInvest: false };
-  /* Arquivo já escolhido nesta área (v198): o cartão mostra só a
-     prévia (ou o erro, ou "Lendo arquivo…"), sem a janela
-     intermediária (título, texto enorme e área de arrastar)
-     atrás do explorador nem depois dele. Ao importar (ou
-     cancelar a prévia), o painel fecha sozinho e fica só a
-     mensagem de sucesso. Vale para Santander e ACESS da Conta
-     Corrente, Santander da ContaMax e ACESS da ContaMax. */
   var arquivoPrevia = { santander: false, acess: false, invest: false, acessInvest: false };
   var arquivoEscolhidoEm = { santander: 0, acess: 0, invest: 0, acessInvest: 0 };
-  /* Lançamento manual da ContaMax enviado e aguardando salvar:
-     ao salvar, o painel fecha em vez de voltar para a janela
-     intermediária ("Adicionar dia do investimento"). */
   var pendingManualSave = false;
-  /* v390 (pedido dele): o painel aberto do Alimentar é de cada
-     conta. Trocar de conta nunca abre janela na conta nova:
-     o que estava aberto fica guardado na conta de origem e
-     volta ao retornar para ela (a fila pausa com aviso). */
   var contaDaArea = {};
-  var estadoPorConta = {};
+  var areasVisiveis = {};
+
+  /* Conjuntos de abas por área+conta. */
+  var tabSets = new Map();
+  var seq = 0;
+  function getSet(areaKey, conta, criar) {
+    if (!conta) return null;
+    var chave = areaKey + "|" + conta;
+    var set = tabSets.get(chave);
+    if (!set && criar) {
+      set = { area: areaKey, conta: conta, tabs: [],
+        activeId: null, expanded: false, contadores: {} };
+      tabSets.set(chave, set);
+    }
+    return set || null;
+  }
+  function setAtual(areaKey) {
+    return getSet(areaKey, contaDaArea[areaKey], false);
+  }
+  function tabPorId(set, id) {
+    if (!set) return null;
+    for (var i = 0; i < set.tabs.length; i++)
+      if (set.tabs[i].id === id) return set.tabs[i];
+    return null;
+  }
+  function tabAtiva(set) {
+    return set ? tabPorId(set, set.activeId) : null;
+  }
+  function novaTab(set, kind) {
+    var tab = { id: ++seq, kind: kind || "nova",
+      label: "Nova aba", estado: "", file: null,
+      texto: "", avisos: [], sel: null, excluidos: [],
+      campos: null, tipo: "", lendoDesde: 0 };
+    set.tabs.push(tab);
+    return tab;
+  }
+  function rotuloNumerado(set, base) {
+    var n = (set.contadores[base] || 0) + 1;
+    set.contadores[base] = n;
+    return n > 1 ? base + " " + n : base;
+  }
+  function tabTemConteudo(tab) {
+    if (!tab) return false;
+    if (tab.kind === "arquivo")
+      return tab.estado === "pronto" || tab.estado === "lendo" ||
+        tab.estado === "erro" || tab.estado === "aguardando" ||
+        tab.estado === "previa";
+    if (tab.kind === "colar") return !!(tab.texto && tab.texto.trim());
+    if (tab.kind === "manual") {
+      if (tab.tipo && tab.tipo !== "credito") return true;
+      if (!tab.campos) return false;
+      return tab.campos.some(function (c) {
+        var v = (c.value || "").trim();
+        if (!v) return false;
+        if (/quantidade/.test(c.key)) return v !== "1";
+        if (/^\d{2}\/\d{2}\/\d{4}$/.test(v)) return v !== hojeTxt();
+        return true;
+      });
+    }
+    return false;
+  }
+  function hojeTxt() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" +
+      d.getFullYear();
+  }
+  /* Selinho do +: total de abas abertas, em todas as
+     contas/lados, igual número de mensagens no ícone de
+     aplicativo. Estando em outra conta, o + abre aba nova
+     na conta atual; as da origem continuam escondidas e
+     preservadas, e voltando para lá o + reabre onde
+     pararam. */
+  function totalAbasAbertas() {
+    var total = 0;
+    tabSets.forEach(function (set) { total += set.tabs.length; });
+    return total;
+  }
+
   function contaDaSecao(section) {
     var conta = "";
     section.querySelectorAll("div[data-fila-chave]").forEach(
@@ -20101,63 +20215,27 @@ var ConciliacaoExcel = (function () {
       });
     return conta;
   }
-  function guardarEstadoConta(areaKey, conta, opcao) {
-    var chave = areaKey + "|" + conta;
-    var guardado = estadoPorConta[chave] || {};
-    guardado.state = opcao;
-    if (opcao === "colar") {
-      guardado.pending = false;
-      guardado.previa = false;
-    }
-    estadoPorConta[chave] = guardado;
-  }
+  /* Trocar de conta esconde as abas da conta de origem e as
+     da conta nova nascem escondidas (selinho no +), sem
+     abrir janela nenhuma na conta nova. */
   function trocarContaSePreciso(section, areaKey) {
     var conta = contaDaSecao(section);
     if (!conta) return;
     var anterior = contaDaArea[areaKey];
     if (anterior === conta) return;
     if (anterior) {
-      estadoPorConta[areaKey + "|" + anterior] = {
-        state: state[areaKey],
-        pending: pendingArquivo[areaKey],
-        previa: arquivoPrevia[areaKey],
-        escolhidoEm: arquivoEscolhidoEm[areaKey]
-      };
+      var setAnt = getSet(areaKey, anterior, false);
+      if (setAnt && setAnt.expanded) {
+        snapshotTab(areaKey, setAnt, tabAtiva(setAnt));
+        setAnt.expanded = false;
+      }
     }
     contaDaArea[areaKey] = conta;
-    var guardado = estadoPorConta[areaKey + "|" + conta];
-    state[areaKey] = guardado ? guardado.state : null;
-    pendingArquivo[areaKey] = guardado ? !!guardado.pending : false;
-    arquivoPrevia[areaKey] = guardado ? !!guardado.previa : false;
-    arquivoEscolhidoEm[areaKey] =
-      guardado ? guardado.escolhidoEm || 0 : 0;
-    if (openMenu === areaKey) openMenu = null;
-  }
-
-  function optionOf(key) {
-    for (var i = 0; i < OPTIONS.length; i++)
-      if (OPTIONS[i].key === key) return OPTIONS[i];
-    return null;
-  }
-  function optionName(areaKey, o) {
-    return areaKey === "invest" && o.nameInvest ? o.nameInvest : o.name;
-  }
-  function optionSub(areaKey, o) {
-    /* Todas as áreas (Santander e ACESS da Conta Corrente,
-       Santander e ACESS da ContaMax), no celular e no computador:
-       enviar arquivo abre direto o seletor, sem área de
-       arrastar nem janela intermediária (v176). */
-    if (o.key === "arquivo")
-      return "Escolher o arquivo";
-    return areaKey === "invest" && o.subInvest
-      ? o.subInvest : o.sub;
+    var setNovo = getSet(areaKey, conta, false);
+    if (setNovo) setNovo.expanded = false;
   }
 
   function areaOf(section) {
-    /* v354: a caixa de totais CONTAMAX só nasce na sub-aba
-       SANTANDER. Nas outras, a seção continua sendo a área
-       invest (menu da caixa azul no ACESS, nenhum na
-       CONCILIAÇÃO), só sem o cabeçalho roxo escondido. */
     if (section.getAttribute("aria-label") === "Área CONTAMAX") {
       var h2cm = Array.prototype.find.call(
         section.querySelectorAll("h2"),
@@ -20172,10 +20250,6 @@ var ConciliacaoExcel = (function () {
     return null;
   }
   function sectionOf(areaKey) {
-    /* ACESS da ContaMax mora na seção do Investimento: com a
-       sub-aba ACESS aberta, é a seção que contém a caixa azul;
-       fora dela, cai na seção do Investimento (sem cartões do
-       ACESS montados, nada abre até voltar para a sub-aba). */
     if (areaKey === "acessInvest") {
       var caixa = document.querySelector(
         'main div[data-acess-investimento="true"]');
@@ -20189,10 +20263,6 @@ var ConciliacaoExcel = (function () {
     });
     return found;
   }
-  /* scope "extrato": só os cartões de fora da caixa azul do
-     ACESS/ContaMax (extrato Santander da ContaMax); scope
-     "acess": só os de dentro dela (ACESS da ContaMax); sem
-     scope: os primeiros da seção. */
   function cardsOf(section, scope) {
     var map = {};
     section.querySelectorAll("h3").forEach(function (h3) {
@@ -20207,26 +20277,19 @@ var ConciliacaoExcel = (function () {
     });
     return map;
   }
-  /* Cartões da área: no Investimento, os do extrato Santander da
-     ContaMax; no ACESS da ContaMax, os da caixa azul. */
   function currentCards(section, areaKey) {
     if (areaKey === "invest") return cardsOf(section, "extrato");
     if (areaKey === "acessInvest") return cardsOf(section, "acess");
     return cardsOf(section);
   }
 
-  /* v360 (ordem dele em 28/12: "pode fazer" a solução dos
-     escondidos que restaram): o que está fechado não existe
-     na tela. O menu do ＋ Alimentar só nasce quando ele
-     aperta e sai de vez quando fecha ou escolhe; de cada
-     área, só o cartão escolhido entra na tela, os outros
-     ficam fora dela (o que ele digitou, colou ou escolheu
-     continua guardado no cartão, como hoje, e volta igual
-     ao reabrir). O contêiner vazio dos cartões também sai,
-     sem espaçamento escondido. */
+  /* Só o cartão da aba ativa existe na tela (v360: nada
+     escondido atrás); os outros ficam fora dela, com a
+     edição guardada na aba. */
   var cardRegistry = { santander: {}, acess: {},
     invest: {}, acessInvest: {} };
   var wrapRegistry = {};
+  var tabsWrapRegistry = {};
   function cardsMap(areaKey) {
     var map = {};
     Object.keys(cardRegistry[areaKey]).forEach(function (key) {
@@ -20241,9 +20304,6 @@ var ConciliacaoExcel = (function () {
       var reg = cardRegistry[areaKey][key];
       if (!reg || reg.card !== card) {
         if (key === "arquivo" && !card.__previaObserver) {
-          /* A prévia/erro nasce dentro do cartão mesmo com a
-             janela intermediária fora da tela: observar só
-             este cartão para ela voltar/sair na hora certa. */
           card.__previaObserver = new MutationObserver(
             function () { scheduleFeed(); });
           card.__previaObserver.observe(card, {
@@ -20267,60 +20327,17 @@ var ConciliacaoExcel = (function () {
     });
     return cardsMap(areaKey);
   }
-  function buildMenu(area) {
-    var wrap = document.createElement("span");
-    wrap.className = "feed-wrap";
-    wrap.setAttribute("data-feed-area", area.key);
-    wrap.style.setProperty("--feed-accent", area.accent);
-    wrap.style.setProperty("--feed-soft", area.soft);
-    wrap.innerHTML =
-      '<button type="button" class="feed-btn" data-area="' + area.key + '" aria-haspopup="menu" aria-expanded="false" aria-label="' + area.title + '">' +
-      '<span class="feed-plus">' + icon("plusSmall", 13, 2.6) + "</span>Alimentar" +
-      '<span class="feed-chev">' + icon("chev", 14, 2.4) + "</span></button>" +
-      (area.key === "invest"
-        ? '<button type="button" class="ajuda-guia-btn" aria-label="Guia">?</button>'
-        : "");
-    var ajudaBtn = wrap.querySelector(".ajuda-guia-btn");
-    if (ajudaBtn) ajudaBtn.addEventListener("click", function (ev) {
-      ev.stopPropagation();
-      if (window.__apollisAjudaGuia)
-        window.__apollisAjudaGuia(ajudaBtn);
-    });
-    wrapRegistry[area.key] = wrap;
-    return wrap;
+  function ensureChain(reg) {
+    for (var ci = reg.chain.length - 1; ci >= 0; ci--) {
+      var elo = reg.chain[ci];
+      if (!elo.el.isConnected && elo.parent &&
+          elo.parent.isConnected) {
+        if (elo.next && elo.next.parentElement === elo.parent)
+          elo.parent.insertBefore(elo.el, elo.next);
+        else elo.parent.appendChild(elo.el);
+      }
+    }
   }
-  function buildFeedMenu(area) {
-    /* v204: menu curto, só o nome de cada opção. */
-    var menu = document.createElement("span");
-    menu.className = "feed-menu";
-    menu.setAttribute("role", "menu");
-    menu.setAttribute("aria-label", area.title);
-    menu.innerHTML = OPTIONS.map(function (o) {
-      var name = optionName(area.key, o);
-      return '<button type="button" class="feed-item' +
-        (state[area.key] === o.key ? " feed-active" : "") +
-        '" role="menuitem" data-area="' + area.key +
-        '" data-option="' + o.key + '">' +
-        '<span class="feed-ico">' + icon(o.icon, 17) + "</span>" +
-        '<span class="feed-txt"><span class="feed-name">' + name + "</span></span>" +
-        (state[area.key] === o.key
-          ? '<span class="feed-check">' + icon("check", 16, 2.5) + "</span>"
-          : "") + "</button>";
-    }).join("");
-    return menu;
-  }
-  function areaByKey(areaKey) {
-    if (areaKey === "acessInvest") return ACESS_INVEST_AREA;
-    for (var i = 0; i < AREAS.length; i++)
-      if (AREAS[i].key === areaKey) return AREAS[i];
-    return AREAS[0];
-  }
-
-  /* Só o cartão escolhido da área existe na tela
-     (visible=false: nenhum, ex.: Investimento fora da
-     sub-aba dele; a opção aberta continua guardada e volta
-     ao retornar). Enviar arquivo aguardando o seletor
-     também fica fora da tela até escolher o arquivo. */
   function toggleCards(section, areaKey, visible) {
     adoptCards(section, areaKey);
     Object.keys(cardRegistry[areaKey]).forEach(function (key) {
@@ -20331,15 +20348,7 @@ var ConciliacaoExcel = (function () {
       var open = state[areaKey] === key && visible &&
         !(key === "arquivo" && pendingArquivo[areaKey]);
       if (open) {
-        for (var ci = reg.chain.length - 1; ci >= 0; ci--) {
-          var elo = reg.chain[ci];
-          if (!elo.el.isConnected && elo.parent &&
-              elo.parent.isConnected) {
-            if (elo.next && elo.next.parentElement === elo.parent)
-              elo.parent.insertBefore(elo.el, elo.next);
-            else elo.parent.appendChild(elo.el);
-          }
-        }
+        ensureChain(reg);
         if (reg.parent && card.parentElement !== reg.parent) {
           if (reg.cardNext &&
               reg.cardNext.parentElement === reg.parent)
@@ -20347,15 +20356,6 @@ var ConciliacaoExcel = (function () {
           else reg.parent.appendChild(card);
         }
         card.classList.add("feed-open");
-        if (!card.querySelector(":scope > .feed-close")) {
-          var close = document.createElement("button");
-          close.type = "button";
-          close.className = "feed-close";
-          close.setAttribute("data-area", areaKey);
-          close.setAttribute("aria-label", "Fechar painel");
-          close.innerHTML = icon("x", 14, 2.4);
-          card.appendChild(close);
-        }
       } else {
         card.classList.remove("feed-open");
         if (card.isConnected) card.remove();
@@ -20363,9 +20363,6 @@ var ConciliacaoExcel = (function () {
             !reg.parent.children.length &&
             reg.parent !== section &&
             !reg.parent.hasAttribute("data-acess-investimento")) {
-          /* Contêiner que guarda o contêiner de outro cartão
-             (ContaMax) fica: sem ele o outro cartão não tem
-             onde voltar. */
           var guardaOutro = Object.keys(cardRegistry).some(
             function (area) {
               return Object.keys(cardRegistry[area]).some(
@@ -20384,47 +20381,938 @@ var ConciliacaoExcel = (function () {
     return cardsMap(areaKey);
   }
 
-  /* Sincroniza um menu ＋ Alimentar: o menu só existe
-     aberto; fechou, sai da tela de vez. */
+  /* Botão do topo: só o círculo cheio com + ou − dentro, na
+     cor do lado, sem a palavra; selinho com o número de
+     abas escondidas no canto, igual notificação. */
+  function buildMenu(area) {
+    var wrap = document.createElement("span");
+    wrap.className = "feed-wrap";
+    wrap.setAttribute("data-feed-area", area.key);
+    wrap.style.setProperty("--feed-accent", area.accent);
+    wrap.style.setProperty("--feed-soft", area.soft);
+    wrap.innerHTML =
+      '<button type="button" class="feed-btn" data-area="' + area.key +
+      '" aria-expanded="false" aria-label="Nova aba ' + area.title + '">' +
+      '<span class="feed-plus">' + icon("plusSmall", 15, 2.8) + "</span>" +
+      "</button>" +
+      (area.key === "invest"
+        ? '<button type="button" class="ajuda-guia-btn" aria-label="Guia">?</button>'
+        : "");
+    var ajudaBtn = wrap.querySelector(".ajuda-guia-btn");
+    if (ajudaBtn) ajudaBtn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (window.__apollisAjudaGuia)
+        window.__apollisAjudaGuia(ajudaBtn);
+    });
+    wrapRegistry[area.key] = wrap;
+    return wrap;
+  }
   function syncWrap(wrap, areaKey, visible) {
-    var isOpen = openMenu === areaKey && visible;
+    var set = setAtual(areaKey);
+    var aberto = !!(visible && set && set.expanded);
     var btn = wrap.querySelector(".feed-btn");
-    if (btn.getAttribute("aria-expanded") !== String(isOpen))
-      btn.setAttribute("aria-expanded", String(isOpen));
-    var menu = wrap.querySelector(":scope > .feed-menu");
-    if (isOpen && !menu) wrap.appendChild(buildFeedMenu(areaByKey(areaKey)));
-    if (!isOpen && menu) menu.remove();
-    if (isOpen) {
-      wrap.querySelectorAll(".feed-item").forEach(function (item) {
-        var ativa = state[areaKey] ===
-          item.getAttribute("data-option");
-        item.classList.toggle("feed-active", ativa);
-        /* v370: o certo só existe na opção ativa; nas outras
-           nem nasce, sem ficar transparente esperando. */
-        var certo = item.querySelector(".feed-check");
-        if (ativa && !certo) {
-          certo = document.createElement("span");
-          certo.className = "feed-check";
-          certo.innerHTML = icon("check", 16, 2.5);
-          item.appendChild(certo);
-        }
-        if (!ativa && certo) certo.remove();
-      });
+    var sinal = aberto ? "minusSmall" : "plusSmall";
+    if (btn.dataset.sinal !== sinal) {
+      btn.dataset.sinal = sinal;
+      btn.querySelector(".feed-plus").innerHTML = icon(sinal, 15, 2.8);
     }
+    if (btn.getAttribute("aria-expanded") !== String(aberto))
+      btn.setAttribute("aria-expanded", String(aberto));
+    var rotulo = aberto
+      ? "Esconder abas " + areaByKey(areaKey).title
+      : (set && set.tabs.length
+        ? "Mostrar abas " + areaByKey(areaKey).title
+        : "Nova aba " + areaByKey(areaKey).title);
+    if (btn.getAttribute("aria-label") !== rotulo)
+      btn.setAttribute("aria-label", rotulo);
+    var escondidas = totalAbasAbertas();
+    var selo = btn.querySelector(".feed-badge");
+    if (escondidas > 0) {
+      if (!selo) {
+        selo = document.createElement("span");
+        selo.className = "feed-badge";
+        selo.setAttribute("aria-hidden", "true");
+        btn.appendChild(selo);
+      }
+      var txt = String(escondidas);
+      if (selo.textContent !== txt) selo.textContent = txt;
+    } else if (selo) selo.remove();
     return btn;
   }
+  function syncAllWraps() {
+    Object.keys(wrapRegistry).forEach(function (areaKey) {
+      var wrap = wrapRegistry[areaKey];
+      if (wrap && wrap.isConnected)
+        syncWrap(wrap, areaKey, !!areasVisiveis[areaKey]);
+    });
+  }
 
-  /* Enviar arquivo (v198): com arquivo escolhido, o cartão é só a
-     prévia/erro; a janela intermediária (título, texto e área de
-     escolher) sai da tela enquanto a prévia está aberta e volta
-     quando ela acaba (v360: nada escondido atrás da prévia).
-     Importou ou cancelou a prévia, a prévia some e o botão de
-     escolher volta a ficar livre: fecha o painel na hora, sem a
-     janela intermediária voltar depois. A espera de 1,5s depois
-     de escolher evita fechar antes de a leitura começar (botão
-     ainda livre e prévia ainda não montada); durante a leitura o
-     botão fica travado e nada fecha. Vale para todas as áreas
-     que alimentam, inclusive o ACESS da ContaMax (v199). */
+  /* Faixa de abas + janela das 3 opções, logo acima do
+     cartão da aba ativa. */
+  function buildTabsWrap(area) {
+    var el = document.createElement("div");
+    el.className = "feed-tabs-wrap";
+    el.setAttribute("data-feed-area", area.key);
+    el.style.setProperty("--feed-accent", area.accent);
+    el.style.setProperty("--feed-soft", area.soft);
+    var strip = document.createElement("div");
+    strip.className = "feed-tabs";
+    strip.setAttribute("role", "tablist");
+    strip.setAttribute("aria-label", "Abas " + area.title);
+    el.appendChild(strip);
+    var chooser = document.createElement("div");
+    chooser.className = "feed-chooser";
+    chooser.innerHTML = OPTIONS.map(function (o) {
+      return '<button type="button" class="feed-choice" data-area="' +
+        area.key + '" data-option="' + o.key + '">' +
+        '<span class="feed-ico">' + icon(o.icon, 17) + "</span>" +
+        '<span class="feed-name">' + o.name + "</span></button>";
+    }).join("");
+    el.appendChild(chooser);
+    el.__chooser = chooser;
+    tabsWrapRegistry[area.key] = el;
+    return el;
+  }
+  function assinaturaTabs(set) {
+    if (!set) return "";
+    return set.activeId + "|" + set.tabs.map(function (t) {
+      return t.id + ":" + t.kind + ":" + t.estado + ":" + t.label;
+    }).join(",");
+  }
+  function syncTabsWrap(section, areaKey, visible) {
+    var set = setAtual(areaKey);
+    var el = tabsWrapRegistry[areaKey];
+    var mostrar = !!(visible && set && set.expanded && set.tabs.length);
+    if (!mostrar) {
+      if (el && el.isConnected) el.remove();
+      if (el) el.dataset.assinatura = "";
+      return;
+    }
+    if (!el) el = buildTabsWrap(areaByKey(areaKey));
+    var tab = tabAtiva(set);
+    var sig = assinaturaTabs(set);
+    if (el.dataset.assinatura !== sig) {
+      el.dataset.assinatura = sig;
+      var strip = el.querySelector(".feed-tabs");
+      strip.innerHTML = "";
+      set.tabs.forEach(function (t) {
+        var ativa = t.id === set.activeId;
+        var wrap = document.createElement("span");
+        wrap.className = "feed-tab" + (ativa ? " feed-tab-ativa" : "") +
+          (t.estado === "erro" ? " feed-tab-erro" : "");
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "feed-tab-btn";
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", String(ativa));
+        b.dataset.area = areaKey;
+        b.dataset.tab = t.id;
+        b.textContent = t.label +
+          (t.estado === "lendo" ? " · lendo…"
+            : t.estado === "erro" ? " · erro" : "");
+        var x = document.createElement("button");
+        x.type = "button";
+        x.className = "feed-tab-x";
+        x.textContent = "×";
+        x.dataset.area = areaKey;
+        x.dataset.tabX = t.id;
+        x.setAttribute("aria-label", "Fechar aba " + t.label);
+        wrap.appendChild(b);
+        wrap.appendChild(x);
+        strip.appendChild(wrap);
+      });
+      var mais = document.createElement("button");
+      mais.type = "button";
+      mais.className = "feed-tab-mais";
+      mais.dataset.area = areaKey;
+      mais.setAttribute("aria-label", "Nova aba");
+      mais.innerHTML = icon("plusSmall", 14, 2.6);
+      strip.appendChild(mais);
+      var ativaEl = strip.querySelector(".feed-tab-ativa");
+      if (ativaEl) {
+        strip.scrollLeft = Math.max(0,
+          ativaEl.offsetLeft - strip.clientWidth +
+          ativaEl.offsetWidth + 8);
+        if (ativaEl.offsetLeft < strip.scrollLeft)
+          strip.scrollLeft = Math.max(0, ativaEl.offsetLeft - 8);
+      }
+    }
+    var chooser = el.__chooser;
+    var querChooser = !tab || tab.kind === "nova";
+    if (querChooser && !chooser.isConnected) el.appendChild(chooser);
+    if (!querChooser && chooser.isConnected) chooser.remove();
+    /* Encosta a faixa logo acima do cartão da aba ativa
+       (na aba nova, acima de onde o cartão de arquivo mora). */
+    adoptCards(section, areaKey);
+    var alvoKey = !tab || tab.kind === "nova" ? "arquivo"
+      : tab.kind === "arquivo" && tab.estado === "pronto" ? "colar"
+      : tab.kind;
+    var reg = cardRegistry[areaKey][alvoKey] ||
+      cardRegistry[areaKey].arquivo ||
+      cardRegistry[areaKey].colar ||
+      cardRegistry[areaKey].manual;
+    if (!reg) return;
+    ensureChain(reg);
+    var parent = reg.card.isConnected
+      ? reg.card.parentElement : reg.parent;
+    if (!parent || !parent.isConnected) return;
+    if (el.parentElement !== parent ||
+        (reg.card.isConnected && el.nextSibling !== reg.card)) {
+      if (reg.card.isConnected) parent.insertBefore(el, reg.card);
+      else parent.appendChild(el);
+    }
+  }
+
+  /* Estado da aba ativa guardado ao transitar/esconder. */
+  var restaurandoManual = false;
+  function camposDoCartao(card) {
+    var campos = [];
+    if (!card) return campos;
+    card.querySelectorAll("input,select,textarea").forEach(
+      function (el, idx) {
+        if (el.type === "file" || el.type === "hidden") return;
+        campos.push({
+          key: el.id || el.name || (el.type + ":" + idx),
+          idx: idx, value: el.value,
+          checked: !!el.checked
+        });
+      });
+    return campos;
+  }
+  function tipoDoCartao(card) {
+    if (!card) return "";
+    var grupo = card.querySelector('[aria-label="Tipo do lançamento"]');
+    if (!grupo) return "";
+    var btns = grupo.querySelectorAll("button[aria-pressed]");
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute("aria-pressed") === "true")
+        return i === 0 ? "credito" : "debito";
+    }
+    return "";
+  }
+  function snapshotTab(areaKey, set, tab) {
+    if (!set || !tab) return;
+    var cards = cardsMap(areaKey);
+    if (tab.kind === "colar" ||
+        (tab.kind === "arquivo" && tab.estado === "pronto")) {
+      var ta = cards.colar && cards.colar.querySelector("textarea");
+      if (ta) tab.texto = ta.value;
+    } else if (tab.kind === "manual") {
+      if (cards.manual) {
+        tab.campos = camposDoCartao(cards.manual);
+        tab.tipo = tipoDoCartao(cards.manual);
+      }
+    }
+  }
+  function setValor(el, valor) {
+    var proto = el.tagName === "TEXTAREA"
+      ? window.HTMLTextAreaElement.prototype
+      : el.tagName === "SELECT"
+        ? window.HTMLSelectElement.prototype
+        : window.HTMLInputElement.prototype;
+    var desc = Object.getOwnPropertyDescriptor(proto, "value");
+    if (desc && desc.set) desc.set.call(el, valor);
+    else el.value = valor;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  function restaurarManual(areaKey, tab) {
+    var card = cardsMap(areaKey).manual;
+    if (!card) return;
+    restaurandoManual = true;
+    try {
+      var els = [];
+      card.querySelectorAll("input,select,textarea").forEach(
+        function (el) {
+          if (el.type !== "file" && el.type !== "hidden") els.push(el);
+        });
+      if (tab.campos) {
+        tab.campos.forEach(function (c) {
+          var el = null;
+          if (c.key && c.key.indexOf(":") < 0)
+            el = card.querySelector(
+              '[id="' + c.key.replace(/"/g, "") + '"]');
+          if (!el) el = els[c.idx];
+          if (!el) return;
+          if (el.type === "checkbox" || el.type === "radio") {
+            if (el.checked !== c.checked) el.click();
+          } else if (el.value !== c.value) setValor(el, c.value);
+        });
+      } else {
+        /* Aba manual nova: formulário limpo, data de hoje,
+           quantidade 1. */
+        els.forEach(function (el) {
+          if (el.type === "checkbox" || el.type === "radio") {
+            if (el.checked) el.click();
+            return;
+          }
+          var v = /quantidade/.test(el.id || "") ? "1"
+            : el.closest(".caixa-data") ? hojeTxt() : "";
+          if (el.value !== v) setValor(el, v);
+        });
+        tab.campos = camposDoCartao(card);
+      }
+      if (tab.tipo) {
+        var grupo = card.querySelector(
+          '[aria-label="Tipo do lançamento"]');
+        if (grupo) {
+          var btns = grupo.querySelectorAll("button[aria-pressed]");
+          var quer = tab.tipo === "credito" ? 0 : 1;
+          if (btns[quer] &&
+              btns[quer].getAttribute("aria-pressed") !== "true")
+            btns[quer].click();
+        }
+      } else tab.tipo = tipoDoCartao(card) || "credito";
+    } finally {
+      restaurandoManual = false;
+    }
+  }
+  function detalheColar(areaKey, set, tab) {
+    /* O id da conta pode ser número; o cartão compara com
+       ===, então volta no tipo original. */
+    var recId = /^\d+$/.test(set.conta)
+      ? Number(set.conta) : set.conta;
+    if (areaKey === "invest") {
+      return { area: "invest", recId: recId,
+        texto: tab.texto || "", avisos: tab.avisos || [],
+        nomeArquivo: tab.kind === "arquivo" ? tab.label : "",
+        restaurando: true };
+    }
+    var a = areaByKey(areaKey);
+    return { area: areaKey, side: a.side, recId: recId,
+      soCM: a.soCM, texto: tab.texto || "",
+      avisos: tab.avisos || [],
+      nomeArquivo: tab.kind === "arquivo" ? tab.label : "",
+      sel: tab.sel === undefined ? null : tab.sel,
+      excluidos: tab.excluidos || [], restaurando: true };
+  }
+
+  function syncStateFromTab(areaKey) {
+    var set = setAtual(areaKey);
+    var tab = set && set.expanded ? tabAtiva(set) : null;
+    if (!tab) {
+      state[areaKey] = null;
+      pendingArquivo[areaKey] = false;
+      arquivoPrevia[areaKey] = false;
+      return;
+    }
+    if (tab.kind === "nova") {
+      state[areaKey] = null;
+      pendingArquivo[areaKey] = false;
+      arquivoPrevia[areaKey] = false;
+    } else if (tab.kind === "arquivo") {
+      pendingArquivo[areaKey] = tab.estado === "escolhendo";
+      arquivoPrevia[areaKey] = tab.estado === "lendo" ||
+        tab.estado === "erro" || tab.estado === "previa";
+      state[areaKey] = tab.estado === "pronto" ? "colar" : "arquivo";
+    } else {
+      pendingArquivo[areaKey] = false;
+      arquivoPrevia[areaKey] = false;
+      state[areaKey] = tab.kind;
+    }
+  }
+
+  function reveal(areaKey) {
+    var attempt = function () {
+      var section = sectionOf(areaKey);
+      if (!section) return false;
+      ensure();
+      var el = tabsWrapRegistry[areaKey];
+      var alvo = el && el.isConnected ? el : null;
+      if (!alvo) return false;
+      var rect = alvo.getBoundingClientRect();
+      if (rect.top < 0 || rect.top > window.innerHeight - 140) {
+        var reduce = window.matchMedia(
+          "(prefers-reduced-motion: reduce)").matches;
+        alvo.scrollIntoView({ behavior: reduce ? "auto" : "smooth",
+          block: "start" });
+      }
+      return true;
+    };
+    if (!attempt()) setTimeout(attempt, 90);
+  }
+
+  function ativarTab(areaKey, set, tab, opts) {
+    opts = opts || {};
+    var anterior = tabAtiva(set);
+    if (anterior && anterior.id !== tab.id)
+      snapshotTab(areaKey, set, anterior);
+    set.activeId = tab.id;
+    set.expanded = true;
+    syncStateFromTab(areaKey);
+    ensure();
+    if (tab.kind === "colar" ||
+        (tab.kind === "arquivo" && tab.estado === "pronto")) {
+      window.dispatchEvent(new CustomEvent("apollis-abrir-colar",
+        { detail: detalheColar(areaKey, set, tab) }));
+    } else if (tab.kind === "manual") {
+      if (areaKey === "invest") openManualForm(areaKey);
+      setTimeout(function () {
+        if (areaKey === "invest") openManualForm(areaKey);
+        restaurarManual(areaKey, tab);
+        ensure();
+      }, 30);
+    } else if (tab.kind === "arquivo" &&
+        tab.estado === "aguardando" && tab.file) {
+      entregarArquivo(areaKey, set, tab);
+    }
+    if (opts.reveal) reveal(areaKey);
+    if (opts.focus) {
+      setTimeout(function () {
+        if (!window.matchMedia(
+            "(hover: hover) and (pointer: fine)").matches) return;
+        var cards = cardsMap(areaKey);
+        var card = cards[state[areaKey]];
+        if (!card || !card.isConnected) return;
+        var field = tab.kind === "colar" ||
+            (tab.kind === "arquivo" && tab.estado === "pronto")
+          ? card.querySelector("textarea")
+          : tab.kind === "manual"
+            ? card.querySelector(
+              'input:not([type="date"]):not([type="file"]):not([type="hidden"])')
+            : null;
+        if (field) field.focus({ preventScroll: true });
+      }, 280);
+    }
+  }
+  function fecharTab(areaKey, set, tab) {
+    var idx = set.tabs.indexOf(tab);
+    if (idx < 0) return;
+    var eraAtiva = set.activeId === tab.id;
+    set.tabs.splice(idx, 1);
+    if (!set.tabs.length) {
+      set.activeId = null;
+      set.expanded = false;
+      syncStateFromTab(areaKey);
+      ensure();
+      return;
+    }
+    if (eraAtiva) {
+      var proxima = set.tabs[Math.min(idx, set.tabs.length - 1)];
+      ativarTab(areaKey, set, proxima, {});
+    } else ensure();
+  }
+  function abrirNovaAba(areaKey) {
+    var conta = contaDaArea[areaKey];
+    if (!conta) return;
+    var set = getSet(areaKey, conta, true);
+    var existente = null;
+    set.tabs.forEach(function (t) {
+      if (t.kind === "nova") existente = t;
+    });
+    var tab = existente || novaTab(set, "nova");
+    ativarTab(areaKey, set, tab, { reveal: true });
+  }
+  /* Círculo do topo: + abre/mostra as abas; − esconde se
+     alguma tiver prévia/edição, senão fecha de vez. */
+  function apertarCirculo(areaKey) {
+    var conta = contaDaArea[areaKey];
+    if (!conta) return;
+    var set = getSet(areaKey, conta, true);
+    if (set.expanded) {
+      snapshotTab(areaKey, set, tabAtiva(set));
+      if (set.tabs.some(tabTemConteudo)) {
+        set.expanded = false;
+      } else {
+        set.tabs = [];
+        set.activeId = null;
+        set.expanded = false;
+        set.contadores = {};
+      }
+      syncStateFromTab(areaKey);
+      ensure();
+      return;
+    }
+    if (set.tabs.length) {
+      var tab = tabAtiva(set) || set.tabs[set.tabs.length - 1];
+      ativarTab(areaKey, set, tab, { reveal: true });
+    } else abrirNovaAba(areaKey);
+  }
+
+  /* Enviar arquivo: o seletor abre direto; vários arquivos
+     viram uma aba para cada um. */
+  function arquivoCard(areaKey) {
+    var section = sectionOf(areaKey);
+    if (section) adoptCards(section, areaKey);
+    return cardsMap(areaKey).arquivo || null;
+  }
+  function registroArquivo(areaKey, set) {
+    var chave = chaveDaArea(areaKey, set.conta);
+    return window.__apollisArquivo &&
+      window.__apollisArquivo[chave];
+  }
+  function entregarArquivo(areaKey, set, tab) {
+    var registro = registroArquivo(areaKey, set);
+    tab.estado = "lendo";
+    tab.lendoDesde = Date.now();
+    arquivoEscolhidoEm[areaKey] = Date.now();
+    syncStateFromTab(areaKey);
+    ensure();
+    if (!registro || !tab.file) {
+      tab.estado = "erro";
+      syncStateFromTab(areaKey);
+      ensure();
+      return;
+    }
+    registro.receber(tab.file);
+    setTimeout(function () { conferirLeitura(areaKey, set, tab); },
+      900);
+    setTimeout(function () { conferirLeitura(areaKey, set, tab); },
+      91000);
+  }
+  function conferirLeitura(areaKey, set, tab) {
+    if (tab.estado !== "lendo") return;
+    var card = cardsMap(areaKey).arquivo;
+    var alerta = card && card.querySelector('[role="alert"]');
+    var lendo = card && /Lendo .+…/.test(card.textContent || "");
+    if (alerta && !lendo &&
+        Date.now() - tab.lendoDesde > 600) {
+      tab.estado = "erro";
+      if (set.expanded && set.activeId === tab.id)
+        syncStateFromTab(areaKey);
+      ensure();
+      toast("Erro neste arquivo (" + tab.label + "). Veja a aba dele.");
+    } else if (Date.now() - tab.lendoDesde > 90000) {
+      tab.estado = "erro";
+      ensure();
+      toast("Sem prévia: " + tab.label +
+        ". Toque na aba dele para tentar de novo.");
+    }
+  }
+  function openArquivoPicker(areaKey, set, tab) {
+    var card = arquivoCard(areaKey);
+    var registro = registroArquivo(areaKey, set);
+    if (!card || !registro) return false;
+    tab.kind = "arquivo";
+    tab.estado = "escolhendo";
+    tab.label = "Enviar arquivo";
+    set.activeId = tab.id;
+    set.expanded = true;
+    syncStateFromTab(areaKey);
+    ensure();
+    var escolhido = function () {
+      /* O change (captura) já ligou o(s) arquivo(s) à(s)
+         aba(s); aqui só mostra a prévia/erro do primeiro. */
+      if (tab.estado === "escolhendo") {
+        tab.estado = "lendo";
+        tab.lendoDesde = Date.now();
+      }
+      arquivoEscolhidoEm[areaKey] = Date.now();
+      syncStateFromTab(areaKey);
+      ensure();
+      reveal(areaKey);
+    };
+    var cancelado = function () {
+      if (tab.estado !== "escolhendo") return;
+      tab.kind = "nova";
+      tab.estado = "";
+      tab.label = "Nova aba";
+      tab.file = null;
+      syncStateFromTab(areaKey);
+      ensure();
+    };
+    var input = registro.abrir({
+      host: wrapRegistry[areaKey] || document.body,
+      aoEscolher: escolhido,
+      aoCancelar: cancelado
+    });
+    var onFocus = function () {
+      window.removeEventListener("focus", onFocus);
+      setTimeout(function () {
+        if (tab.estado !== "escolhendo") return;
+        if (input.files && input.files.length) {
+          escolhido();
+          return;
+        }
+        cancelado();
+      }, 500);
+    };
+    window.addEventListener("focus", onFocus);
+    return true;
+  }
+  /* Arquivos escolhidos/soltos: o primeiro fica na aba
+     atual (ou numa nova), os outros ganham aba própria
+     aguardando a vez de ler. */
+  function receberArquivos(areaKey, set, tabBase, files) {
+    if (!files.length) return null;
+    var primeira = tabBase;
+    if (!primeira) {
+      primeira = novaTab(set, "arquivo");
+    }
+    primeira.kind = "arquivo";
+    primeira.file = files[0];
+    primeira.label = files[0].name;
+    primeira.estado = "lendo";
+    primeira.lendoDesde = Date.now();
+    primeira.texto = "";
+    primeira.avisos = [];
+    primeira.sel = null;
+    primeira.excluidos = [];
+    for (var i = 1; i < files.length; i++) {
+      var extra = novaTab(set, "arquivo");
+      extra.file = files[i];
+      extra.label = files[i].name;
+      extra.estado = "aguardando";
+    }
+    set.activeId = primeira.id;
+    set.expanded = true;
+    arquivoEscolhidoEm[areaKey] = Date.now();
+    syncStateFromTab(areaKey);
+    ensure();
+    setTimeout(function () {
+      conferirLeitura(areaKey, set, primeira);
+    }, 900);
+    return primeira;
+  }
+  document.addEventListener("change", function (ev) {
+    var input = ev.target;
+    if (!input || input.tagName !== "INPUT" ||
+        input.type !== "file" ||
+        !(input.dataset && input.dataset.arquivoChave) ||
+        !input.files || !input.files.length) return;
+    var parsed = parseChave(input.dataset.arquivoChave);
+    if (!parsed) return;
+    var set = getSet(parsed.area, parsed.conta, true);
+    var files = [].slice.call(input.files);
+    var ativa = tabAtiva(set);
+    var base = ativa && ativa.kind === "arquivo" &&
+      (ativa.estado === "escolhendo" || ativa.estado === "erro")
+      ? ativa : null;
+    if (base && ativa.id !== set.activeId) base = null;
+    if (!base && set.expanded && ativa && ativa.kind === "nova")
+      base = ativa;
+    receberArquivos(parsed.area, set, base, files);
+    /* O evento segue: o cartão lê só o primeiro arquivo e
+       abre a janela de edição dele na aba dele. */
+  }, true);
+
+  /* Arrastar arquivo: em cima do cartão/aba de enviar vale;
+     fora, avisa em vez de o navegador abrir o arquivo. */
+  var toastTimer = null;
+  function toast(text) {
+    var el = document.querySelector(".feed-tabs-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "feed-tabs-toast";
+      el.setAttribute("role", "status");
+      var span = document.createElement("span");
+      span.className = "feed-tabs-toast-texto";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "×";
+      btn.setAttribute("aria-label", "Fechar aviso");
+      btn.addEventListener("click", function () { el.remove(); });
+      el.appendChild(span);
+      el.appendChild(btn);
+      document.body.appendChild(el);
+    }
+    el.querySelector(".feed-tabs-toast-texto").textContent = text;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.remove(); }, 10000);
+  }
+  function hasFiles(ev) {
+    return !!(ev.dataTransfer && ev.dataTransfer.types &&
+      [].indexOf.call(ev.dataTransfer.types, "Files") >= 0);
+  }
+  document.addEventListener("dragover", function (ev) {
+    if (!hasFiles(ev)) return;
+    ev.preventDefault();
+    if (ev.dataTransfer) ev.dataTransfer.dropEffect = "copy";
+  }, true);
+  document.addEventListener("drop", function (ev) {
+    if (!hasFiles(ev)) return;
+    var files = ev.dataTransfer.files
+      ? [].slice.call(ev.dataTransfer.files) : [];
+    if (!files.length) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    var alvo = ev.target && ev.target.closest
+      ? ev.target.closest(
+        '.feed-card[data-feed-option="arquivo"], .feed-tabs-wrap')
+      : null;
+    var areaKey = null;
+    if (alvo && alvo.classList.contains("feed-tabs-wrap"))
+      areaKey = alvo.getAttribute("data-feed-area");
+    else if (alvo) {
+      var chave = alvo.getAttribute("data-arquivo-chave");
+      var parsed = parseChave(chave);
+      areaKey = parsed && parsed.area;
+    }
+    if (!areaKey || !contaDaArea[areaKey]) {
+      toast("Nada importado. Solte na aba Enviar arquivo.");
+      return;
+    }
+    var set = getSet(areaKey, contaDaArea[areaKey], true);
+    var ativa = tabAtiva(set);
+    var base = ativa && ativa.kind === "nova" ? ativa : null;
+    var primeira = receberArquivos(areaKey, set, base, files);
+    var registro = registroArquivo(areaKey, set);
+    if (primeira && registro) registro.receber(files[0]);
+    else if (primeira) {
+      primeira.estado = "erro";
+      ensure();
+      toast("Não abriu " + files[0].name + ". Veja a aba dele.");
+    }
+    reveal(areaKey);
+  }, true);
+
+  function manualInvestButton(card) {
+    var btn = null;
+    if (!card) return null;
+    card.querySelectorAll("button").forEach(function (b) {
+      if (/Adicionar dia do investimento/.test(b.textContent)) btn = b;
+    });
+    return btn;
+  }
+  function openManualForm(areaKey) {
+    var section = sectionOf(areaKey);
+    if (!section) return;
+    adoptCards(section, areaKey);
+    var card = cardsMap(areaKey).manual;
+    if (!card) return;
+    var btn = manualInvestButton(card);
+    if (btn) btn.click();
+  }
+  function investManualForm(el) {
+    if (!el || !el.closest) return null;
+    var card = el.closest('.feed-card[data-feed-option="manual"]');
+    if (!card) return null;
+    var section = sectionOf("invest");
+    if (!section || !section.contains(card)) return null;
+    return card.querySelector('form:has(input[id^="investimento-"])');
+  }
+  document.addEventListener("click", function (ev) {
+    if (!ev.target.closest) return;
+    var btn = ev.target.closest("button");
+    if (!btn || btn.textContent.trim() !== "Cancelar") return;
+    if (!investManualForm(btn)) return;
+    pendingManualSave = false;
+    var set = setAtual("invest");
+    var tab = tabAtiva(set);
+    if (tab && tab.kind === "manual") fecharTab("invest", set, tab);
+  }, true);
+  document.addEventListener("submit", function (ev) {
+    if (investManualForm(ev.target)) pendingManualSave = true;
+  }, true);
+
+  /* Escolha na aba nova. */
+  function escolherOpcao(areaKey, optionKey) {
+    var conta = contaDaArea[areaKey];
+    if (!conta) return;
+    var set = getSet(areaKey, conta, true);
+    var tab = tabAtiva(set);
+    if (!tab || tab.kind !== "nova") {
+      tab = novaTab(set, "nova");
+      set.activeId = tab.id;
+      set.expanded = true;
+    }
+    if (optionKey === "arquivo") {
+      /* Prévia de arquivo já aberta no cartão (guardada de
+         antes) volta na aba, em vez de abrir o explorador
+         por cima dela. */
+      var cardAtual = arquivoCard(areaKey);
+      var previaAberta = cardAtual && cardAtual.isConnected &&
+        cardAtual.querySelector(":scope > div");
+      var jaTemArquivo = set.tabs.some(function (t) {
+        return t.kind === "arquivo" && t.estado === "previa";
+      });
+      if (previaAberta && !jaTemArquivo) {
+        tab.kind = "arquivo";
+        tab.estado = "previa";
+        tab.label = "Enviar arquivo";
+        arquivoEscolhidoEm[areaKey] = Date.now() - 2000;
+        syncStateFromTab(areaKey);
+        ensure();
+        reveal(areaKey);
+        return;
+      }
+      openArquivoPicker(areaKey, set, tab);
+      return;
+    }
+    if (optionKey === "colar") {
+      tab.kind = "colar";
+      tab.label = rotuloNumerado(set, "Colar da planilha");
+      /* Primeira aba de colar: se o cartão já tinha texto
+         guardado (de antes de recarregar), ele entra nela. */
+      var outraColar = set.tabs.some(function (t) {
+        return t !== tab && (t.kind === "colar" ||
+          (t.kind === "arquivo" && t.estado === "pronto"));
+      });
+      var cards = cardsMap(areaKey);
+      var ta = cards.colar && cards.colar.querySelector("textarea");
+      tab.texto = !outraColar && ta ? ta.value : "";
+      tab.sel = null;
+      tab.excluidos = [];
+      tab.avisos = [];
+      ativarTab(areaKey, set, tab, { reveal: true, focus: true });
+      return;
+    }
+    if (optionKey === "manual") {
+      tab.kind = "manual";
+      tab.label = rotuloNumerado(set, "Lançamento manual");
+      var outraManual = set.tabs.some(function (t) {
+        return t !== tab && t.kind === "manual";
+      });
+      var cardM = cardsMap(areaKey).manual;
+      if (!outraManual && cardM) {
+        tab.campos = camposDoCartao(cardM);
+        tab.tipo = tipoDoCartao(cardM);
+        if (!tabTemConteudo(tab)) tab.campos = null;
+      } else tab.campos = null;
+      if (areaKey === "invest") pendingManualSave = false;
+      ativarTab(areaKey, set, tab, { reveal: true, focus: true });
+    }
+  }
+
+  document.addEventListener("click", function (ev) {
+    if (!ev.target.closest) return;
+    var tabX = ev.target.closest(".feed-tab-x");
+    if (tabX) {
+      var areaX = tabX.dataset.area;
+      var setX = setAtual(areaX);
+      var tabFechar = tabPorId(setX, Number(tabX.dataset.tabX));
+      if (setX && tabFechar) fecharTab(areaX, setX, tabFechar);
+      return;
+    }
+    var mais = ev.target.closest(".feed-tab-mais");
+    if (mais) {
+      abrirNovaAba(mais.dataset.area);
+      return;
+    }
+    var tabBtn = ev.target.closest(".feed-tab-btn");
+    if (tabBtn) {
+      var areaT = tabBtn.dataset.area;
+      var setT = setAtual(areaT);
+      var tab = tabPorId(setT, Number(tabBtn.dataset.tab));
+      if (setT && tab) {
+        if (tab.kind === "arquivo" && tab.estado === "erro" &&
+            setT.activeId === tab.id) {
+          /* Aba de arquivo com erro já aberta: tocar de novo
+             tenta ler o mesmo arquivo outra vez. */
+          if (tab.file) entregarArquivo(areaT, setT, tab);
+          else openArquivoPicker(areaT, setT, tab);
+        } else {
+          ativarTab(areaT, setT, tab, { reveal: true });
+        }
+      }
+      return;
+    }
+    var choice = ev.target.closest(".feed-choice");
+    if (choice) {
+      escolherOpcao(choice.getAttribute("data-area"),
+        choice.getAttribute("data-option"));
+      return;
+    }
+    var btn = ev.target.closest(".feed-btn");
+    if (btn) apertarCirculo(btn.getAttribute("data-area"));
+  });
+  /* Edição guardada na aba enquanto digita. */
+  document.addEventListener("input", function (ev) {
+    if (restaurandoManual) return;
+    var el = ev.target;
+    if (!el || !el.closest) return;
+    var card = el.closest(".feed-card");
+    if (!card) return;
+    var areaKey = null;
+    Object.keys(cardRegistry).forEach(function (area) {
+      Object.keys(cardRegistry[area]).forEach(function (key) {
+        if (cardRegistry[area][key].card === card) areaKey = area;
+      });
+    });
+    if (!areaKey) return;
+    var set = setAtual(areaKey);
+    var tab = tabAtiva(set);
+    if (set && tab && set.expanded)
+      snapshotTab(areaKey, set, tab);
+  });
+  document.addEventListener("click", function (ev) {
+    /* Tipo Crédito/Débito do manual: guarda depois do clique. */
+    if (!ev.target.closest) return;
+    var grupo = ev.target.closest(
+      '[aria-label="Tipo do lançamento"]');
+    if (!grupo) return;
+    setTimeout(function () {
+      Object.keys(cardRegistry).forEach(function (areaKey) {
+        var set = setAtual(areaKey);
+        var tab = tabAtiva(set);
+        if (set && tab && tab.kind === "manual" && set.expanded)
+          snapshotTab(areaKey, set, tab);
+      });
+    }, 0);
+  });
+
+  /* Leu o arquivo: a aba dele vira a janela de edição com o
+     texto lido, na conta/lado/área onde nasceu. Se ele
+     trocou de conta/aba no meio, a aba fica pronta e
+     escondida lá, sem abrir janela na conta nova. */
+  window.addEventListener("apollis-abrir-colar", function (ev) {
+    var d = ev.detail || {};
+    if (d.restaurando) return;
+    var areaKey = d.area;
+    if (!areaKey || !d.recId) return;
+    var set = getSet(areaKey, d.recId, true);
+    var tab = null;
+    set.tabs.forEach(function (t) {
+      if (t.kind === "arquivo" && t.estado === "lendo" &&
+          (!d.nomeArquivo || t.label === d.nomeArquivo))
+        tab = tab || t;
+    });
+    if (!tab) {
+      set.tabs.forEach(function (t) {
+        if (t.kind === "arquivo" && t.estado === "lendo")
+          tab = tab || t;
+      });
+    }
+    if (!tab) return;
+    tab.estado = "pronto";
+    tab.texto = d.texto || "";
+    tab.avisos = d.avisos || [];
+    tab.sel = null;
+    tab.excluidos = [];
+    if (d.nomeArquivo) tab.label = d.nomeArquivo;
+    var visivelAqui = areasVisiveis[areaKey] &&
+      contaDaArea[areaKey] === d.recId && set.expanded &&
+      set.activeId === tab.id;
+    if (visivelAqui) {
+      syncStateFromTab(areaKey);
+      ensure();
+      reveal(areaKey);
+    } else {
+      ensure();
+    }
+  });
+  window.addEventListener("apollis-colar-estado", function (ev) {
+    var d = ev.detail || {};
+    var parsed = parseChave(d.chave);
+    if (!parsed) return;
+    var set = getSet(parsed.area, parsed.conta, false);
+    var tab = tabAtiva(set);
+    if (!tab) return;
+    if (tab.kind === "colar" ||
+        (tab.kind === "arquivo" && tab.estado === "pronto")) {
+      tab.sel = d.sel;
+      tab.excluidos = d.excluidos || [];
+    }
+  });
+  /* Importou/salvou: a aba fecha e a próxima abre, sem
+     perder as outras. */
+  window.addEventListener("apollis-feed-salvou", function (ev) {
+    var d = ev.detail || {};
+    var areaKey = d.area;
+    if (!areaKey) return;
+    var parsed = parseChave(d.chave);
+    var conta = parsed ? parsed.conta : contaDaArea[areaKey];
+    var set = getSet(areaKey, conta, false);
+    var tab = tabAtiva(set);
+    if (!set || !tab) return;
+    if (tab.kind === "colar" || tab.kind === "manual" ||
+        (tab.kind === "arquivo" && tab.estado === "pronto"))
+      fecharTab(areaKey, set, tab);
+  });
+
+  /* Enviar arquivo com prévia aberta: o cartão é só a
+     prévia/erro. Importou ou cancelou a prévia, a aba fecha
+     sozinha, sem a janela intermediária voltar. */
   function previaPecas(card) {
     if (!card.__previaPecas) {
       var pecas = [];
@@ -20439,7 +21327,7 @@ var ConciliacaoExcel = (function () {
     }
     return card.__previaPecas;
   }
-  function arquivoPreviaCheck(cards, areaKey, visible, section) {
+  function arquivoPreviaCheck(cards, areaKey, visible) {
     if (!cards.arquivo) return;
     var arqCard = cards.arquivo;
     var previa = !!arquivoPrevia[areaKey] &&
@@ -20447,8 +21335,6 @@ var ConciliacaoExcel = (function () {
     var pecas = previaPecas(arqCard);
     if (previa) {
       pecas.forEach(function (peca) {
-        /* O erro da leitura mora no mesmo parágrafo do texto
-           explicativo: virando alerta, ele volta para o cartão. */
         if (peca.el.getAttribute("role") === "alert") {
           if (peca.el.parentElement !== arqCard)
             arqCard.appendChild(peca.el);
@@ -20470,26 +21356,28 @@ var ConciliacaoExcel = (function () {
       !!btnPeca && btnPeca.el.disabled &&
       !arqCard.querySelector(":scope > div") &&
       !arqCard.querySelector('[role="alert"]'));
-    if (state[areaKey] === "arquivo" && arquivoPrevia[areaKey] &&
+    var set = setAtual(areaKey);
+    var tab = tabAtiva(set);
+    if (tab && tab.kind === "arquivo" &&
+        (tab.estado === "previa" || tab.estado === "lendo") &&
+        state[areaKey] === "arquivo" && arquivoPrevia[areaKey] &&
         !pendingArquivo[areaKey] && visible &&
         Date.now() - arquivoEscolhidoEm[areaKey] > 1500 &&
         !arqCard.querySelector(":scope > div") &&
         !arqCard.querySelector('[role="alert"]')) {
       if (btnPeca && !btnPeca.el.disabled) {
         arquivoPrevia[areaKey] = false;
-        state[areaKey] = null;
-        arqCard.classList.remove("feed-lendo");
-        if (section) toggleCards(section, areaKey, visible);
+        fecharTab(areaKey, set, tab);
       }
     }
+    if (tab && tab.kind === "arquivo" && tab.estado === "lendo")
+      conferirLeitura(areaKey, set, tab);
   }
-
-  /* Título da janela do lançamento manual acompanha o menu. */
   function manualTitleCheck(cards, areaKey) {
     if (!cards.manual) return;
     var h3 = cards.manual.querySelector("h3");
     if (!h3) return;
-    var title = optionName(areaKey, optionOf("manual"));
+    var title = optionOf("manual").name;
     var node = null;
     Array.prototype.forEach.call(h3.childNodes, function (n) {
       if (n.nodeType === 3 && n.textContent.trim()) node = n;
@@ -20498,392 +21386,136 @@ var ConciliacaoExcel = (function () {
       node.textContent = title;
   }
 
+  var ensureRodando = false;
   function ensure() {
-    document.querySelectorAll("main section").forEach(function (section) {
-      var found = areaOf(section);
-      if (!found) return;
-      var area = found.area, h2 = found.h2;
-      trocarContaSePreciso(section, area.key);
-      if (area.key === "invest")
-        trocarContaSePreciso(section, "acessInvest");
-      if (h2) {
-        h2.classList.add("feed-h2");
-        if (h2.parentElement) h2.parentElement.classList.add("feed-head-card");
-      }
-      var wrap = wrapRegistry[area.key] || section.querySelector(
-        '.feed-wrap[data-feed-area="' + area.key + '"]');
-      if (!wrap && h2) wrap = buildMenu(area);
-      if (wrap && area.key !== "invest" && h2 &&
-          wrap.parentElement !== h2) h2.appendChild(wrap);
-      /* Investimento: as sub-abas SANTANDER/ACESS/CONCILIAÇÃO ficam sempre
-         logo abaixo das abas principais (CONTA CORRENTE/INVESTIMENTO),
-         como as subdivisões da conta corrente. O cabeçalho roxo (com
-         o menu ＋ Alimentar), os cartões de totais e o painel de
-         alimentação aparecem apenas dentro da sub-aba SANTANDER, abaixo
-         das sub-abas. Fora dela não existem na tela (o painel aberto
-         continua guardado e volta ao retornar ao SANTANDER). */
-      var inExtrato = true;
-      var inAcess = false;
-      /* O menu ＋ Alimentar (e o painel aberto por ele) aparece nesta
-         área? No Investimento, o do extrato só na sub-aba SANTANDER
-         e o da caixa azul só na sub-aba ACESS (v199); na
-         CONCILIAÇÃO, nenhum dos dois. */
-      var feedVisible = true;
-      if (area.key === "invest") {
-        var tablist = section.querySelector(
-          '[role="tablist"][aria-label="Sub-áreas da ContaMax"]');
-        var activeTab = tablist
-          ? tablist.querySelector('[role="tab"][aria-selected="true"]') : null;
-        var activeName = activeTab ? activeTab.textContent.trim() : "SANTANDER";
-        inExtrato = activeName === "SANTANDER";
-        inAcess = activeName === "ACESS";
-        feedVisible = inExtrato;
-        if (!feedVisible && openMenu === "invest") openMenu = null;
-        if (!inAcess && openMenu === "acessInvest") openMenu = null;
-        if (wrap) {
-          wrap.classList.remove("feed-wrap-azul");
-          if (feedVisible && h2 && wrap.parentElement !== h2)
-            h2.appendChild(wrap);
-          if (!feedVisible && wrap.isConnected) wrap.remove();
+    if (ensureRodando) return;
+    ensureRodando = true;
+    try {
+      var visiveisAgora = {};
+      document.querySelectorAll("main section").forEach(function (section) {
+        var found = areaOf(section);
+        if (!found) return;
+        var area = found.area, h2 = found.h2;
+        trocarContaSePreciso(section, area.key);
+        if (area.key === "invest")
+          trocarContaSePreciso(section, "acessInvest");
+        if (h2) {
+          h2.classList.add("feed-h2");
+          if (h2.parentElement) h2.parentElement.classList.add("feed-head-card");
         }
-        /* Mesmo respiro das subdivisões da conta corrente (mt-3)
-           abaixo das abas principais: o contêiner do conteúdo já
-           traz mt-4, então a sub-aba compensa -0.25rem. */
-        if (tablist && tablist.style.marginTop !== "-0.25rem")
-          tablist.style.marginTop = "-0.25rem";
-        /* Menu ＋ Alimentar do ACESS da ContaMax (v199): mora na
-           caixa azul (feed-wrap-azul, desenho que a caixa já tinha)
-           e só aparece na sub-aba ACESS. A caixa remonta ao trocar
-           de sub-aba/conta: se o menu sumiu com ela, monta de novo;
-           a opção aberta continua guardada em state.acessInvest. */
-        var caixaAzul = section.querySelector(
-          'div[data-acess-investimento="true"] > div:first-child');
-        var wrapAzul = wrapRegistry.acessInvest || section.querySelector(
-          '.feed-wrap[data-feed-area="acessInvest"]');
-        if (inAcess && caixaAzul) {
-          if (!wrapAzul) {
-            wrapAzul = buildMenu(ACESS_INVEST_AREA);
-            wrapAzul.classList.add("feed-wrap-azul");
+        var wrap = wrapRegistry[area.key] || section.querySelector(
+          '.feed-wrap[data-feed-area="' + area.key + '"]');
+        if (!wrap && h2) wrap = buildMenu(area);
+        if (wrap && area.key !== "invest" && h2 &&
+            wrap.parentElement !== h2) h2.appendChild(wrap);
+        var inExtrato = true;
+        var inAcess = false;
+        var feedVisible = true;
+        if (area.key === "invest") {
+          var tablist = section.querySelector(
+            '[role="tablist"][aria-label="Sub-áreas da ContaMax"]');
+          var activeTab = tablist
+            ? tablist.querySelector('[role="tab"][aria-selected="true"]') : null;
+          var activeName = activeTab ? activeTab.textContent.trim() : "SANTANDER";
+          inExtrato = activeName === "SANTANDER";
+          inAcess = activeName === "ACESS";
+          feedVisible = inExtrato;
+          if (wrap) {
+            wrap.classList.remove("feed-wrap-azul");
+            if (feedVisible && h2 && wrap.parentElement !== h2)
+              h2.appendChild(wrap);
+            if (!feedVisible && wrap.isConnected) wrap.remove();
           }
-          if (wrapAzul.parentElement !== caixaAzul)
-            caixaAzul.appendChild(wrapAzul);
+          if (tablist && tablist.style.marginTop !== "-0.25rem")
+            tablist.style.marginTop = "-0.25rem";
+          var caixaAzul = section.querySelector(
+            'div[data-acess-investimento="true"] > div:first-child');
+          var wrapAzul = wrapRegistry.acessInvest || section.querySelector(
+            '.feed-wrap[data-feed-area="acessInvest"]');
+          if (inAcess && caixaAzul) {
+            if (!wrapAzul) {
+              wrapAzul = buildMenu(ACESS_INVEST_AREA);
+              wrapAzul.classList.add("feed-wrap-azul");
+            }
+            if (wrapAzul.parentElement !== caixaAzul)
+              caixaAzul.appendChild(wrapAzul);
+          }
+          if (wrapAzul && !inAcess && wrapAzul.isConnected)
+            wrapAzul.remove();
+          if (inExtrato) visiveisAgora.invest = true;
+          if (inAcess) visiveisAgora.acessInvest = true;
+        } else {
+          visiveisAgora[area.key] = true;
         }
-        if (wrapAzul) {
-          if (!inAcess && wrapAzul.isConnected) wrapAzul.remove();
-          syncWrap(wrapAzul, "acessInvest", inAcess);
+        /* Trocar de aba interna esconde as abas da área que
+           saiu, sem perder nada. */
+        ["invest", "acessInvest"].forEach(function (k) {
+          if (area.key === "invest" && areasVisiveis[k] &&
+              !visiveisAgora[k]) {
+            var setSaiu = setAtual(k);
+            if (setSaiu && setSaiu.expanded) {
+              snapshotTab(k, setSaiu, tabAtiva(setSaiu));
+              setSaiu.expanded = false;
+            }
+          }
+        });
+        areasVisiveis = Object.assign({}, areasVisiveis,
+          visiveisAgora);
+        if (area.key === "invest") {
+          areasVisiveis.invest = !!visiveisAgora.invest;
+          areasVisiveis.acessInvest = !!visiveisAgora.acessInvest;
         }
-      }
-      var btn = wrap ? syncWrap(wrap, area.key, feedVisible) : null;
+        syncStateFromTab(area.key);
+        if (area.key === "invest") syncStateFromTab("acessInvest");
+        if (wrap) syncWrap(wrap, area.key, feedVisible);
+        var wrapAzul2 = wrapRegistry.acessInvest;
+        if (area.key === "invest" && wrapAzul2)
+          syncWrap(wrapAzul2, "acessInvest", inAcess);
 
-      var cards;
-      if (area.key === "invest") {
-        /* Cartões do extrato Santander da ContaMax só na sub-aba
-           SANTANDER; cartões do ACESS da ContaMax só na sub-aba
-           ACESS; na CONCILIAÇÃO, nenhum dos dois (o painel aberto
-           continua aberto ao voltar para a sub-aba dele). */
-        cards = toggleCards(section, area.key, inExtrato);
-        var cardsAcess = toggleCards(section, "acessInvest", inAcess);
-        arquivoPreviaCheck(cardsAcess, "acessInvest", inAcess, section);
-        manualTitleCheck(cardsAcess, "acessInvest");
-        var menuTitle = area.title;
-        var titleEl = wrap ? wrap.querySelector(".feed-menu-title") : null;
-        if (titleEl && titleEl.textContent !== menuTitle)
-          titleEl.textContent = menuTitle;
-        if (btn && btn.getAttribute("aria-label") !== menuTitle)
-          btn.setAttribute("aria-label", menuTitle);
-        var menuEl = wrap ? wrap.querySelector(".feed-menu") : null;
-        if (menuEl && menuEl.getAttribute("aria-label") !== menuTitle)
-          menuEl.setAttribute("aria-label", menuTitle);
-      } else {
-        cards = toggleCards(section, area.key, feedVisible);
-      }
-      arquivoPreviaCheck(cards, area.key, feedVisible, section);
-      /* ContaMax: salvou o dia do lançamento manual, o formulário
-         some e voltaria a janela intermediária; fecha o painel
-         direto (a mensagem de salvo continua na tela). Se deu
-         erro de validação, o formulário continua montado e nada
-         fecha. */
-      if (area.key === "invest" && pendingManualSave && cards.manual &&
-          !cards.manual.querySelector('input[id^="investimento-"]') &&
-          manualInvestButton(cards.manual)) {
-        pendingManualSave = false;
-        state.invest = null;
-        toggleCards(section, area.key, feedVisible);
-      }
-      manualTitleCheck(cards, area.key);
-    });
-  }
-
-  function reveal(areaKey, optionKey) {
-    var attempt = function () {
-      var section = sectionOf(areaKey);
-      if (!section) return false;
-      adoptCards(section, areaKey);
-      var card = cardsMap(areaKey)[optionKey];
-      if (!card) return false;
-      ensure();
-      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      /* Só rola se o painel abriu fora da tela; senão mantém o contexto
-         (resumo e menu continuam visíveis acima dele). */
-      var rect = card.getBoundingClientRect();
-      if (rect.top < 0 || rect.top > window.innerHeight - 140)
-        card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-        var field = optionKey === "colar"
-          ? card.querySelector("textarea")
-          : optionKey === "manual"
-            ? card.querySelector('input:not([type="date"]):not([type="file"]):not([type="hidden"])')
-            : null;
-        if (field) setTimeout(function () { field.focus({ preventScroll: true }); }, reduce ? 0 : 280);
-      }
-      return true;
-    };
-    if (!attempt()) setTimeout(attempt, 90);
-  }
-
-  /* "Enviar arquivo" abre direto o seletor de arquivos em todas
-     as áreas, no celular e no computador, sem mostrar antes a
-     área de arrastar com o texto enorme. Enquanto o seletor
-     está aberto o cartão não existe na tela; ao escolher o
-     arquivo, ele nasce já na prévia para conferir e importar;
-     ao cancelar, continua fora da tela. */
-  function arquivoCard(areaKey) {
-    var section = sectionOf(areaKey);
-    if (section) adoptCards(section, areaKey);
-    return cardsMap(areaKey).arquivo || null;
-  }
-  function openArquivoPicker(areaKey) {
-    var card = arquivoCard(areaKey);
-    var chave = card && card.getAttribute("data-arquivo-chave");
-    var registro = chave && window.__apollisArquivo &&
-      window.__apollisArquivo[chave];
-    if (!card || !registro) return false;
-    pendingArquivo[areaKey] = true;
-    arquivoPrevia[areaKey] = false;
-    state[areaKey] = "arquivo";
-    openMenu = null;
-    ensure();
-    /* v370 (nada escondido): o campo de arquivo só nasce agora,
-       junto do botão ＋ Alimentar, abre o explorador e some de
-       vez ao escolher ou cancelar. O cartão fica fora da tela
-       enquanto o seletor está aberto; ao escolher, ele nasce já
-       na prévia ou no erro; ao cancelar, continua fora. */
-    var escolhido = function () {
-      /* Mesmo se o foco voltou antes e o cartão já tinha fechado
-         (arquivo lento de abrir, ex.: OneDrive/rede), escolher o
-         arquivo sempre mostra o cartão com a prévia ou o erro. */
-      pendingArquivo[areaKey] = false;
-      arquivoPrevia[areaKey] = true;
-      arquivoEscolhidoEm[areaKey] = Date.now();
-      state[areaKey] = "arquivo";
-      ensure();
-      reveal(areaKey, "arquivo");
-    };
-    var cancelado = function () {
-      if (!pendingArquivo[areaKey]) return;
-      pendingArquivo[areaKey] = false;
-      arquivoPrevia[areaKey] = false;
-      state[areaKey] = null;
-      ensure();
-    };
-    var input = registro.abrir({
-      host: wrapRegistry[areaKey] || document.body,
-      aoEscolher: escolhido,
-      aoCancelar: cancelado
-    });
-    /* Cancelar sem evento "cancel": ao voltar o foco para a página
-       sem arquivo escolhido, o cartão continua fora da tela. */
-    var onFocus = function () {
-      window.removeEventListener("focus", onFocus);
-      setTimeout(function () {
-        if (!pendingArquivo[areaKey]) return;
-        if (input.files && input.files.length) {
-          /* Arquivo escolhido, mas o foco voltou antes do "change":
-             não fecha — mostra o cartão e a prévia/erro vem no change. */
-          escolhido();
-          return;
+        var cards;
+        if (area.key === "invest") {
+          cards = toggleCards(section, area.key, inExtrato);
+          var cardsAcess = toggleCards(section, "acessInvest", inAcess);
+          arquivoPreviaCheck(cardsAcess, "acessInvest", inAcess);
+          manualTitleCheck(cardsAcess, "acessInvest");
+          syncTabsWrap(section, "acessInvest", inAcess);
+        } else {
+          cards = toggleCards(section, area.key, feedVisible);
         }
-        cancelado();
-      }, 500);
-    };
-    window.addEventListener("focus", onFocus);
-    /* Sem revelar o cartão enquanto o seletor está aberto: a área
-       de arrastar não aparece atrás dele. */
-    return true;
-  }
-  /* "Lançamento manual" abre direto a janela de edição do
-     lançamento, no celular e no computador, sem a janela
-     intermediária. Na ContaMax o cartão tinha um botão
-     intermediário ("Adicionar dia do investimento") antes do
-     formulário; aperta ele junto, no mesmo clique do menu, para
-     a janela intermediária nem aparecer. Na Conta Corrente
-     (Santander e ACESS) o cartão já é o formulário. */
-  function manualInvestButton(card) {
-    var btn = null;
-    if (!card) return null;
-    card.querySelectorAll("button").forEach(function (b) {
-      if (/Adicionar dia do investimento/.test(b.textContent)) btn = b;
-    });
-    return btn;
-  }
-  function openManualForm(areaKey) {
-    var section = sectionOf(areaKey);
-    if (!section) return;
-    adoptCards(section, areaKey);
-    var card = cardsMap(areaKey).manual;
-    if (!card) return;
-    var btn = manualInvestButton(card);
-    if (btn) btn.click();
-  }
-  /* O formulário do dia do investimento dentro do painel de
-     lançamento manual da ContaMax (null fora dele: editar um dia
-     na tabela usa o mesmo formulário, mas fora deste painel, e
-     continua como estava). */
-  function investManualForm(el) {
-    if (!el || !el.closest) return null;
-    var card = el.closest('.feed-card[data-feed-option="manual"]');
-    if (!card) return null;
-    var section = sectionOf("invest");
-    if (!section || !section.contains(card)) return null;
-    return card.querySelector('form:has(input[id^="investimento-"])');
-  }
-  /* Cancelar no formulário da ContaMax fecha o painel direto, sem
-     voltar para a janela intermediária. Em captura, antes de a
-     tela trocar o formulário pelo botão intermediário: o painel
-     some no mesmo clique e a janela intermediária não aparece. */
-  document.addEventListener("click", function (ev) {
-    if (!ev.target.closest) return;
-    var btn = ev.target.closest("button");
-    if (!btn || btn.textContent.trim() !== "Cancelar") return;
-    if (!investManualForm(btn)) return;
-    pendingManualSave = false;
-    state.invest = null;
-    ensure();
-  }, true);
-  /* Enviar o formulário da ContaMax marca o salvamento; quando ele
-     concluir e o formulário sair, o ensure fecha o painel (acima)
-     em vez de mostrar a janela intermediária. */
-  document.addEventListener("submit", function (ev) {
-    if (investManualForm(ev.target)) pendingManualSave = true;
-  }, true);
-
-  document.addEventListener("click", function (ev) {
-    if (!ev.target.closest) return;
-    var close = ev.target.closest(".feed-close");
-    if (close) {
-      var closeArea = close.getAttribute("data-area");
-      pendingArquivo[closeArea] = false;
-      arquivoPrevia[closeArea] = false;
-      if (closeArea === "invest") pendingManualSave = false;
-      state[closeArea] = null;
-      ensure();
-      return;
-    }
-    var item = ev.target.closest(".feed-item");
-    if (item) {
-      var areaKey = item.getAttribute("data-area");
-      var optionKey = item.getAttribute("data-option");
-      /* "Enviar arquivo" abre direto o seletor de arquivos do
-         menu em todas as áreas (Santander e ACESS da Conta
-         Corrente, Santander e ACESS da ContaMax), no celular e no
-         computador, sem a área de arrastar nem janela
-         intermediária (v176 — a exceção do ACESS no computador
-         fazia a janela voltar). Só se a prévia/erro de um
-         arquivo já escolhido estiver aberta é que ele volta
-         para ela, em vez de abrir o seletor por cima.
-         "Lançamento manual" abre direto a janela de edição do
-         lançamento, no celular e no computador, sem a janela
-         intermediária. Só "Colar da planilha" continua abrindo a
-         janelinha de sempre. */
-      if (optionKey === "arquivo") {
-        var cardAtual = arquivoCard(areaKey);
-        /* Só a prévia aberta volta para ela; erro sozinho não
-           segura a janela: apertar Enviar arquivo de novo abre
-           direto o explorador (v198). */
-        var previaAberta = cardAtual &&
-          state[areaKey] === "arquivo" &&
-          cardAtual.isConnected &&
-          cardAtual.querySelector(":scope > div");
-        if (previaAberta) {
-          openMenu = null;
-          ensure();
-          reveal(areaKey, "arquivo");
-          return;
+        arquivoPreviaCheck(cards, area.key, feedVisible);
+        if (area.key === "invest" && pendingManualSave &&
+            cards.manual &&
+            !cards.manual.querySelector('input[id^="investimento-"]') &&
+            manualInvestButton(cards.manual)) {
+          pendingManualSave = false;
+          var setInv = setAtual("invest");
+          var tabInv = tabAtiva(setInv);
+          if (tabInv && tabInv.kind === "manual")
+            fecharTab("invest", setInv, tabInv);
         }
-        if (openArquivoPicker(areaKey)) return;
-      }
-      if (areaKey === "invest" && optionKey === "manual")
-        pendingManualSave = false;
-      state[areaKey] = state[areaKey] === optionKey ? null : optionKey;
-      openMenu = null;
-      ensure();
-      if (state[areaKey]) {
-        if (optionKey === "manual") openManualForm(areaKey);
-        reveal(areaKey, optionKey);
-      }
-      return;
+        manualTitleCheck(cards, area.key);
+        syncTabsWrap(section, area.key, feedVisible);
+      });
+      /* Áreas que sumiram da tela (outra sub-aba, outra
+         conta, conciliação): abas escondidas sozinhas. */
+      ["santander", "acess"].forEach(function (k) {
+        if (areasVisiveis[k] && !visiveisAgora[k]) {
+          var set = setAtual(k);
+          if (set && set.expanded) {
+            snapshotTab(k, set, tabAtiva(set));
+            set.expanded = false;
+          }
+          syncStateFromTab(k);
+          var el = tabsWrapRegistry[k];
+          if (el && el.isConnected) el.remove();
+        }
+        areasVisiveis[k] = !!visiveisAgora[k];
+      });
+      syncAllWraps();
+    } finally {
+      ensureRodando = false;
     }
-    var btn = ev.target.closest(".feed-btn");
-    if (btn) {
-      var key = btn.getAttribute("data-area");
-      openMenu = openMenu === key ? null : key;
-      ensure();
-      return;
-    }
-    if (openMenu && !ev.target.closest(".feed-wrap")) { openMenu = null; ensure(); }
-  });
-  /* Tocar/clicar fora fecha o menu, no pointerdown em captura,
-     antes de qualquer botão parar a propagação do clique. */
-  document.addEventListener("pointerdown", function (ev) {
-    if (openMenu && ev.target.closest &&
-        !ev.target.closest(".feed-wrap")) {
-      openMenu = null;
-      ensure();
-    }
-  }, true);
-  document.addEventListener("keydown", function (ev) {
-    if (ev.key === "Escape" && openMenu) { openMenu = null; ensure(); }
-  });
-  /* v204: salvou no Colar ou no Lançamento manual, o painel fecha
-     sozinho, igual ao Enviar arquivo. Fica só o aviso verde. */
-  /* v386 (pedido dele): escolheu arquivo e leu, abre a
-     janela do Colar da mesma área com o texto do arquivo. */
-  window.addEventListener("apollis-abrir-colar", function (ev) {
-    var areaKey = ev.detail && ev.detail.area;
-    if (!areaKey || !(areaKey in state)) return;
-    var recId = ev.detail && ev.detail.recId;
-    if (recId && contaDaArea[areaKey] &&
-        recId !== contaDaArea[areaKey]) {
-      /* Leu depois de trocar de conta: fica guardado aberto
-         na conta de origem, sem abrir janela na conta nova. */
-      guardarEstadoConta(areaKey, recId, "colar");
-      return;
-    }
-    pendingArquivo[areaKey] = false;
-    arquivoPrevia[areaKey] = false;
-    state[areaKey] = "colar";
-    openMenu = null;
-    ensure();
-    reveal(areaKey, "colar");
-  });
-  window.addEventListener("apollis-feed-salvou", function (ev) {
-    var areaKey = ev.detail && ev.detail.area;
-    if (!areaKey) return;
-    var chaveSalvou = ev.detail && ev.detail.chave;
-    var recSalvou = chaveSalvou
-      ? chaveSalvou.slice(chaveSalvou.lastIndexOf(":") + 1) : "";
-    if (recSalvou && contaDaArea[areaKey] &&
-        recSalvou !== contaDaArea[areaKey]) {
-      /* Importou na conta de origem depois da troca: fecha lá,
-         sem mexer no painel da conta nova. */
-      guardarEstadoConta(areaKey, recSalvou, null);
-      return;
-    }
-    if (state[areaKey] === "colar" || state[areaKey] === "manual") {
-      state[areaKey] = null;
-      ensure();
-    }
-  });
+  }
 
   var scheduledFeed = false;
   function scheduleFeed() {
@@ -25839,7 +26471,7 @@ main :is(section[aria-label="Área SANTANDER"],
    meses. A camada do Alimentar sobe acima dos meses, dos
    filtros e dos outros menus da linha. Celular e exportação
    (Excel/PDF) não mudam. */
-.feed-wrap{z-index:130!important}.feed-menu{z-index:131!important}
+.feed-wrap{z-index:130!important}
 
 </style>
 <style>
@@ -26140,7 +26772,7 @@ div[data-acess-investimento="true"]>div:first-child
 /* Base: nada passa da largura da tela; texto não infla sozinho
    ao virar o celular. */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-x:clip}main{min-width:0!important;max-width:100%}main img,main svg{max-width:100%}main input,main select,main textarea{max-width:100%}main section{max-width:100%}.menu-drawer-panel{width:var(--apollis-painel-w)!important;
-  max-width:var(--apollis-painel-w)!important}.feed-menu,.download-menu,.status-menu-panel{
+  max-width:var(--apollis-painel-w)!important}.download-menu,.status-menu-panel{
   max-width:calc(1280px - 16px)!important;box-sizing:border-box}.apollis-senha{padding:24px!important;
   overflow-y:auto}.apollis-senha-caixa{width:min(320px,100%)!important}
 
@@ -26686,657 +27318,137 @@ body main :is(section[aria-label="Área SANTANDER"],
 
 </style>
 
-<script>
-/* Fila de vários arquivos (v390/v391, pedido dele): qualquer
-   arquivo selecionado passa pela janela de edição (Colar), um
-   por vez, e a fila fica VISÍVEL nessa janela e no cartão
-   Enviar arquivo como abinhas finas numa linha só, rolando
-   para o lado se não couber (nome cortado na aba, inteiro na
-   janela de edição; a do aberto marcada). Dá para transitar
-   livremente clicando em qualquer aba, sem importar nem
-   cancelar o aberto; a edição (texto e marcação da prévia)
-   de cada arquivo fica guardada ao transitar e volta ao
-   retornar para ele. Importou o aberto, ele sai da fila e o
-   próximo abre. O × pequeno na aba tira um arquivo da fila.
-   A fila é da conta/lado/área onde começou (v388): trocar de
-   conta pausa com aviso FIXO na tela, dizendo para onde ela
-   vai, até ele voltar para a origem (sem sumir por tempo e
-   sem ×); nenhum arquivo abre na conta nova; voltar para a
-   origem continua de onde parou e o aviso sai. Soltar
-   arquivo fora do cartão Enviar arquivo avisa em vez de o
-   navegador abrir o arquivo. */
-(function () {
-  "use strict";
-  var queues = new Map();
-  var seq = 0;
+<style>
+/* v393 (pedido dele): abas de alimentação no lugar do menu
+   Alimentar. O botão do topo é só o círculo cheio com + ou
+   − dentro, na cor do lado, sem a palavra e sem círculo
+   vazado; o selinho no canto conta o total de abas abertas,
+   igual número de mensagens no ícone de aplicativo. A faixa
+   de abas é fina, numa linha só rolando para o lado, com o
+   + ao lado da última aba; a aba nova mostra as 3 opções
+   (Enviar arquivo, Colar da planilha, Lançamento manual). */
+.feed-wrap{overflow:visible!important}
+.feed-btn{position:relative!important;display:inline-flex!important;
+  align-items:center!important;justify-content:center!important;
+  min-height:0!important;height:auto!important;width:auto!important;
+  border:none!important;background:transparent!important;
+  box-shadow:none!important;padding:2px!important;margin:0!important;
+  border-radius:999px!important;cursor:pointer!important;
+  overflow:visible!important}
+.feed-btn .feed-plus{display:inline-flex!important;
+  align-items:center!important;justify-content:center!important;
+  width:26px!important;height:26px!important;min-width:26px!important;
+  border-radius:999px!important;
+  background:var(--feed-accent,var(--accent))!important;
+  color:var(--color-white,#fff)!important}
+.feed-btn:focus-visible{outline:2px solid
+  var(--feed-accent,var(--accent))!important;outline-offset:2px!important}
+.feed-badge{position:absolute!important;top:-4px!important;
+  right:-4px!important;z-index:2!important;
+  min-width:17px!important;height:17px!important;
+  padding:0 4px!important;box-sizing:border-box!important;
+  display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;border-radius:999px!important;
+  background:#e02424!important;color:#fff!important;
+  border:2px solid var(--surface)!important;
+  font-size:10px!important;font-weight:800!important;
+  line-height:1!important;pointer-events:none!important}
+div[data-acess-investimento="true"]>div:first-child
+  .feed-wrap-azul .feed-btn{padding:2px!important}
+div[data-acess-investimento="true"]>div:first-child
+  .feed-wrap-azul .feed-btn .feed-plus{
+  width:26px!important;height:26px!important}
+/* Espaço reservado no canto da caixa: agora só o círculo
+   (e o "?" no Santander ContaMax), sem a palavra. */
+section[aria-label="Área SANTANDER"]>div:first-child,
+section[aria-label="Área ACESS"]>div:first-child{
+  padding-right:52px!important}
+div[data-acess-investimento="true"]>div:first-child{
+  padding-right:52px!important}
+@media (max-width:700px){
+  body main section[aria-label]>div:first-child>.topo-totais-cc,
+  body main section[aria-label]>div:first-child .saldo-top{
+    flex-wrap:wrap!important;max-width:100%!important}}
+.feed-tabs-wrap{display:block!important;grid-column:1/-1!important;
+  margin-top:10px!important;min-width:0!important;max-width:100%!important}
+.feed-tabs{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;
+  align-items:flex-end!important;overflow-x:auto!important;
+  overflow-y:hidden!important;scrollbar-width:thin!important;
+  border-bottom:1px solid var(--feed-accent,var(--accent))!important;
+  padding:0 2px!important;max-width:100%!important}
+.feed-tab{display:inline-flex!important;align-items:center!important;
+  flex:none!important;max-width:min(44vw,190px)!important;
+  border:1px solid var(--feed-accent,var(--accent))!important;
+  border-bottom:none!important;border-radius:8px 8px 0 0!important;
+  padding:3px 3px 3px 9px!important;
+  background:var(--surface-alt,var(--surface))!important;
+  color:var(--dim)!important}
+.feed-tab-ativa{background:var(--feed-accent,var(--accent))!important;
+  color:#fff!important}
+.feed-tab-erro{border-color:var(--faltante)!important;
+  color:var(--faltante)!important}
+.feed-tab-erro.feed-tab-ativa{background:var(--faltante)!important;
+  color:#fff!important}
+.feed-tab-btn{flex:none!important;width:auto!important;border:none!important;background:none!important;
+  color:inherit!important;padding:0!important;margin:0!important;
+  font-size:11.5px!important;line-height:1.35!important;
+  min-width:0!important;min-height:0!important;height:auto!important;
+  font-weight:600!important;cursor:pointer!important;
+  white-space:nowrap!important;overflow:hidden!important;
+  text-overflow:ellipsis!important}
+.feed-tab-ativa .feed-tab-btn{font-weight:700!important}
+.feed-tab-x{flex:none!important;border:none!important;
+  background:none!important;color:inherit!important;
+  padding:0 3px!important;margin:0!important;
+  font-size:12px!important;font-weight:700!important;
+  line-height:1!important;min-height:0!important;height:auto!important;
+  cursor:pointer!important;opacity:.75!important}
+.feed-tab-mais{flex:none!important;display:inline-flex!important;
+  align-items:center!important;justify-content:center!important;
+  width:24px!important;height:24px!important;min-height:0!important;
+  margin:0 0 1px 2px!important;padding:0!important;
+  border:1px solid var(--feed-accent,var(--accent))!important;
+  border-radius:999px!important;background:var(--surface)!important;
+  color:var(--feed-accent,var(--accent))!important;
+  cursor:pointer!important}
+.feed-chooser{display:flex!important;flex-wrap:wrap!important;
+  gap:8px!important;margin-top:8px!important}
+.feed-choice{display:flex!important;align-items:center!important;
+  gap:9px!important;flex:1 1 150px!important;min-height:0!important;
+  text-align:left!important;border:1px solid var(--border)!important;
+  background:var(--surface)!important;border-radius:12px!important;
+  padding:9px 11px!important;cursor:pointer!important;
+  color:var(--text)!important}
+.feed-choice:hover{border-color:var(--feed-accent,var(--accent))!important}
+.feed-choice:focus-visible{outline:2px solid
+  var(--feed-accent,var(--accent))!important;outline-offset:-2px!important}
+.feed-choice .feed-ico{display:inline-flex!important;
+  align-items:center!important;justify-content:center!important;
+  width:30px!important;height:30px!important;flex:none!important;
+  border-radius:9px!important;
+  background:var(--feed-soft,var(--surface-alt))!important;
+  color:var(--feed-accent,var(--accent))!important}
+.feed-choice .feed-name{font-size:13px!important;
+  font-weight:700!important;line-height:1.25!important}
+.feed-tabs-toast{position:fixed!important;left:50%!important;
+  transform:translateX(-50%)!important;z-index:99991!important;
+  bottom:calc(16px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px)))!important;
+  max-width:min(92vw,520px)!important;border-radius:12px!important;
+  padding:10px 14px!important;font-size:13px!important;
+  font-weight:600!important;line-height:1.4!important;
+  background:var(--excedente-soft)!important;color:var(--text)!important;
+  border:1px solid var(--excedente)!important;
+  box-shadow:0 12px 32px color-mix(in srgb,var(--sombra,#000) 25%,transparent)!important;
+  display:flex!important;gap:10px!important;
+  align-items:flex-start!important}
+.feed-tabs-toast button{flex:none!important;border:none!important;
+  background:none!important;color:inherit!important;
+  font-size:16px!important;font-weight:700!important;
+  line-height:1!important;cursor:pointer!important;
+  padding:2px!important;min-height:0!important}
+</style>
 
-  function isArquivoInput(el) {
-    return !!el && el.tagName === "INPUT" && el.type === "file" &&
-      !!(el.dataset && el.dataset.arquivoChave);
-  }
-  function cardOf(el) {
-    if (!el) return null;
-    if (el.getAttribute && el.getAttribute("data-arquivo-chave"))
-      return el;
-    return el.closest ? el.closest("[data-arquivo-chave]") : null;
-  }
-  function keyOf(el) {
-    if (!el) return "";
-    if (el.dataset && el.dataset.arquivoChave)
-      return el.dataset.arquivoChave;
-    var card = cardOf(el);
-    return card ? card.getAttribute("data-arquivo-chave") || "" : "";
-  }
-  function destinoOf(el) {
-    var card = cardOf(el);
-    var destino = card
-      ? card.getAttribute("data-arquivo-destino") : "";
-    if (!destino) {
-      var achado = document.querySelector(
-        'div[data-arquivo-chave="' + keyOf(el) + '"]');
-      destino = achado
-        ? achado.getAttribute("data-arquivo-destino") || "" : "";
-    }
-    return destino || "";
-  }
-  function receberArquivo(chave, file) {
-    var registro = window.__apollisArquivo &&
-      window.__apollisArquivo[chave];
-    if (!registro) return false;
-    registro.receber(file);
-    return true;
-  }
-  function cardsDaFila(q) {
-    return document.querySelectorAll(
-      'div[data-fila-chave="' + q.key + '"]');
-  }
-  function itemPorId(q, id) {
-    for (var i = 0; i < q.items.length; i++)
-      if (q.items[i].id === id) return q.items[i];
-    return null;
-  }
-  function atual(q) { return itemPorId(q, q.currentId); }
-
-  /* Aviso flutuante, para quando o cartão está fechado ou o
-     arquivo foi solto fora dele. */
-  var toastTimer = null;
-  function toast(text) {
-    var el = document.querySelector(".feed-fila-toast");
-    if (!el) {
-      el = document.createElement("div");
-      el.className = "feed-fila-toast";
-      el.setAttribute("role", "status");
-      el.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);" +
-        "z-index:99991;max-width:min(92vw,520px);border-radius:12px;" +
-        "padding:10px 14px;font-size:13px;font-weight:600;line-height:1.4;" +
-        "background:var(--excedente-soft);color:var(--text);" +
-        "border:1px solid var(--excedente);box-shadow:0 12px 32px color-mix(in srgb,var(--sombra,#000) 25%,transparent);" +
-        "display:flex;gap:10px;align-items:flex-start";
-      var span = document.createElement("span");
-      span.className = "feed-fila-toast-texto";
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = "×";
-      btn.setAttribute("aria-label", "Fechar aviso");
-      btn.style.cssText = "flex:none;border:none;background:none;color:inherit;" +
-        "font-size:16px;font-weight:700;line-height:1;cursor:pointer;padding:2px";
-      btn.addEventListener("click", function () { el.remove(); });
-      el.appendChild(span);
-      el.appendChild(btn);
-      document.body.appendChild(el);
-    }
-    /* Com o aviso fixo de fila pausada na tela, o aviso
-       passageiro nasce acima dele, sem tapar a fila. */
-    var pausada = document.querySelector(".feed-fila-pausada-wrap");
-    el.style.bottom = "calc(" + (pausada ? "84px" : "16px") +
-      " + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))";
-    el.querySelector(".feed-fila-toast-texto").textContent = text;
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.remove(); }, 10000);
-  }
-
-  /* Aviso de fila pausada (v391, pedido dele): fica FIXO na
-     tela enquanto ele estiver fora da conta de origem, sem
-     sumir por tempo e sem × para esconder a fila. Só sai
-     quando ele volta para a conta de origem (ou a fila
-     termina). Um aviso por fila pausada, empilhados. */
-  function mostrarPausada(q) {
-    var wrap = document.querySelector(".feed-fila-pausada-wrap");
-    if (!wrap) {
-      wrap = document.createElement("div");
-      wrap.className = "feed-fila-pausada-wrap";
-      wrap.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);" +
-        "bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));" +
-        "z-index:99990;width:max-content;max-width:min(92vw,520px);" +
-        "display:flex;flex-direction:column;gap:6px;align-items:center;" +
-        "pointer-events:none";
-      document.body.appendChild(wrap);
-    }
-    var el = wrap.querySelector(
-      '[data-fila-pausada="' + q.key + '"]');
-    if (!el) {
-      el = document.createElement("div");
-      el.setAttribute("data-fila-pausada", q.key);
-      el.setAttribute("role", "status");
-      el.style.cssText = "border-radius:12px;padding:10px 14px;" +
-        "font-size:13px;font-weight:600;line-height:1.4;" +
-        "background:var(--excedente-soft);color:var(--text);" +
-        "border:1px solid var(--excedente);" +
-        "box-shadow:0 12px 32px color-mix(in srgb,var(--sombra,#000) 25%,transparent)";
-      wrap.appendChild(el);
-    }
-    var texto = "Fila pausada: " + q.items.length +
-      (q.items.length === 1
-        ? " arquivo aguardando para "
-        : " arquivos aguardando para ") +
-      q.destino + ". Volte para lá para continuar.";
-    if (el.textContent !== texto) el.textContent = texto;
-  }
-  function esconderPausada(q) {
-    var wrap = document.querySelector(".feed-fila-pausada-wrap");
-    if (!wrap) return;
-    var el = wrap.querySelector(
-      '[data-fila-pausada="' + q.key + '"]');
-    if (el) el.remove();
-    if (!wrap.children.length) wrap.remove();
-  }
-
-  /* Abas da fila dentro do cartão (janela de edição e cartão
-     Enviar arquivo), v391: abinhas finas numa linha só,
-     rolando para o lado se não couber, igual aba de
-     navegador. A do arquivo aberto fica marcada, as outras
-     clicáveis para transitar livremente; nome cortado na
-     aba (inteiro no título da aba e na janela de edição),
-     sem caixa grande, sem botão largo e sem repetir
-     "aberto/aguardando" — só "lendo…"/"erro" aparecem,
-     porque são aviso, não estado de espera. O × pequeno na
-     aba tira o arquivo da fila. É <aside>, não <div>, para
-     não passar por prévia aberta nas regras do painel. */
-  function assinatura(q) {
-    return q.destino + "|" + q.currentId + "|" +
-      (q.lendoId || "") + "|" + q.items.map(function (i) {
-        return i.id + ":" + i.estado + ":" + (i.lido ? 1 : 0);
-      }).join(",");
-  }
-  function montarBarra(q) {
-    var bar = document.createElement("aside");
-    bar.className = "feed-fila-bar";
-    bar.setAttribute("role", "status");
-    bar.setAttribute("aria-label", q.items.length +
-      (q.items.length === 1 ? " arquivo para " : " arquivos para ") +
-      q.destino);
-    bar.style.cssText = "display:block;margin-top:6px";
-    var lista = document.createElement("div");
-    lista.className = "feed-fila-abas";
-    lista.style.cssText = "position:relative;display:flex;flex-wrap:nowrap;gap:4px;" +
-      "align-items:flex-end;overflow-x:auto;overflow-y:hidden;" +
-      "border-bottom:1px solid var(--excedente);" +
-      "scrollbar-width:thin;padding:0 2px";
-    q.items.forEach(function (item) {
-      var aberto = item.id === q.currentId && item.estado !== "erro";
-      var erro = item.estado === "erro";
-      var wrap = document.createElement("span");
-      wrap.style.cssText = "display:inline-flex;align-items:center;flex:none;" +
-        "max-width:min(44vw,190px);border:1px solid " +
-        (erro ? "var(--faltante)" : "var(--excedente)") +
-        ";border-bottom:none;border-radius:8px 8px 0 0;" +
-        "padding:3px 3px 3px 9px;" +
-        (aberto
-          ? "background:var(--comp);color:#fff"
-          : "background:var(--surface-alt,var(--surface));color:" +
-            (erro ? "var(--faltante)" : "var(--dim)")) +
-        (q.lendoId ? ";opacity:.65" : "");
-      var b = document.createElement("button");
-      b.type = "button";
-      b.title = item.name;
-      b.setAttribute("aria-label", "Abrir " + item.name);
-      if (aberto) b.setAttribute("aria-current", "true");
-      b.disabled = !!q.lendoId;
-      b.style.cssText = "border:none;background:none;color:inherit;" +
-        "padding:0;font-size:11.5px;line-height:1.35;min-width:0;min-height:0;height:auto;" +
-        "font-weight:" + (aberto ? "700" : "600") + ";" +
-        "cursor:" + (b.disabled ? "default" : "pointer") + ";" +
-        "white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
-      b.textContent = item.name +
-        (q.lendoId === item.id ? " · lendo…" : erro ? " · erro" : "");
-      b.addEventListener("click", function () { abrirItem(q, item.id); });
-      var x = document.createElement("button");
-      x.type = "button";
-      x.textContent = "×";
-      x.setAttribute("aria-label", "Tirar " + item.name + " da fila");
-      x.title = "Tirar da fila";
-      x.disabled = !!q.lendoId;
-      x.style.cssText = "flex:none;border:none;background:none;color:inherit;" +
-        "padding:0 3px;font-size:12px;font-weight:700;line-height:1;min-height:0;height:auto;" +
-        "cursor:" + (x.disabled ? "default" : "pointer") + ";opacity:.75";
-      x.addEventListener("click", function () { tirarItem(q, item.id); });
-      wrap.appendChild(b);
-      wrap.appendChild(x);
-      lista.appendChild(wrap);
-    });
-    bar.appendChild(lista);
-    return bar;
-  }
-  function render(q) {
-    var sig = assinatura(q);
-    cardsDaFila(q).forEach(function (card) {
-      if (card.hasAttribute("data-arquivo-chave"))
-        q.arquivoCard = card;
-      else
-        q.colarCard = card;
-      var bar = card.querySelector(":scope > .feed-fila-bar");
-      if (bar && bar.dataset.assinatura === sig) return;
-      var nova = montarBarra(q);
-      nova.dataset.assinatura = sig;
-      if (bar) {
-        bar.replaceWith(nova);
-      } else {
-        var h3 = card.querySelector(":scope > h3");
-        if (h3 && h3.nextSibling)
-          card.insertBefore(nova, h3.nextSibling);
-        else if (h3)
-          card.appendChild(nova);
-        else
-          card.insertBefore(nova, card.firstChild);
-      }
-      /* Aba do arquivo aberto sempre à vista na linha que
-         rola para o lado, sem rolar a página junto. */
-      var lista = nova.querySelector(".feed-fila-abas");
-      var ativa = nova.querySelector('[aria-current="true"]');
-      if (lista && ativa && ativa.parentNode) {
-        var aba = ativa.parentNode;
-        lista.scrollLeft = Math.max(0,
-          aba.offsetLeft - lista.clientWidth + aba.offsetWidth + 8);
-        if (aba.offsetLeft < lista.scrollLeft)
-          lista.scrollLeft = Math.max(0, aba.offsetLeft - 8);
-      }
-    });
-  }
-  function removerBarras(q) {
-    [q.arquivoCard, q.colarCard].forEach(function (card) {
-      if (!card) return;
-      var bar = card.querySelector(":scope > .feed-fila-bar");
-      if (bar) bar.remove();
-    });
-    document.querySelectorAll(
-      'div[data-fila-chave="' + q.key + '"] > .feed-fila-bar'
-    ).forEach(function (bar) { bar.remove(); });
-  }
-  function finish(q, text) {
-    queues.delete(q.key);
-    removerBarras(q);
-    esconderPausada(q);
-    if (text) toast(text);
-  }
-
-  /* Guarda o texto editado do arquivo aberto antes de transitar.
-     A marcação da prévia chega pelo evento apollis-colar-estado
-     (Conta Corrente/ACESS ContaMax) ou fica guardada na própria
-     prévia de dias (Santander ContaMax). */
-  function salvarEdicaoAtual(q) {
-    var item = atual(q);
-    if (!item || !item.lido) return;
-    var ta = q.colarCard && q.colarCard.querySelector("textarea");
-    if (ta) item.texto = ta.value;
-  }
-  function detalheAbrir(q, item) {
-    if (q.key.indexOf("investimento:") === 0) {
-      return { area: "invest",
-        recId: q.key.slice("investimento:".length),
-        texto: item.texto || "", avisos: item.avisos || [],
-        nomeArquivo: item.name, restaurando: true };
-    }
-    var partes = q.key.slice("lancamentos:".length).split(":");
-    var recId = partes.pop();
-    var tipo = partes.pop();
-    var side = partes.join(":");
-    var soCM = tipo === "contamax";
-    return { area: soCM ? "acessInvest" : side, side: side,
-      recId: recId, soCM: soCM, texto: item.texto || "",
-      avisos: item.avisos || [], nomeArquivo: item.name,
-      sel: item.sel === undefined ? null : item.sel,
-      excluidos: item.excluidos || [], restaurando: true };
-  }
-  function mostrarItem(q, item) {
-    q.items.forEach(function (i) {
-      if (i.estado === "aberto") i.estado = "aguardando";
-    });
-    item.estado = "aberto";
-    q.currentId = item.id;
-    window.dispatchEvent(new CustomEvent("apollis-abrir-colar",
-      { detail: detalheAbrir(q, item) }));
-    render(q);
-  }
-  function entregar(q, item) {
-    q.lendoId = item.id;
-    q.lendoDesde = Date.now();
-    item.estado = "lendo";
-    render(q);
-    if (!receberArquivo(q.key, item.file)) {
-      q.lendoId = null;
-      item.estado = "erro";
-      render(q);
-      toast("Não abriu " + item.name + ". Veja a fila no cartão.");
-    }
-  }
-  function abrirItem(q, id) {
-    if (q.lendoId) return;
-    var item = itemPorId(q, id);
-    if (!item) return;
-    salvarEdicaoAtual(q);
-    if (item.lido) {
-      /* Já lido (aberto ou aguardando editado): volta para a
-         janela de edição com o texto guardado dele. */
-      mostrarItem(q, item);
-      return;
-    }
-    entregar(q, item);
-  }
-  function tirarItem(q, id) {
-    if (q.lendoId) return;
-    var item = itemPorId(q, id);
-    if (!item) return;
-    var eraAtual = id === q.currentId;
-    if (eraAtual) salvarEdicaoAtual(q);
-    q.items = q.items.filter(function (i) { return i.id !== id; });
-    if (!q.items.length) {
-      var texto = q.importados
-        ? "Fila pronta: " + q.importados +
-          (q.importados === 1 ? " arquivo" : " arquivos") +
-          " para " + q.destino + "."
-        : "";
-      if (eraAtual && item.lido) {
-        /* Tirou o último aberto: a janela de edição esvazia. */
-        window.dispatchEvent(new CustomEvent("apollis-abrir-colar",
-          { detail: detalheAbrir(q, { name: item.name, texto: "",
-            avisos: [], sel: null, excluidos: [] }) }));
-      }
-      finish(q, texto);
-      return;
-    }
-    if (eraAtual) {
-      q.currentId = null;
-      var proximo = q.items[0];
-      if (proximo.lido) mostrarItem(q, proximo);
-      else entregar(q, proximo);
-    } else {
-      render(q);
-    }
-  }
-
-  function novosItens(files) {
-    return files.map(function (f) {
-      return { id: ++seq, file: f, name: f.name,
-        estado: "aguardando", lido: false, texto: null,
-        avisos: null, sel: null, excluidos: [] };
-    });
-  }
-  function startQueue(key, files, destino) {
-    var existing = queues.get(key);
-    if (existing) {
-      existing.items = existing.items.concat(novosItens(files));
-      if (destino) existing.destino = destino;
-      render(existing);
-      if (existing.pauseNotified) mostrarPausada(existing);
-      toast("Mais " + files.length + " na fila (total " +
-        existing.items.length + ").");
-      return "somou";
-    }
-    var items = novosItens(files);
-    items[0].estado = "lendo";
-    var q = { key: key, destino: destino || "", items: items,
-      currentId: items[0].id, lendoId: items[0].id,
-      lendoDesde: Date.now(), importados: 0,
-      pauseNotified: false, pausaAte: 0,
-      arquivoCard: null, colarCard: null };
-    queues.set(key, q);
-    render(q);
-    scheduleCheck();
-    return q;
-  }
-
-  document.addEventListener("change", function (ev) {
-    var input = ev.target;
-    if (!isArquivoInput(input) || !input.files ||
-        !input.files.length) return;
-    var key = keyOf(input);
-    if (!key) return;
-    var files = [].slice.call(input.files);
-    if (queues.get(key)) {
-      /* Fila andando: os novos entram na espera, sem atropelar
-         o arquivo aberto nem a edição dele. */
-      startQueue(key, files, destinoOf(input));
-      ev.stopPropagation();
-      input.remove();
-      if (input.__apollisPosEscolha) input.__apollisPosEscolha();
-      return;
-    }
-    if (files.length < 2) return;
-    startQueue(key, files, destinoOf(input));
-    /* O evento segue e o campo entrega só o 1º arquivo; ele
-       abre na janela de edição como sempre. */
-  }, true);
-
-  /* Arrastar arquivo: em cima do cartão de enviar vale; fora
-     dele, avisa em vez de o navegador abrir o arquivo. */
-  function hasFiles(ev) {
-    return !!(ev.dataTransfer && ev.dataTransfer.types &&
-      [].indexOf.call(ev.dataTransfer.types, "Files") >= 0);
-  }
-  document.addEventListener("dragover", function (ev) {
-    if (!hasFiles(ev)) return;
-    ev.preventDefault();
-    if (ev.dataTransfer) ev.dataTransfer.dropEffect = "copy";
-  }, true);
-  document.addEventListener("drop", function (ev) {
-    if (!hasFiles(ev)) return;
-    var files = ev.dataTransfer.files
-      ? [].slice.call(ev.dataTransfer.files) : [];
-    if (!files.length) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    var card = ev.target && ev.target.closest
-      ? ev.target.closest('.feed-card[data-feed-option="arquivo"]')
-      : null;
-    var chave = card ? keyOf(card) : "";
-    if (!card || !chave) {
-      toast("Nada importado. Solte no cartão Enviar arquivo.");
-      return;
-    }
-    if (queues.get(chave)) {
-      startQueue(chave, files, destinoOf(card));
-      return;
-    }
-    if (files.length === 1) {
-      if (!receberArquivo(chave, files[0]))
-        toast("Não recebi " + files[0].name +
-          ". Escolha pelo Enviar arquivo.");
-      return;
-    }
-    var q = startQueue(chave, files, destinoOf(card));
-    if (!receberArquivo(chave, files[0])) {
-      q.lendoId = null;
-      q.items[0].estado = "erro";
-      render(q);
-      toast("Não abriu " + files[0].name + ". Veja a fila no cartão.");
-    }
-  }, true);
-
-  /* Leu o arquivo e abriu na janela de edição: ele vira o
-     aberto da fila, com o texto guardado para transitar. */
-  function chaveDoDetalhe(d) {
-    if (!d) return "";
-    if (d.area === "invest" && d.recId)
-      return "investimento:" + d.recId;
-    if (d.side && d.recId)
-      return "lancamentos:" + d.side + ":" +
-        (d.soCM ? "contamax" : "conta-corrente") + ":" + d.recId;
-    return "";
-  }
-  window.addEventListener("apollis-abrir-colar", function (ev) {
-    var d = ev.detail || {};
-    if (d.restaurando) return;
-    var q = queues.get(chaveDoDetalhe(d));
-    if (!q) return;
-    var item = q.lendoId ? itemPorId(q, q.lendoId) : null;
-    if (!item && d.nomeArquivo) {
-      /* Leitura que terminou depois do aviso de demora. */
-      item = q.items.filter(function (i) {
-        return i.name === d.nomeArquivo && !i.lido;
-      })[0] || null;
-    }
-    if (!item) { render(q); return; }
-    /* Só na leitura que terminou tarde (sem lendoId): no
-       trânsito normal a edição já foi guardada ao clicar, e
-       guardar de novo aqui pegaria o texto novo da janela. */
-    if (!q.lendoId && item.id !== q.currentId) salvarEdicaoAtual(q);
-    q.items.forEach(function (i) {
-      if (i.estado === "aberto") i.estado = "aguardando";
-    });
-    item.lido = true;
-    item.estado = "aberto";
-    item.texto = d.texto || "";
-    item.avisos = d.avisos || [];
-    item.sel = null;
-    item.excluidos = [];
-    q.currentId = item.id;
-    q.lendoId = null;
-    q.pauseNotified = false;
-    render(q);
-    scheduleCheck();
-  });
-  /* Marcação da prévia do arquivo aberto, guardada ao transitar. */
-  window.addEventListener("apollis-colar-estado", function (ev) {
-    var d = ev.detail || {};
-    var q = queues.get(d.chave);
-    if (!q) return;
-    var item = atual(q);
-    if (!item || !item.lido) return;
-    item.sel = d.sel;
-    item.excluidos = d.excluidos || [];
-  });
-  /* Importou o aberto na janela de edição: ele sai da fila e
-     o próximo abre (editado, se já tinha sido aberto). */
-  window.addEventListener("apollis-feed-salvou", function (ev) {
-    var d = ev.detail || {};
-    if (d.origem !== "colar" || !d.chave) return;
-    var q = queues.get(d.chave);
-    if (!q) return;
-    var item = atual(q);
-    if (!item) return;
-    q.items = q.items.filter(function (i) { return i.id !== item.id; });
-    q.importados += 1;
-    if (q.lendoId === item.id) q.lendoId = null;
-    if (!q.items.length) {
-      finish(q, "Fila pronta: " + q.importados +
-        (q.importados === 1 ? " arquivo" : " arquivos") +
-        " para " + q.destino + ".");
-      return;
-    }
-    q.currentId = null;
-    q.pausaAte = Date.now() + 2000;
-    if (!cardsDaFila(q).length) {
-      /* Importou e trocou de conta: o próximo não abre na
-         conta nova; a fila pausa e continua ao voltar. */
-      q.pausaAte = 0;
-      q.pauseNotified = false;
-      scheduleCheck();
-      return;
-    }
-    if (q.lendoId) { render(q); return; }
-    var proximo = q.items[0];
-    if (proximo.lido) mostrarItem(q, proximo);
-    else entregar(q, proximo);
-  });
-
-  var scheduled = false;
-  function scheduleCheck() {
-    if (scheduled) return;
-    scheduled = true;
-    setTimeout(check, 120);
-  }
-  function check() {
-    scheduled = false;
-    queues.forEach(function (q) {
-      var cards = cardsDaFila(q);
-      cards.forEach(function (card) {
-        var dest = card.getAttribute("data-fila-destino");
-        if (dest) q.destino = dest;
-      });
-      if (cards.length) {
-        var voltou = q.pauseNotified;
-        q.pauseNotified = false;
-        /* Voltou para a conta de origem: o aviso fixo sai. */
-        esconderPausada(q);
-        salvarEdicaoAtual(q);
-        render(q);
-        if (voltou && !q.lendoId) {
-          /* Voltou para a conta de origem com o painel aberto:
-             a edição continua onde parou, com texto, avisos e
-             marcação guardados. Sem aberto (importou e trocou
-             de conta), o próximo da fila abre agora. */
-          var colarPresente = Array.prototype.some.call(cards,
-            function (card) {
-              return !card.hasAttribute("data-arquivo-chave");
-            });
-          var itemVoltou = atual(q);
-          if (colarPresente && itemVoltou && itemVoltou.lido)
-            mostrarItem(q, itemVoltou);
-          else if (!itemVoltou && q.items.length) {
-            var proximoVoltou = q.items[0];
-            if (proximoVoltou.lido) mostrarItem(q, proximoVoltou);
-            else entregar(q, proximoVoltou);
-          }
-        }
-      } else if (!q.lendoId && Date.now() > q.pausaAte) {
-        /* Cartão da conta de origem fora da tela (trocou de
-           conta/área ou fechou o painel): a fila pausa aqui e
-           só continua lá; nenhum arquivo abre em outra conta.
-           O aviso fica fixo na tela até ele voltar para a
-           conta de origem (v391): sem sumir por tempo e sem
-           ×. Chamar de novo só atualiza a contagem/destino. */
-        q.pauseNotified = true;
-        mostrarPausada(q);
-      } else if (!q.pauseNotified && !q.lendoId && !q.pausaTimer) {
-        /* Pausa curta logo depois de importar: confere de
-           novo quando ela acabar, para o aviso fixo nascer
-           mesmo sem outra mudança na tela. */
-        q.pausaTimer = setTimeout(function () {
-          q.pausaTimer = null;
-          scheduleCheck();
-        }, Math.max(50, q.pausaAte - Date.now() + 50));
-      }
-      if (q.lendoId) {
-        var item = itemPorId(q, q.lendoId);
-        var arq = q.arquivoCard;
-        var alerta = arq && arq.querySelector('[role="alert"]');
-        var lendo = arq && /Lendo .+…/.test(arq.textContent || "");
-        if (item && alerta && !lendo &&
-            Date.now() - q.lendoDesde > 600) {
-          q.lendoId = null;
-          item.estado = "erro";
-          if (!atual(q)) q.currentId = item.id;
-          render(q);
-          toast("Erro neste arquivo (" + item.name +
-            "). Veja a fila no cartão.");
-        } else if (item && Date.now() - q.lendoDesde > 90000) {
-          q.lendoId = null;
-          item.estado = "erro";
-          render(q);
-          toast("Sem prévia: " + item.name +
-            ". Toque nele na fila para tentar de novo.");
-        }
-      }
-    });
-  }
-  if (window.__apollisObservar) {
-    window.__apollisObservar(scheduleCheck, { characterData: true });
-  } else {
-    new MutationObserver(scheduleCheck).observe(document.documentElement,
-      { childList: true, subtree: true, characterData: true });
-  }
-})();
-</script>
 <style>
 /* ===== Ajuste v168 — Alimentar do ACESS ContaMax =====
    O formulário do lançamento manual do ACESS/ContaMax é o mesmo do
@@ -27351,18 +27463,6 @@ div[data-acess-investimento="true"] form.feed-card .grid{
 div[data-acess-investimento="true"] form.feed-card .grid>div>span{
   display:block!important;white-space:normal!important}div[data-acess-investimento="true"] form.feed-card input{
   width:100%!important}
-</style>
-<style>
-/* ===== Ajuste v169 — aviso da fila de arquivos visível =====
-   O aviso da fila (.feed-fila) é um parágrafo do cartão de
-   enviar arquivo, e as regras que escondem o texto explicativo
-   depois de escolher o arquivo escondiam ele junto — justamente
-   na prévia e no erro, quando ele precisa aparecer (inclusive o
-   botão "Abrir próximo arquivo"). Ele fica sempre visível. */
-.feed-card[data-feed-option="arquivo"]>p.feed-fila,
-.feed-card[data-feed-option="arquivo"]:has(>div)>p.feed-fila,
-.feed-card[data-feed-option="arquivo"]:has(>p[role="alert"])>p.feed-fila{
-  display:block!important}
 </style>
 
 <style>
@@ -27382,20 +27482,6 @@ div[data-acess-investimento="true"] form.feed-card .grid>div>span{
 div[data-acess-investimento="true"]>div:first-child{
     padding-right:12px!important}
 
-</style>
-<style>
-/* ===== Ajuste v176 — menu Alimentar no lugar, sem empurrar =====
-   Desfaz o v173: aberto, o menu NÃO entra no fluxo do
-   cabeçalho. O botão ＋ Alimentar fica exatamente onde estava
-   (canto direito da caixa da área) e o menu abre flutuando
-   logo abaixo dele, por cima do conteúdo, sem deslocar o
-   botão, sem empurrar totais/busca/cartões para baixo e sem
-   deixar espaço vazio — em todas as áreas (Santander e ACESS
-   da Conta Corrente, Santander e ACESS da ContaMax), no celular
-   e no computador. */
-.feed-wrap>.feed-menu{
-  position:absolute!important;right:0!important;
-  top:calc(100% + 8px)!important;z-index:131!important}
 </style>
 
 
@@ -27490,13 +27576,9 @@ div[data-acess-investimento="true"]>div:first-child{
 </script>
 <style>
 /* ===== Ajuste v204 — auditoria alimentar/importar =====
-   Menu Alimentar curto (sem título, sem texto embaixo de cada
-   opção): cobre menos da tela ao abrir, continua flutuando logo
-   abaixo do botão sem empurrar o conteúdo (v176). Caixa de data
-   do lançamento manual ocupando a coluna do formulário. */
-.feed-wrap>.feed-menu{width:240px!important;max-width:1100.8px!important;
-  padding:5px!important;border-radius:14px!important}.feed-wrap .feed-item{padding:7px 9px!important;gap:9px!important}.feed-wrap .feed-item .feed-ico{width:28px!important;height:28px!important;
-  border-radius:8px!important}.feed-card[data-feed-option="manual"] .caixa-data{
+   Caixa de data do lançamento manual ocupando a coluna do
+   formulário. */
+.feed-card[data-feed-option="manual"] .caixa-data{
   display:flex!important;width:100%!important}.feed-card[data-feed-option="manual"] .caixa-data-texto{
   flex:1 1 auto!important;width:auto!important;min-width:0!important}
 </style>
