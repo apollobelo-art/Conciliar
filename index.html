@@ -5902,7 +5902,22 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      duplicar com data de outro ano oferece salvar na
      mesma conta do ano correspondente, como o manual,
      o editar data e o alimentar já ofereciam. */
-  var APOLLIS_VERSAO = "v389-2026-12-29";
+  /* v390 (pedido dele): a fila de vários arquivos fica
+     visível na janela de edição (nome de cada arquivo e
+     conta/lado de destino), dá para transitar livremente
+     clicando em qualquer arquivo aguardando, sem importar
+     nem cancelar o aberto, e a edição de cada um fica
+     guardada ao transitar. A fila continua amarrada à
+     conta/lado/área onde começou. Sai a faixa roxa
+     "Arquivo lido para ..." e as faixas de aviso de linhas
+     com informação repetida (a informação fica dentro das
+     não reconhecidas, com o motivo em cada linha), e as linhas
+     não reconhecidas aparecem todas na lista rolável,
+     sem corte em 30/50 e sem "e mais N". Trocar de conta
+     nunca abre janela do Alimentar na conta nova: o painel
+     aberto é guardado por conta e volta ao retornar, com a
+     fila pausada e aviso nomeando a conta/lado de origem. */
+  var APOLLIS_VERSAO = "v390-2026-12-29";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -6681,8 +6696,11 @@ function apTextoCelula(c){if(c instanceof Date){let d=U2(c);return d?d.split("-"
 if(typeof c==="number")return String(c).replace(".",",");
 return zh(c)}
 function apTextoLinhas(rows){return rows.map((row)=>(row??[]).map(apTextoCelula).join("\t")).join("\n").replace(/\n+$/,"")}
-async function Gae(e){let t=(e.fileName.split(".").pop()??"").toLowerCase(),a=[],n=(r,s,i,texto)=>{if(i.duplicadas)a.push(i.duplicadas.toLocaleString("pt-BR")+(i.duplicadas===1?" linha":" linhas")+" com informação repetida não importada"+(i.duplicadas===1?"":"s")+". Corrija no texto se quiser.");if(i.balanceIgnored)a.push("Coluna de saldo ignorada.");if(i.truncated)a.push("Arquivo grande: li só os primeiros 20.000 lançamentos. Divida em períodos menores.");return{kind:r,sheetName:s,entries:i.entries,skipped:i.skipped.slice(0,50),skippedCount:i.skipped.length,warnings:a,textoOriginal:texto}};let kind=apSniff(e.bytes);if(kind==="excel"){let r;try{r=Im(e.bytes,{type:"array",cellDates:!0})}catch{throw Error("Não consegui abrir esse Excel. Se ele tiver senha, remova a senha e tente de novo; se baixou agora do banco/sistema, baixe de novo e tente outra vez.")}let s=e.side==="santander"?"santander":"acess",todas=r.SheetNames.map((c)=>{let f=r.Sheets[c],d=f?kU.sheet_to_json(f,{header:1,raw:!0,defval:""}):[];return{name:c,rows:d,result:Uae(d)}}),i=todas.filter((c)=>c.result.entries.length>0);if(i.length===0){let dupSheets=todas.filter((c)=>c.result.duplicadas>0);if(dupSheets.length){let o=dupSheets.reduce((c,f)=>f.result.duplicadas>c.result.duplicadas?f:c);if(r.SheetNames.length>1)a.push(`Arquivo com ${r.SheetNames.length} abas — li a aba "${o.name}".`);return n("excel",o.name,o.result,apTextoLinhas(o.rows))}throw Error("Não encontrei lançamentos nesse Excel. Confira se a aba tem as colunas de data, histórico e valor.")}let o=i.find((c)=>yi(c.name).includes(s))??i.reduce((c,f)=>f.result.entries.length>c.result.entries.length?f:c);if(r.SheetNames.length>1)a.push(`Arquivo com ${r.SheetNames.length} abas — li a aba "${o.name}".`);return n("excel",o.name,o.result,apTextoLinhas(o.rows))}if(kind==="pdf"){let r;try{r=(await eG(e.bytes,{mergePages:!1})).text.join(`\n`)}catch{throw Error("Não consegui ler esse PDF. Se ele tiver senha, remova a senha e tente de novo.")}if(r.replace(/\s/g,"").length<20)throw Error("Esse PDF parece ser uma imagem escaneada, sem texto para ler. Tente o PDF gerado pelo banco/sistema ou um Excel/CSV.");let s=aG(r);if(s.entries.length===0&&!s.duplicadas)throw Error("Li o texto do PDF, mas não reconheci lançamentos (data + valor) nele. Confira se é o extrato do período.");return n("pdf",null,s,r)}let txt=nG(e.bytes);if(/<OFX>|<STMTTRN>/i.test(txt)){let r=Pae(txt);if(r.entries.length===0&&!r.duplicadas)throw Error("Não encontrei lançamentos nesse arquivo OFX.");return n("ofx",null,r,txt)}if(/^\s*(!Type:|!Account)/im.test(txt)||t==="qif"){let r=apQif(txt);if(r.entries.length===0&&!r.duplicadas)throw Error("Não encontrei lançamentos nesse arquivo QIF.");return n("qif",null,r,txt)}if(/<table[\s>]/i.test(txt)){let rows=apRowsHtml(txt),r=Uae(rows);if(r.entries.length>0||r.duplicadas)return n("excel",null,r,apTextoLinhas(rows))}if(/<Workbook[\s>]/i.test(txt)&&/<Row[\s>]/i.test(txt)){let rows=apRowsXml(txt),r=Uae(rows);if(r.entries.length>0||r.duplicadas)return n("excel",null,r,apTextoLinhas(rows))}let s=Lve(txt);if(s.entries.length===0&&!s.duplicadas)throw Error("Não reconheci lançamentos nesse arquivo. Envie o extrato em Excel (.xlsx, .xls, .xlsb, .ods), PDF, CSV, TXT ou OFX — pode ser o arquivo do banco mesmo sem extensão. Cada lançamento precisa de data, histórico e valor.");return n(t==="txt"?"texto":"csv",null,s,txt)}var H2=["applicationCents","principalRedeemedCents","grossRedeemedCents","iofWithheldCents","irWithheldCents","netRedeemedCents","yieldGrossCents","yieldNetCents","judicialTransferCents","balancePrincipalCents","balanceGrossCents","taxProvisionIofCents","taxProvisionIrCents","netBalanceCents","judicialBlockPrincipalCents","judicialBlockNetInterestCents","availableBalanceCents"];function Vae(e){return{date:e,applicationCents:0,principalRedeemedCents:0,grossRedeemedCents:0,iofWithheldCents:0,irWithheldCents:0,netRedeemedCents:0,yieldGrossCents:0,yieldNetCents:0,judicialTransferCents:0,balancePrincipalCents:0,balanceGrossCents:0,taxProvisionIofCents:0,taxProvisionIrCents:0,netBalanceCents:0,judicialBlockPrincipalCents:0,judicialBlockNetInterestCents:0,availableBalanceCents:0}}function invMapHeaders(a,i,s){let o={date:-1},used={};let find=(pred)=>{for(let idx=0;idx<a.length;idx+=1){if(used[idx])continue;if(pred(a[idx]||"",idx))return idx}return-1};let set=(field,idx)=>{if(idx>=0&&o[field]===void 0){o[field]=idx;used[idx]=1}};let isData=(x)=>x==="data"||x.startsWith("data ");let dPrev=s?s.findIndex(isData):-1,dCur=a.findIndex(isData);o.date=dPrev>=0?dPrev:dCur>=0?dCur:0;used[o.date]=1;set("applicationCents",find((x)=>x.includes("valor da aplicacao")||x==="aplicacao"||x.startsWith("aplicacao ")));set("principalRedeemedCents",find((x)=>x.includes("principal resgatado")));set("grossRedeemedCents",find((x)=>x.includes("bruto resgatado")));set("iofWithheldCents",find((x)=>x.includes("iof retido")||x==="iof"));set("irWithheldCents",find((x)=>x.includes("ir retido")||x.includes("irrf retido")||x==="ir"));set("netRedeemedCents",find((x)=>x.includes("liquido resgatado")));set("yieldGrossCents",find((x)=>x.includes("rendimento")&&x.includes("principal")));set("yieldNetCents",find((x)=>x.includes("rendimento")&&(x.includes("juros")||x.includes("liquido"))));set("judicialTransferCents",find((x)=>x.includes("transferencia")));set("balancePrincipalCents",find((x)=>x.includes("saldo principal")));set("balanceGrossCents",find((x)=>x.includes("saldo bruto")));set("taxProvisionIofCents",find((x)=>x.includes("provisao")&&x.includes("iof")));set("taxProvisionIrCents",find((x)=>x.includes("provisao")&&(x.includes("irrf")||/\bir\b/.test(x))));set("netBalanceCents",find((x)=>x.includes("saldo liquido")));set("judicialBlockPrincipalCents",find((x)=>x.includes("bloqueio")&&x.includes("principal")));set("judicialBlockNetInterestCents",find((x)=>x.includes("bloqueio")&&(x.includes("juros")||x.includes("liquido"))));set("availableBalanceCents",find((x)=>x.includes("saldo disponivel")));let group=(pred,first,second,subSecond)=>{let idx=find(pred);if(idx<0)return;set(first,idx);if(o[second]===void 0&&idx+1<a.length&&!used[idx+1]&&((a[idx+1]||"")===""||(i&&subSecond.test(i[idx+1]||""))))set(second,idx+1)};group((x)=>x.includes("rendimento"),"yieldGrossCents","yieldNetCents",/juros|liquido/);group((x)=>x==="saldo","balancePrincipalCents","balanceGrossCents",/bruto/);group((x)=>x.includes("provisao"),"taxProvisionIofCents","taxProvisionIrCents",/irrf|^ir$/);group((x)=>x.includes("bloqueio"),"judicialBlockPrincipalCents","judicialBlockNetInterestCents",/juros|liquido/);if(o.applicationCents===void 0)return null;let mapped=H2.filter((f)=>o[f]!==void 0).length;return mapped>=4?o:null}function Fve(e){for(let t=0;t<Math.min(e.length,30);t+=1){let a=(e[t]??[]).map((I)=>yi(zh(I)));if(!a.some((I)=>I.includes("aplicacao")))continue;let s=(e[t-1]??[]).map((I)=>yi(zh(I))),i=(e[t+1]??[]).map((I)=>yi(zh(I)));let o=invMapHeaders(a,i,s);if(!o)continue;let A=i.some((I)=>["bruto","liquido","principal","iof","ir","juros liquidos"].includes(I));return{map:o,headerEnd:A?t+1:t}}return null}function Xae(e){let t=new Map,a=[],n=0,r=new Set,s=Fve(e),i=!s,l=s?.map??{date:0};if(i)H2.forEach((c,f)=>{l[c]=f+1});let o=s?s.headerEnd+1:0;for(let c=o;c<e.length;c+=1){let f=e[c]??[],d=f.map(zh);if(d.every((C)=>C===""))continue;let u=U2(f[l.date]),h=0;if(!u&&i)for(let C=0;C<f.length;C+=1){let w=U2(f[C]);if(w){u=w,h=C-l.date;break}}if(!u){let C=yi(d.join(" "));if(/^(data|total|subtotal)/.test(C)||C.includes("aplicacoes")||C.includes("posicao no dia"))continue;if(t.size>0)a.push(d.filter(Boolean).join(" | "));continue}let p=Vae(u),m=0;for(let C of H2){let w=l[C];if(w===void 0)continue;let x=Hh(f[w+h]);if(x!==null)p[C]=x,m+=1}if(m===0){a.push(d.filter(Boolean).join(" | "));continue}if(t.has(u))n+=1,r.add(u);if(t.set(u,p),t.size>=z2)break}return{days:[...t.values()].sort((c,f)=>c.date.localeCompare(f.date)),skipped:a,duplicateDates:n,duplicateDateList:[...r].sort(),truncated:t.size>=z2}}function rG(e){let t=new Map,a=[],n=0,r=new Set,s=null,lm=null,i=e.match(/per[ií]odo[^0-9]*\d{1,2}[/\-.]\d{1,2}[/\-.](\d{4})/i);if(i)s=Number(i[1]);let moneyRe=/-?\(?\d{1,3}(?:\.\d{3})*,\d{2}-?\)?|-?\d+,\d{2}-?/g;let moneyCount=(str)=>(str.match(moneyRe)||[]).length;let text=e.replace(/(\d,\d{2})(\d{2}\/\d{2}\/\d{4})/g,"$1\n$2").replace(/(\d,\d{2})\s+(\d{2}\/\d{2}\/\d{4})(?=[\s\-])/g,"$1\n$2");let lines=[];for(let raw of text.split(/\r?\n/)){let o=raw.replace(/\s+/g," ").trim();if(!o)continue;let prev=lines[lines.length-1];if(prev&&/^\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4}/.test(prev)&&moneyCount(prev)<17&&!/^\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4}/.test(o)&&moneyCount(o)>0&&!/[a-zA-Z]{4,}/.test(o))lines[lines.length-1]=prev+" "+o;else lines.push(o)}for(let o of lines){let c=o.match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4}|\d{2})/)||o.match(tG);if(!c||(c.index??0)>4)continue;let rest=o.slice((c.index??0)+c[0].length);if(c[3]&&c[3].length===4&&/^[.,]/.test(rest)){rest=c[3].slice(2)+rest;c[3]=c[3].slice(0,2)}rest=rest.replace(/(\d)\s+\.\s*(\d{3},\d{2})/g,"$1.$2").replace(/(\d)\s*,\s+(\d{2})(?!\d)/g,"$1,$2");let f=[...rest.matchAll(moneyRe)].map((p)=>P2(p[0])).filter((p)=>p!==null);if(f.length<6){if(f.length>0)a.push(o);continue}if(f.length>17){let best=f.slice(0,17),bestScore=-1;for(let off=0;off+17<=f.length;off+=1){let w=f.slice(off,off+17),score=0,eq=(a,b)=>Math.abs(a-b)<=5;if(eq(w[2],w[1]+w[6]))score+=1;if(eq(w[5],w[2]-w[3]-w[4]))score+=1;if(eq(w[13],w[10]-w[11]-w[12]))score+=1;if(eq(w[16],w[13]-w[14]-w[15]))score+=1;if(w[0]>=0&&w[2]>=0&&w[5]>=0)score+=1;if(score>bestScore){bestScore=score;best=w}}f=best}let d=c[3]?Number(c[3]):s;if(!c[3]&&d!==null&&lm!==null&&Number(c[2])<lm&&lm-Number(c[2])>=6)d+=1;if(d!==null&&d<100)d+=2000;if(d===null){a.push(o);continue}let u=Cf(d,Number(c[2]),Number(c[1]));if(!u){a.push(o);continue}s=d,lm=Number(c[2]);let h=Vae(u);if(H2.forEach((p,m)=>{let C=f[m];if(C!==void 0)h[p]=C}),t.has(u))n+=1,r.add(u);if(t.set(u,h),t.size>=z2)break}return{days:[...t.values()].sort((l,o)=>l.date.localeCompare(o.date)),skipped:a,duplicateDates:n,duplicateDateList:[...r].sort(),truncated:t.size>=z2}}function Bve(e){let t=e.split(/\r?\n/).filter((o)=>o.trim().length>0),a=t.slice(0,20).join(`
-`),n=["\t",";","|"],r=";",s=-1;for(let o of n){let c=a.split(o).length-1;if(c>s)s=c,r=o}if(s<=0)return rG(e);let i=t.map((o)=>zae(o,r)),l=Xae(i);if(l.days.length===0)return rG(e);return l}async function Wae(e){let t=(e.fileName.split(".").pop()??"").toLowerCase(),a=[],n=(r,s,i,texto)=>{if(i.duplicateDates>0)a.push(i.duplicateDates===1?"1 dia repetido no arquivo (vale o último).":`${i.duplicateDates} dias repetidos no arquivo (vale o último).`);if(i.truncated)a.push("Arquivo grande: li só os primeiros 20.000 dias. Divida em períodos menores.");return{kind:r,sheetName:s,days:i.days,skipped:i.skipped.slice(0,50),skippedCount:i.skipped.length,warnings:a,duplicateDates:i.duplicateDateList,textoOriginal:texto}};let kind=apSniff(e.bytes);if(kind==="excel"){let r;try{r=Im(e.bytes,{type:"array",cellDates:!0})}catch{throw Error("Não consegui abrir esse Excel. Se ele tiver senha, remova a senha e tente de novo; se baixou agora do banco, baixe de novo e tente outra vez.")}let s=r.SheetNames.map((l)=>{let o=r.Sheets[l],c=o?kU.sheet_to_json(o,{header:1,raw:!0,defval:""}):[];return{name:l,rows:c,result:Xae(c)}}).filter((l)=>l.result.days.length>0);if(s.length===0)throw Error("Não encontrei a tabelinha do extrato de investimento nesse Excel. Confira se a aba EXTRATO INVESTIMENTO (aplicação, resgate, IOF, IR) está no arquivo.");let i=s.find((l)=>yi(l.name).includes("extrato invest"))??s.find((l)=>yi(l.name).includes("invest"))??s.reduce((l,o)=>o.result.days.length>l.result.days.length?o:l);if(r.SheetNames.length>1)a.push(`Arquivo com ${r.SheetNames.length} abas — li a aba "${i.name}".`);return n("excel",i.name,i.result,apTextoLinhas(i.rows))}if(kind==="pdf"){let r;try{r=(await eG(e.bytes,{mergePages:!1})).text.join(`\n`)}catch{throw Error("Não consegui ler esse PDF. Se ele tiver senha, remova a senha e tente de novo.")}if(r.replace(/\s/g,"").length<20)throw Error("Esse PDF parece ser uma imagem escaneada, sem texto para ler. Tente o PDF gerado pelo banco ou um Excel/CSV.");let s=rG(r);if(s.days.length===0)throw Error("Li o texto do PDF, mas não reconheci a tabelinha do extrato de investimento (data + aplicação/resgate/IOF/IR). Confira se é o extrato de investimento do período.");return n("pdf",null,s,r)}let txt=nG(e.bytes);if(/<table[\s>]/i.test(txt)){let rows=apRowsHtml(txt),r=Xae(rows);if(r.days.length>0)return n("excel",null,r,apTextoLinhas(rows))}if(/<Workbook[\s>]/i.test(txt)&&/<Row[\s>]/i.test(txt)){let rows=apRowsXml(txt),r=Xae(rows);if(r.days.length>0)return n("excel",null,r,apTextoLinhas(rows))}let r=Bve(txt);if(r.days.length===0)throw Error("Não reconheci o extrato de investimento nesse arquivo. Envie o extrato ContaMax em Excel (.xlsx, .xls, .xlsb, .ods), PDF, CSV ou TXT — pode ser o arquivo do banco mesmo sem extensão.");return n(t==="txt"?"texto":"csv",null,r,txt)}var Yae="conciliacoes-arquivo-unico-v1",Wl=null;function vf(e){return JSON.parse(JSON.stringify(e))}
+async function Gae(e){let t=(e.fileName.split(".").pop()??"").toLowerCase(),a=[],n=(r,s,i,texto)=>{/* v390: sem faixa de aviso de informação
+     repetida; a linha barrada fica nas não reconhecidas,
+     com o motivo nela. */
+     if(i.balanceIgnored)a.push("Coluna de saldo ignorada.");if(i.truncated)a.push("Arquivo grande: li só os primeiros 20.000 lançamentos. Divida em períodos menores.");return{kind:r,sheetName:s,entries:i.entries,skipped:i.skipped,skippedCount:i.skipped.length,warnings:a,textoOriginal:texto}};let kind=apSniff(e.bytes);if(kind==="excel"){let r;try{r=Im(e.bytes,{type:"array",cellDates:!0})}catch{throw Error("Não consegui abrir esse Excel. Se ele tiver senha, remova a senha e tente de novo; se baixou agora do banco/sistema, baixe de novo e tente outra vez.")}let s=e.side==="santander"?"santander":"acess",todas=r.SheetNames.map((c)=>{let f=r.Sheets[c],d=f?kU.sheet_to_json(f,{header:1,raw:!0,defval:""}):[];return{name:c,rows:d,result:Uae(d)}}),i=todas.filter((c)=>c.result.entries.length>0);if(i.length===0){let dupSheets=todas.filter((c)=>c.result.duplicadas>0);if(dupSheets.length){let o=dupSheets.reduce((c,f)=>f.result.duplicadas>c.result.duplicadas?f:c);if(r.SheetNames.length>1)a.push(`Arquivo com ${r.SheetNames.length} abas — li a aba "${o.name}".`);return n("excel",o.name,o.result,apTextoLinhas(o.rows))}throw Error("Não encontrei lançamentos nesse Excel. Confira se a aba tem as colunas de data, histórico e valor.")}let o=i.find((c)=>yi(c.name).includes(s))??i.reduce((c,f)=>f.result.entries.length>c.result.entries.length?f:c);if(r.SheetNames.length>1)a.push(`Arquivo com ${r.SheetNames.length} abas — li a aba "${o.name}".`);return n("excel",o.name,o.result,apTextoLinhas(o.rows))}if(kind==="pdf"){let r;try{r=(await eG(e.bytes,{mergePages:!1})).text.join(`\n`)}catch{throw Error("Não consegui ler esse PDF. Se ele tiver senha, remova a senha e tente de novo.")}if(r.replace(/\s/g,"").length<20)throw Error("Esse PDF parece ser uma imagem escaneada, sem texto para ler. Tente o PDF gerado pelo banco/sistema ou um Excel/CSV.");let s=aG(r);if(s.entries.length===0&&!s.duplicadas)throw Error("Li o texto do PDF, mas não reconheci lançamentos (data + valor) nele. Confira se é o extrato do período.");return n("pdf",null,s,r)}let txt=nG(e.bytes);if(/<OFX>|<STMTTRN>/i.test(txt)){let r=Pae(txt);if(r.entries.length===0&&!r.duplicadas)throw Error("Não encontrei lançamentos nesse arquivo OFX.");return n("ofx",null,r,txt)}if(/^\s*(!Type:|!Account)/im.test(txt)||t==="qif"){let r=apQif(txt);if(r.entries.length===0&&!r.duplicadas)throw Error("Não encontrei lançamentos nesse arquivo QIF.");return n("qif",null,r,txt)}if(/<table[\s>]/i.test(txt)){let rows=apRowsHtml(txt),r=Uae(rows);if(r.entries.length>0||r.duplicadas)return n("excel",null,r,apTextoLinhas(rows))}if(/<Workbook[\s>]/i.test(txt)&&/<Row[\s>]/i.test(txt)){let rows=apRowsXml(txt),r=Uae(rows);if(r.entries.length>0||r.duplicadas)return n("excel",null,r,apTextoLinhas(rows))}let s=Lve(txt);if(s.entries.length===0&&!s.duplicadas)throw Error("Não reconheci lançamentos nesse arquivo. Envie o extrato em Excel (.xlsx, .xls, .xlsb, .ods), PDF, CSV, TXT ou OFX — pode ser o arquivo do banco mesmo sem extensão. Cada lançamento precisa de data, histórico e valor.");return n(t==="txt"?"texto":"csv",null,s,txt)}var H2=["applicationCents","principalRedeemedCents","grossRedeemedCents","iofWithheldCents","irWithheldCents","netRedeemedCents","yieldGrossCents","yieldNetCents","judicialTransferCents","balancePrincipalCents","balanceGrossCents","taxProvisionIofCents","taxProvisionIrCents","netBalanceCents","judicialBlockPrincipalCents","judicialBlockNetInterestCents","availableBalanceCents"];function Vae(e){return{date:e,applicationCents:0,principalRedeemedCents:0,grossRedeemedCents:0,iofWithheldCents:0,irWithheldCents:0,netRedeemedCents:0,yieldGrossCents:0,yieldNetCents:0,judicialTransferCents:0,balancePrincipalCents:0,balanceGrossCents:0,taxProvisionIofCents:0,taxProvisionIrCents:0,netBalanceCents:0,judicialBlockPrincipalCents:0,judicialBlockNetInterestCents:0,availableBalanceCents:0}}function invMapHeaders(a,i,s){let o={date:-1},used={};let find=(pred)=>{for(let idx=0;idx<a.length;idx+=1){if(used[idx])continue;if(pred(a[idx]||"",idx))return idx}return-1};let set=(field,idx)=>{if(idx>=0&&o[field]===void 0){o[field]=idx;used[idx]=1}};let isData=(x)=>x==="data"||x.startsWith("data ");let dPrev=s?s.findIndex(isData):-1,dCur=a.findIndex(isData);o.date=dPrev>=0?dPrev:dCur>=0?dCur:0;used[o.date]=1;set("applicationCents",find((x)=>x.includes("valor da aplicacao")||x==="aplicacao"||x.startsWith("aplicacao ")));set("principalRedeemedCents",find((x)=>x.includes("principal resgatado")));set("grossRedeemedCents",find((x)=>x.includes("bruto resgatado")));set("iofWithheldCents",find((x)=>x.includes("iof retido")||x==="iof"));set("irWithheldCents",find((x)=>x.includes("ir retido")||x.includes("irrf retido")||x==="ir"));set("netRedeemedCents",find((x)=>x.includes("liquido resgatado")));set("yieldGrossCents",find((x)=>x.includes("rendimento")&&x.includes("principal")));set("yieldNetCents",find((x)=>x.includes("rendimento")&&(x.includes("juros")||x.includes("liquido"))));set("judicialTransferCents",find((x)=>x.includes("transferencia")));set("balancePrincipalCents",find((x)=>x.includes("saldo principal")));set("balanceGrossCents",find((x)=>x.includes("saldo bruto")));set("taxProvisionIofCents",find((x)=>x.includes("provisao")&&x.includes("iof")));set("taxProvisionIrCents",find((x)=>x.includes("provisao")&&(x.includes("irrf")||/\bir\b/.test(x))));set("netBalanceCents",find((x)=>x.includes("saldo liquido")));set("judicialBlockPrincipalCents",find((x)=>x.includes("bloqueio")&&x.includes("principal")));set("judicialBlockNetInterestCents",find((x)=>x.includes("bloqueio")&&(x.includes("juros")||x.includes("liquido"))));set("availableBalanceCents",find((x)=>x.includes("saldo disponivel")));let group=(pred,first,second,subSecond)=>{let idx=find(pred);if(idx<0)return;set(first,idx);if(o[second]===void 0&&idx+1<a.length&&!used[idx+1]&&((a[idx+1]||"")===""||(i&&subSecond.test(i[idx+1]||""))))set(second,idx+1)};group((x)=>x.includes("rendimento"),"yieldGrossCents","yieldNetCents",/juros|liquido/);group((x)=>x==="saldo","balancePrincipalCents","balanceGrossCents",/bruto/);group((x)=>x.includes("provisao"),"taxProvisionIofCents","taxProvisionIrCents",/irrf|^ir$/);group((x)=>x.includes("bloqueio"),"judicialBlockPrincipalCents","judicialBlockNetInterestCents",/juros|liquido/);if(o.applicationCents===void 0)return null;let mapped=H2.filter((f)=>o[f]!==void 0).length;return mapped>=4?o:null}function Fve(e){for(let t=0;t<Math.min(e.length,30);t+=1){let a=(e[t]??[]).map((I)=>yi(zh(I)));if(!a.some((I)=>I.includes("aplicacao")))continue;let s=(e[t-1]??[]).map((I)=>yi(zh(I))),i=(e[t+1]??[]).map((I)=>yi(zh(I)));let o=invMapHeaders(a,i,s);if(!o)continue;let A=i.some((I)=>["bruto","liquido","principal","iof","ir","juros liquidos"].includes(I));return{map:o,headerEnd:A?t+1:t}}return null}function Xae(e){let t=new Map,a=[],n=0,r=new Set,s=Fve(e),i=!s,l=s?.map??{date:0};if(i)H2.forEach((c,f)=>{l[c]=f+1});let o=s?s.headerEnd+1:0;for(let c=o;c<e.length;c+=1){let f=e[c]??[],d=f.map(zh);if(d.every((C)=>C===""))continue;let u=U2(f[l.date]),h=0;if(!u&&i)for(let C=0;C<f.length;C+=1){let w=U2(f[C]);if(w){u=w,h=C-l.date;break}}if(!u){let C=yi(d.join(" "));if(/^(data|total|subtotal)/.test(C)||C.includes("aplicacoes")||C.includes("posicao no dia"))continue;if(t.size>0)a.push(d.filter(Boolean).join(" | "));continue}let p=Vae(u),m=0;for(let C of H2){let w=l[C];if(w===void 0)continue;let x=Hh(f[w+h]);if(x!==null)p[C]=x,m+=1}if(m===0){a.push(d.filter(Boolean).join(" | "));continue}if(t.has(u))n+=1,r.add(u);if(t.set(u,p),t.size>=z2)break}return{days:[...t.values()].sort((c,f)=>c.date.localeCompare(f.date)),skipped:a,duplicateDates:n,duplicateDateList:[...r].sort(),truncated:t.size>=z2}}function rG(e){let t=new Map,a=[],n=0,r=new Set,s=null,lm=null,i=e.match(/per[ií]odo[^0-9]*\d{1,2}[/\-.]\d{1,2}[/\-.](\d{4})/i);if(i)s=Number(i[1]);let moneyRe=/-?\(?\d{1,3}(?:\.\d{3})*,\d{2}-?\)?|-?\d+,\d{2}-?/g;let moneyCount=(str)=>(str.match(moneyRe)||[]).length;let text=e.replace(/(\d,\d{2})(\d{2}\/\d{2}\/\d{4})/g,"$1\n$2").replace(/(\d,\d{2})\s+(\d{2}\/\d{2}\/\d{4})(?=[\s\-])/g,"$1\n$2");let lines=[];for(let raw of text.split(/\r?\n/)){let o=raw.replace(/\s+/g," ").trim();if(!o)continue;let prev=lines[lines.length-1];if(prev&&/^\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4}/.test(prev)&&moneyCount(prev)<17&&!/^\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4}/.test(o)&&moneyCount(o)>0&&!/[a-zA-Z]{4,}/.test(o))lines[lines.length-1]=prev+" "+o;else lines.push(o)}for(let o of lines){let c=o.match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4}|\d{2})/)||o.match(tG);if(!c||(c.index??0)>4)continue;let rest=o.slice((c.index??0)+c[0].length);if(c[3]&&c[3].length===4&&/^[.,]/.test(rest)){rest=c[3].slice(2)+rest;c[3]=c[3].slice(0,2)}rest=rest.replace(/(\d)\s+\.\s*(\d{3},\d{2})/g,"$1.$2").replace(/(\d)\s*,\s+(\d{2})(?!\d)/g,"$1,$2");let f=[...rest.matchAll(moneyRe)].map((p)=>P2(p[0])).filter((p)=>p!==null);if(f.length<6){if(f.length>0)a.push(o);continue}if(f.length>17){let best=f.slice(0,17),bestScore=-1;for(let off=0;off+17<=f.length;off+=1){let w=f.slice(off,off+17),score=0,eq=(a,b)=>Math.abs(a-b)<=5;if(eq(w[2],w[1]+w[6]))score+=1;if(eq(w[5],w[2]-w[3]-w[4]))score+=1;if(eq(w[13],w[10]-w[11]-w[12]))score+=1;if(eq(w[16],w[13]-w[14]-w[15]))score+=1;if(w[0]>=0&&w[2]>=0&&w[5]>=0)score+=1;if(score>bestScore){bestScore=score;best=w}}f=best}let d=c[3]?Number(c[3]):s;if(!c[3]&&d!==null&&lm!==null&&Number(c[2])<lm&&lm-Number(c[2])>=6)d+=1;if(d!==null&&d<100)d+=2000;if(d===null){a.push(o);continue}let u=Cf(d,Number(c[2]),Number(c[1]));if(!u){a.push(o);continue}s=d,lm=Number(c[2]);let h=Vae(u);if(H2.forEach((p,m)=>{let C=f[m];if(C!==void 0)h[p]=C}),t.has(u))n+=1,r.add(u);if(t.set(u,h),t.size>=z2)break}return{days:[...t.values()].sort((l,o)=>l.date.localeCompare(o.date)),skipped:a,duplicateDates:n,duplicateDateList:[...r].sort(),truncated:t.size>=z2}}function Bve(e){let t=e.split(/\r?\n/).filter((o)=>o.trim().length>0),a=t.slice(0,20).join(`
+`),n=["\t",";","|"],r=";",s=-1;for(let o of n){let c=a.split(o).length-1;if(c>s)s=c,r=o}if(s<=0)return rG(e);let i=t.map((o)=>zae(o,r)),l=Xae(i);if(l.days.length===0)return rG(e);return l}async function Wae(e){let t=(e.fileName.split(".").pop()??"").toLowerCase(),a=[],n=(r,s,i,texto)=>{if(i.duplicateDates>0)a.push(i.duplicateDates===1?"1 dia repetido no arquivo (vale o último).":`${i.duplicateDates} dias repetidos no arquivo (vale o último).`);if(i.truncated)a.push("Arquivo grande: li só os primeiros 20.000 dias. Divida em períodos menores.");return{kind:r,sheetName:s,days:i.days,skipped:i.skipped,skippedCount:i.skipped.length,warnings:a,duplicateDates:i.duplicateDateList,textoOriginal:texto}};let kind=apSniff(e.bytes);if(kind==="excel"){let r;try{r=Im(e.bytes,{type:"array",cellDates:!0})}catch{throw Error("Não consegui abrir esse Excel. Se ele tiver senha, remova a senha e tente de novo; se baixou agora do banco, baixe de novo e tente outra vez.")}let s=r.SheetNames.map((l)=>{let o=r.Sheets[l],c=o?kU.sheet_to_json(o,{header:1,raw:!0,defval:""}):[];return{name:l,rows:c,result:Xae(c)}}).filter((l)=>l.result.days.length>0);if(s.length===0)throw Error("Não encontrei a tabelinha do extrato de investimento nesse Excel. Confira se a aba EXTRATO INVESTIMENTO (aplicação, resgate, IOF, IR) está no arquivo.");let i=s.find((l)=>yi(l.name).includes("extrato invest"))??s.find((l)=>yi(l.name).includes("invest"))??s.reduce((l,o)=>o.result.days.length>l.result.days.length?o:l);if(r.SheetNames.length>1)a.push(`Arquivo com ${r.SheetNames.length} abas — li a aba "${i.name}".`);return n("excel",i.name,i.result,apTextoLinhas(i.rows))}if(kind==="pdf"){let r;try{r=(await eG(e.bytes,{mergePages:!1})).text.join(`\n`)}catch{throw Error("Não consegui ler esse PDF. Se ele tiver senha, remova a senha e tente de novo.")}if(r.replace(/\s/g,"").length<20)throw Error("Esse PDF parece ser uma imagem escaneada, sem texto para ler. Tente o PDF gerado pelo banco ou um Excel/CSV.");let s=rG(r);if(s.days.length===0)throw Error("Li o texto do PDF, mas não reconheci a tabelinha do extrato de investimento (data + aplicação/resgate/IOF/IR). Confira se é o extrato de investimento do período.");return n("pdf",null,s,r)}let txt=nG(e.bytes);if(/<table[\s>]/i.test(txt)){let rows=apRowsHtml(txt),r=Xae(rows);if(r.days.length>0)return n("excel",null,r,apTextoLinhas(rows))}if(/<Workbook[\s>]/i.test(txt)&&/<Row[\s>]/i.test(txt)){let rows=apRowsXml(txt),r=Xae(rows);if(r.days.length>0)return n("excel",null,r,apTextoLinhas(rows))}let r=Bve(txt);if(r.days.length===0)throw Error("Não reconheci o extrato de investimento nesse arquivo. Envie o extrato ContaMax em Excel (.xlsx, .xls, .xlsb, .ods), PDF, CSV ou TXT — pode ser o arquivo do banco mesmo sem extensão.");return n(t==="txt"?"texto":"csv",null,r,txt)}var Yae="conciliacoes-arquivo-unico-v1",Wl=null;function vf(e){return JSON.parse(JSON.stringify(e))}
 /* Anos do menu: cada conciliação guarda o seu ano. Conciliações antigas,
    sem ano salvo, têm o ano inferido do nome (ex.: "ADM 81 2026"), depois
    do ano mais frequente dos lançamentos, e por fim 2026. Não há botão de
@@ -7719,7 +7737,12 @@ function valorAlinhado(e,asterisco,zeroDash){
     y.jsx("span",{className:"sc-manual val-ast",
       "aria-hidden":!0,children:asterisco?"*":""})
   ]});
-}function vt(e){let[t="",a="",n=""]=e.split("-");return`${n}/${a}/${t}`}function D3(e){let[,t="",a=""]=e.split("-");return`${a}/${t}`}var Pve=["dom","seg","ter","qua","qui","sex","sáb"];function Ji(e){let t=new Date(`${e}T00:00:00`);return Pve[t.getDay()]??""}function lG(){let e=new Date,t=(a)=>String(a).padStart(2,"0");return`${e.getFullYear()}-${t(e.getMonth()+1)}-${t(e.getDate())}`}function Kl(e){let t=e.trim();if(!t)return null;let a=1,n=t.match(/([CD])\s*$/i);if(n&&/[\d.,]\s*[CD]\s*$/i.test(t)){if((n[1]??"").toUpperCase()==="D")a=-1;t=t.slice(0,n.index).trim()}if(/^\(.*\)$/.test(t))a=-1,t=t.slice(1,-1).trim();if(t=t.replace(/R\$/gi,"").replace(/\s+/g,""),t.startsWith("-"))a=-1,t=t.slice(1);else if(t.startsWith("+"))t=t.slice(1);if(t.endsWith("-"))a=-1,t=t.slice(0,-1);if(!/^[\d.,]+$/.test(t))return null;let r;if(t.includes(","))r=t.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(t))r=t.replace(/\./g,"");else r=t;let s=Number(r);if(!Number.isFinite(s))return null;return a*Math.round(s*100)}function iG(e){let t=e.trim(),a=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T]\d{1,2}:\d{2}(:\d{2})?)?$/);if(a)return Zae(Number(a[1]),Number(a[2]),Number(a[3]));if(a=t.match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2}|\d{4})(?:\s+\d{1,2}:\d{2}(:\d{2})?)?$/),a){let n=Number(a[3]);if(n<100)n+=2000;return Zae(n,Number(a[2]),Number(a[1]))}return null}function Zae(e,t,a){if(t<1||t>12||a<1||a>31)return null;let n=new Date(e,t-1,a);if(n.getFullYear()!==e||n.getMonth()!==t-1||n.getDate()!==a)return null;let r=(s)=>String(s).padStart(2,"0");return`${e}-${r(t)}-${r(a)}`}function avisosDuplicadas(dup){return dup?[dup.toLocaleString("pt-BR")+(dup===1?" linha":" linhas")+" com informação repetida não importada"+(dup===1?"":"s")+". Veja em linhas não reconhecidas."]:[]}
+}function vt(e){let[t="",a="",n=""]=e.split("-");return`${n}/${a}/${t}`}function D3(e){let[,t="",a=""]=e.split("-");return`${a}/${t}`}var Pve=["dom","seg","ter","qua","qui","sex","sáb"];function Ji(e){let t=new Date(`${e}T00:00:00`);return Pve[t.getDay()]??""}function lG(){let e=new Date,t=(a)=>String(a).padStart(2,"0");return`${e.getFullYear()}-${t(e.getMonth()+1)}-${t(e.getDate())}`}function Kl(e){let t=e.trim();if(!t)return null;let a=1,n=t.match(/([CD])\s*$/i);if(n&&/[\d.,]\s*[CD]\s*$/i.test(t)){if((n[1]??"").toUpperCase()==="D")a=-1;t=t.slice(0,n.index).trim()}if(/^\(.*\)$/.test(t))a=-1,t=t.slice(1,-1).trim();if(t=t.replace(/R\$/gi,"").replace(/\s+/g,""),t.startsWith("-"))a=-1,t=t.slice(1);else if(t.startsWith("+"))t=t.slice(1);if(t.endsWith("-"))a=-1,t=t.slice(0,-1);if(!/^[\d.,]+$/.test(t))return null;let r;if(t.includes(","))r=t.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(t))r=t.replace(/\./g,"");else r=t;let s=Number(r);if(!Number.isFinite(s))return null;return a*Math.round(s*100)}function iG(e){let t=e.trim(),a=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T]\d{1,2}:\d{2}(:\d{2})?)?$/);if(a)return Zae(Number(a[1]),Number(a[2]),Number(a[3]));if(a=t.match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2}|\d{4})(?:\s+\d{1,2}:\d{2}(:\d{2})?)?$/),a){let n=Number(a[3]);if(n<100)n+=2000;return Zae(n,Number(a[2]),Number(a[1]))}return null}function Zae(e,t,a){if(t<1||t>12||a<1||a>31)return null;let n=new Date(e,t-1,a);if(n.getFullYear()!==e||n.getMonth()!==t-1||n.getDate()!==a)return null;let r=(s)=>String(s).padStart(2,"0");return`${e}-${r(t)}-${r(a)}`}function avisosDuplicadas(dup){
+/* v390 (pedido dele): sem faixa de aviso em cima. A linha
+   barrada já aparece nas não reconhecidas, com o motivo
+   nela ("Não importada — crédito e débito na mesma linha:
+   ..."), e a contagem já está no título da lista. */
+return []}
 function tne(e){
 /* Texto exato do arquivo na janela do Colar: OFX, QIF,
    PDF/texto corrido e tabela com cabeçalho leem pelas
@@ -9876,7 +9899,7 @@ let diasLote=semCartoes?null:diasEmLotes(I,lotes.qtd);
 let itensMostrados=botaoUltimo.noUltimo&&ultimoItem?[ultimoItem]:semCartoes?I.slice(0,lotes.qtd):I;
 let gruposMes=agruparPorMes(itensMostrados),alternarMes=filtroMeses.alternarMes,saldoFinalMes=(mes)=>{let ultimo=null;for(let dy of bal.days)if(dy.date.startsWith(mes))ultimo=dy;return ultimo?ultimo[t].finalBalance:0;},saldoSantanderMes=(mes)=>{let ultimo=null;for(let dy of bal.days)if(dy.date.startsWith(mes))ultimo=dy;return ultimo?ultimo.santander.finalBalance:0;};
 let agrupadosIds=idsAgrupados(e,t);
-let ultimoRootRef=De.useRef(null),ultimoId=ultimoItem?ultimoItem.id:null,irUltimo=botaoUltimo.alternarUltimo;return y.jsxs("section",{ref:ultimoRootRef,"aria-label":`Área ${Cn[t]}`,children:[y.jsxs("div",{className:"rounded-xl border border-[var(--border)] px-4 py-3",style:{backgroundColor:T},children:[y.jsxs("h2",{className:"flex items-center gap-2 text-base font-bold",style:{color:k},children:[t==="santander"?y.jsx(To,{size:18,"aria-hidden":!0}):y.jsx(Al,{size:18,"aria-hidden":!0}),Cn[t]]}),y.jsxs("div",{className:"topo-totais-cc mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm tabular-nums",children:[y.jsxs("span",{children:[y.jsx("strong",{children:I.length.toLocaleString("pt-BR")})," ","lançamento(s)",(r||dataIni||dataFim||(valorCent!==null||valorCentFim!==null))&&y.jsxs("span",{className:"text-[var(--dim)]",children:[" ","de ",a.length.toLocaleString("pt-BR")]})]}),y.jsxs("span",{children:["Créditos"," ",y.jsx("strong",{className:"text-[var(--ok)]",children:zt(R.cred)}),y.jsxs("span",{className:"qtd-topo-cc",children:[" \u2022 ",y.jsx("strong",{children:R.qCred.toLocaleString("pt-BR")})]})]}),y.jsxs("span",{children:["Débitos"," ",y.jsx("strong",{className:"text-[var(--faltante)]",children:zt(R.deb)}),y.jsxs("span",{className:"qtd-topo-cc",children:[" \u2022 ",y.jsx("strong",{children:R.qDeb.toLocaleString("pt-BR")})]})]})]}),y.jsxs("div",{className:"saldo-top",children:[y.jsxs("div",{className:"st-cell",children:[y.jsx("p",{className:"st-label",children:"Saldo inicial"}),y.jsx("div",{className:"st-val",children:y.jsx(X2,{reconciliationId:e,side:t,date:"",value:bal.initial[t]??0,isAnchor:bal.initial[t]!==null})})]}),y.jsxs("div",{className:"st-cell",children:[y.jsx("p",{className:"st-label",children:"Saldo final"+(lastDay?" em "+D3(lastDay.date):"")}),y.jsx("p",{className:"st-val"+(bal.final[t]<0?" st-neg":""),children:zt(bal.final[t])})]})]}),orphanAdj.length>0&&y.jsxs("div",{className:"saldo-orphan",children:[y.jsx("span",{children:"Ajuste(s) manual(is) de saldo em dia sem lançamento neste lado:"}),orphanAdj.map((dy)=>y.jsxs("span",{className:"saldo-orphan-item",children:[D3(dy.date)," ",y.jsx(X2,{reconciliationId:e,side:t,date:dy.date,value:dy[t].finalBalance,isAnchor:!0})]},dy.date))]})]}),y.jsx("div",{className:"mt-4",children:y.jsx(Kve,{reconciliationId:e,side:t,existing:a,onSaved:(M)=>{w(M),v("")}})}),y.jsxs("div",{className:"mt-4 grid gap-4 xl:grid-cols-2",children:[y.jsx(Xve,{reconciliationId:e,side:t,existing:a,onSaved:(M)=>{w(M),v("")}}),y.jsx($ve,{reconciliationId:e,side:t,existing:a,onSaved:(M)=>{w(M),v("")}})]}),C&&y.jsx("p",{role:"status",className:"mt-3 rounded-lg bg-[var(--ok-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--ok)]",children:C}),x&&y.jsx("p",{role:"alert",className:"mt-3 rounded-lg bg-[var(--faltante-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--faltante)]",children:x}),/* v338: Santander e ACESS da Conta Corrente sem lançamento ficam só o cartão de totais com o Alimentar; busca, datas e valores só com lançamento. */a.length>0&&y.jsxs("div",{className:"mt-3 flex flex-nowrap items-center gap-1 linha-filtros",children:[y.jsxs("div",{className:"relative busca-curta",children:[y.jsx(Li,{size:15,"aria-hidden":!0,className:"pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--dim)]"}),y.jsx("input",{"aria-label":`Buscar nos lançamentos ${Cn[t]}`,value:r,onChange:(M)=>{s(M.target.value)},placeholder:"Buscar por histórico, data ou valor…",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--acess)]"})]}),y.jsx(periodoFiltro,{inicio:dataIni,fim:dataFim,aoMudar:(ini,fim)=>{setDataIni(ini);setDataFim(fim)}}),y.jsx(caixaValorBusca,{valor:valorTxt,setValor:setValorTxt,centavos:valorCent,setCentavos:setValorCent,rotulo:`Pesquisar pelo valor inicial nos lançamentos ${Cn[t]}`}),y.jsx(caixaValorBusca,{valor:valorTxtFim,setValor:setValorTxtFim,centavos:valorCentFim,setCentavos:setValorCentFim,tipo:"final",rotulo:`Pesquisar pelo valor final nos lançamentos ${Cn[t]}`}),a.length>0&&y.jsx("button",{type:"button",disabled:I.length===0||(u.size===I.length&&I.every((M)=>u.has(M.id))),onClick:()=>h(new Set(I.map((M)=>M.id))),className:"selecionar-tudo-cc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:"Selecionar tudo"}),a.length>0&&y.jsx("button",{type:"button",disabled:I.length===0&&!botaoUltimo.noUltimo,onClick:irUltimo,className:"ultimo-lanc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:botaoUltimo.rotuloUltimo}),u.size>0&&y.jsx("button",{type:"button",onClick:()=>h(new Set),className:"limpar-selecao-cc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold",children:"Limpar seleção"}),u.size>0&&y.jsxs("button",{type:"button",disabled:E.isPending,onClick:()=>setConfirmDel([...u]),className:"flex items-center gap-1.5 rounded-lg bg-[var(--faltante)] px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-60",children:[y.jsx(kl,{size:15,"aria-hidden":!0}),"Excluir (",u.size,")"]}),t==="acess"&&u.size>0&&y.jsx("button",{type:"button",disabled:transfer.isPending,onClick:()=>{setTransferDate("");setAvisoTransferAno(!1);setConfirmTransfer([...u]);setTimeout(()=>{let inp=document.querySelector('.transferir-box input[data-periodo="Nova data"]');if(inp)inp.focus()},0)},className:"transferir-cc rounded-lg border border-[var(--acess)] bg-[var(--acess-soft)] px-3.5 py-2 text-sm font-semibold text-[var(--acess)] disabled:opacity-60",children:"Transferir"})]}),confirmDel&&y.jsx(B3,{message:confirmDel.length===a.length?(t==="acess"?"Apagar tudo do ACESS?":"Apagar tudo do Santander?"):confirmDel.length===1?"Excluir este lançamento?":`Excluir ${confirmDel.length} lançamentos?`,confirmLabel:"Excluir",pending:E.isPending,onCancel:()=>setConfirmDel(null),onConfirm:()=>E.mutate(confirmDel),extra:extraExcluirAgrupados(e,confirmDel,null,confirmDel.length===a.length)}),confirmDup&&y.jsx(janelaDuplicarLancamento,{dataInicial:confirmDup.date,historicoInicial:confirmDup.description,valorExibidoCent:confirmDup.amountCents,pendente:dup.isPending,anoRec:recYear,recId:e,agrupado:infoAgrupamento(e,confirmDup.id),aoCancelar:()=>setConfirmDup(null),aoSalvarOutroAno:(novo)=>{let dest=salvarLancamentoOutroAno(e,t,{date:novo.date,description:novo.description,amountCents:novo.valorExibidoCent});if(!dest)return;setConfirmDup(null);v("");w(`Lançamento salvo em ${dest.ano}, na mesma empresa e conta.`);n(e)},aoConfirmar:(novo)=>{let info=infoAgrupamento(e,confirmDup.id);dup.mutate({date:novo.date,description:novo.description,amountCents:novo.valorExibidoCent,entrarGrupo:novo.entrarGrupo,grupoId:info?info.grupo.id:null})}},confirmDup.id),confirmTransfer&&y.jsx("div",{role:"dialog","aria-modal":!0,"aria-label":"Transferir lançamentos",className:"confirm-excluir-overlay transferir-overlay",onClick:(ev)=>{if(ev.target===ev.currentTarget&&!transfer.isPending)setConfirmTransfer(null)},onKeyDown:(ev)=>{if(ev.key==="Escape"&&!transfer.isPending)setConfirmTransfer(null)},children:y.jsxs("form",{className:"confirm-excluir-box transferir-box",onSubmit:(ev)=>{ev.preventDefault();if(!transferDate||transfer.isPending)return;if(Number(transferDate.slice(0,4))!==recYear){setAvisoTransferAno(!0);return}transfer.mutate({reconciliationId:e,ids:confirmTransfer,date:transferDate})},children:[y.jsx("p",{className:"confirm-excluir-texto",children:confirmTransfer.length===1?"Transferir 1 lançamento":`Transferir ${confirmTransfer.length} lançamentos`}),(()=>{let vistos=new Set();let infos=confirmTransfer.map((id)=>infoAgrupamento(e,id)).filter((info)=>info&&!vistos.has(info.grupo.id)&&vistos.add(info.grupo.id));return infos.length?y.jsxs("div",{children:[y.jsx("p",{className:"transferir-aviso-grupo",role:"alert",children:textoAvisoTransferirGrupo(infos,confirmTransfer)}),infos.map((info)=>previaAgrupamento(info,null))]}):null})(),avisoTransferAno&&y.jsx("p",{role:"alert",className:"aviso-outro-ano",children:avisoOutroAnoTexto(transferDate,recYear)}),y.jsxs("label",{className:"transferir-campo",children:[y.jsx("span",{children:"Nova data"}),y.jsx(caixaData,{rotulo:"Nova data",valor:transferDate,aoMudar:setTransferDate})]}),y.jsxs("div",{className:"confirm-excluir-acoes",children:[y.jsx("button",{type:"button",onClick:()=>setConfirmTransfer(null),disabled:transfer.isPending,className:"flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-60",children:"Cancelar"}),y.jsx("button",{type:"submit",disabled:!transferDate||transfer.isPending,className:"flex-1 rounded-lg bg-[var(--acess)] px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-50",children:transfer.isPending?"Transferindo…":"Transferir"})]})]})}),a.length===0?null:y.jsx("div",{className:"mt-3 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]",children:I.length===0?y.jsx("p",{className:"px-4 py-10 text-center text-sm text-[var(--dim)]",children:"Nenhum lançamento com esse filtro."}):y.jsx("div",{className:"overflow-x-auto tbl-scroll",tabIndex:0,children:y.jsxs("table",{className:"w-full border-collapse text-sm ext-table",children:[y.jsx("tbody",{children:gruposMes.flatMap((grupo,gi)=>{let aberto=mesesAbertos.has(grupo.mes),cred=0,deb=0,qCred=0,qDeb=0;for(let M of grupo.itens)if(M.amountCents>0){cred+=M.amountCents;qCred++}else{deb+=M.amountCents;if(M.amountCents<0)qDeb++}
+let ultimoRootRef=De.useRef(null),ultimoId=ultimoItem?ultimoItem.id:null,irUltimo=botaoUltimo.alternarUltimo;return y.jsxs("section",{ref:ultimoRootRef,"aria-label":`Área ${Cn[t]}`,children:[y.jsxs("div",{className:"rounded-xl border border-[var(--border)] px-4 py-3",style:{backgroundColor:T},children:[y.jsxs("h2",{className:"flex items-center gap-2 text-base font-bold",style:{color:k},children:[t==="santander"?y.jsx(To,{size:18,"aria-hidden":!0}):y.jsx(Al,{size:18,"aria-hidden":!0}),Cn[t]]}),y.jsxs("div",{className:"topo-totais-cc mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm tabular-nums",children:[y.jsxs("span",{children:[y.jsx("strong",{children:I.length.toLocaleString("pt-BR")})," ","lançamento(s)",(r||dataIni||dataFim||(valorCent!==null||valorCentFim!==null))&&y.jsxs("span",{className:"text-[var(--dim)]",children:[" ","de ",a.length.toLocaleString("pt-BR")]})]}),y.jsxs("span",{children:["Créditos"," ",y.jsx("strong",{className:"text-[var(--ok)]",children:zt(R.cred)}),y.jsxs("span",{className:"qtd-topo-cc",children:[" \u2022 ",y.jsx("strong",{children:R.qCred.toLocaleString("pt-BR")})]})]}),y.jsxs("span",{children:["Débitos"," ",y.jsx("strong",{className:"text-[var(--faltante)]",children:zt(R.deb)}),y.jsxs("span",{className:"qtd-topo-cc",children:[" \u2022 ",y.jsx("strong",{children:R.qDeb.toLocaleString("pt-BR")})]})]})]}),y.jsxs("div",{className:"saldo-top",children:[y.jsxs("div",{className:"st-cell",children:[y.jsx("p",{className:"st-label",children:"Saldo inicial"}),y.jsx("div",{className:"st-val",children:y.jsx(X2,{reconciliationId:e,side:t,date:"",value:bal.initial[t]??0,isAnchor:bal.initial[t]!==null})})]}),y.jsxs("div",{className:"st-cell",children:[y.jsx("p",{className:"st-label",children:"Saldo final"+(lastDay?" em "+D3(lastDay.date):"")}),y.jsx("p",{className:"st-val"+(bal.final[t]<0?" st-neg":""),children:zt(bal.final[t])})]})]}),orphanAdj.length>0&&y.jsxs("div",{className:"saldo-orphan",children:[y.jsx("span",{children:"Ajuste(s) manual(is) de saldo em dia sem lançamento neste lado:"}),orphanAdj.map((dy)=>y.jsxs("span",{className:"saldo-orphan-item",children:[D3(dy.date)," ",y.jsx(X2,{reconciliationId:e,side:t,date:dy.date,value:dy[t].finalBalance,isAnchor:!0})]},dy.date))]})]}),y.jsx("div",{className:"mt-4",children:y.jsx(Kve,{reconciliationId:e,side:t,existing:a,onSaved:(M)=>{w(M),v("")}},"arquivo:"+e)}),y.jsxs("div",{className:"mt-4 grid gap-4 xl:grid-cols-2",children:[y.jsx(Xve,{reconciliationId:e,side:t,existing:a,onSaved:(M)=>{w(M),v("")}},"manual:"+e),y.jsx($ve,{reconciliationId:e,side:t,existing:a,onSaved:(M)=>{w(M),v("")}},"colar:"+e)]}),C&&y.jsx("p",{role:"status",className:"mt-3 rounded-lg bg-[var(--ok-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--ok)]",children:C}),x&&y.jsx("p",{role:"alert",className:"mt-3 rounded-lg bg-[var(--faltante-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--faltante)]",children:x}),/* v338: Santander e ACESS da Conta Corrente sem lançamento ficam só o cartão de totais com o Alimentar; busca, datas e valores só com lançamento. */a.length>0&&y.jsxs("div",{className:"mt-3 flex flex-nowrap items-center gap-1 linha-filtros",children:[y.jsxs("div",{className:"relative busca-curta",children:[y.jsx(Li,{size:15,"aria-hidden":!0,className:"pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--dim)]"}),y.jsx("input",{"aria-label":`Buscar nos lançamentos ${Cn[t]}`,value:r,onChange:(M)=>{s(M.target.value)},placeholder:"Buscar por histórico, data ou valor…",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--acess)]"})]}),y.jsx(periodoFiltro,{inicio:dataIni,fim:dataFim,aoMudar:(ini,fim)=>{setDataIni(ini);setDataFim(fim)}}),y.jsx(caixaValorBusca,{valor:valorTxt,setValor:setValorTxt,centavos:valorCent,setCentavos:setValorCent,rotulo:`Pesquisar pelo valor inicial nos lançamentos ${Cn[t]}`}),y.jsx(caixaValorBusca,{valor:valorTxtFim,setValor:setValorTxtFim,centavos:valorCentFim,setCentavos:setValorCentFim,tipo:"final",rotulo:`Pesquisar pelo valor final nos lançamentos ${Cn[t]}`}),a.length>0&&y.jsx("button",{type:"button",disabled:I.length===0||(u.size===I.length&&I.every((M)=>u.has(M.id))),onClick:()=>h(new Set(I.map((M)=>M.id))),className:"selecionar-tudo-cc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:"Selecionar tudo"}),a.length>0&&y.jsx("button",{type:"button",disabled:I.length===0&&!botaoUltimo.noUltimo,onClick:irUltimo,className:"ultimo-lanc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-50",children:botaoUltimo.rotuloUltimo}),u.size>0&&y.jsx("button",{type:"button",onClick:()=>h(new Set),className:"limpar-selecao-cc rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold",children:"Limpar seleção"}),u.size>0&&y.jsxs("button",{type:"button",disabled:E.isPending,onClick:()=>setConfirmDel([...u]),className:"flex items-center gap-1.5 rounded-lg bg-[var(--faltante)] px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-60",children:[y.jsx(kl,{size:15,"aria-hidden":!0}),"Excluir (",u.size,")"]}),t==="acess"&&u.size>0&&y.jsx("button",{type:"button",disabled:transfer.isPending,onClick:()=>{setTransferDate("");setAvisoTransferAno(!1);setConfirmTransfer([...u]);setTimeout(()=>{let inp=document.querySelector('.transferir-box input[data-periodo="Nova data"]');if(inp)inp.focus()},0)},className:"transferir-cc rounded-lg border border-[var(--acess)] bg-[var(--acess-soft)] px-3.5 py-2 text-sm font-semibold text-[var(--acess)] disabled:opacity-60",children:"Transferir"})]}),confirmDel&&y.jsx(B3,{message:confirmDel.length===a.length?(t==="acess"?"Apagar tudo do ACESS?":"Apagar tudo do Santander?"):confirmDel.length===1?"Excluir este lançamento?":`Excluir ${confirmDel.length} lançamentos?`,confirmLabel:"Excluir",pending:E.isPending,onCancel:()=>setConfirmDel(null),onConfirm:()=>E.mutate(confirmDel),extra:extraExcluirAgrupados(e,confirmDel,null,confirmDel.length===a.length)}),confirmDup&&y.jsx(janelaDuplicarLancamento,{dataInicial:confirmDup.date,historicoInicial:confirmDup.description,valorExibidoCent:confirmDup.amountCents,pendente:dup.isPending,anoRec:recYear,recId:e,agrupado:infoAgrupamento(e,confirmDup.id),aoCancelar:()=>setConfirmDup(null),aoSalvarOutroAno:(novo)=>{let dest=salvarLancamentoOutroAno(e,t,{date:novo.date,description:novo.description,amountCents:novo.valorExibidoCent});if(!dest)return;setConfirmDup(null);v("");w(`Lançamento salvo em ${dest.ano}, na mesma empresa e conta.`);n(e)},aoConfirmar:(novo)=>{let info=infoAgrupamento(e,confirmDup.id);dup.mutate({date:novo.date,description:novo.description,amountCents:novo.valorExibidoCent,entrarGrupo:novo.entrarGrupo,grupoId:info?info.grupo.id:null})}},confirmDup.id),confirmTransfer&&y.jsx("div",{role:"dialog","aria-modal":!0,"aria-label":"Transferir lançamentos",className:"confirm-excluir-overlay transferir-overlay",onClick:(ev)=>{if(ev.target===ev.currentTarget&&!transfer.isPending)setConfirmTransfer(null)},onKeyDown:(ev)=>{if(ev.key==="Escape"&&!transfer.isPending)setConfirmTransfer(null)},children:y.jsxs("form",{className:"confirm-excluir-box transferir-box",onSubmit:(ev)=>{ev.preventDefault();if(!transferDate||transfer.isPending)return;if(Number(transferDate.slice(0,4))!==recYear){setAvisoTransferAno(!0);return}transfer.mutate({reconciliationId:e,ids:confirmTransfer,date:transferDate})},children:[y.jsx("p",{className:"confirm-excluir-texto",children:confirmTransfer.length===1?"Transferir 1 lançamento":`Transferir ${confirmTransfer.length} lançamentos`}),(()=>{let vistos=new Set();let infos=confirmTransfer.map((id)=>infoAgrupamento(e,id)).filter((info)=>info&&!vistos.has(info.grupo.id)&&vistos.add(info.grupo.id));return infos.length?y.jsxs("div",{children:[y.jsx("p",{className:"transferir-aviso-grupo",role:"alert",children:textoAvisoTransferirGrupo(infos,confirmTransfer)}),infos.map((info)=>previaAgrupamento(info,null))]}):null})(),avisoTransferAno&&y.jsx("p",{role:"alert",className:"aviso-outro-ano",children:avisoOutroAnoTexto(transferDate,recYear)}),y.jsxs("label",{className:"transferir-campo",children:[y.jsx("span",{children:"Nova data"}),y.jsx(caixaData,{rotulo:"Nova data",valor:transferDate,aoMudar:setTransferDate})]}),y.jsxs("div",{className:"confirm-excluir-acoes",children:[y.jsx("button",{type:"button",onClick:()=>setConfirmTransfer(null),disabled:transfer.isPending,className:"flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold disabled:opacity-60",children:"Cancelar"}),y.jsx("button",{type:"submit",disabled:!transferDate||transfer.isPending,className:"flex-1 rounded-lg bg-[var(--acess)] px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-50",children:transfer.isPending?"Transferindo…":"Transferir"})]})]})}),a.length===0?null:y.jsx("div",{className:"mt-3 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]",children:I.length===0?y.jsx("p",{className:"px-4 py-10 text-center text-sm text-[var(--dim)]",children:"Nenhum lançamento com esse filtro."}):y.jsx("div",{className:"overflow-x-auto tbl-scroll",tabIndex:0,children:y.jsxs("table",{className:"w-full border-collapse text-sm ext-table",children:[y.jsx("tbody",{children:gruposMes.flatMap((grupo,gi)=>{let aberto=mesesAbertos.has(grupo.mes),cred=0,deb=0,qCred=0,qDeb=0;for(let M of grupo.itens)if(M.amountCents>0){cred+=M.amountCents;qCred++}else{deb+=M.amountCents;if(M.amountCents<0)qDeb++}
 /* Cartão de dia (v265, só Santander/ACESS da Conta Corrente):
    total de lançamentos, créditos e débitos com soma e
    quantidade, e o saldo final do dia (sem filtro). */
@@ -10398,14 +10421,15 @@ __ga=(window.__apollisUiGet?window.__apollisUiGet("alimentar-arquivo:"+t+":"+e,n
 De.useEffect(()=>{if(window.__apollisUiSet)window.__apollisUiSet("alimentar-arquivo:"+t+":"+e,{nome:i,previa:o,excluidos:[...f]})},[i,o,f]);
 let recYear=anoRecPorId(e);
 let C=nn({mutationFn:async(E)=>{let{dataBase64:j}=await hne(E);return an.extractFile({side:t,fileName:E.name,dataBase64:j})},
-onSuccess:(E)=>{
+onSuccess:(E,arquivo)=>{
 /* v386 (pedido dele): leu o arquivo, abre a mesma janela
    do Colar com exatamente o texto lido do arquivo,
-   editável antes de importar. */
+   editável antes de importar. v390: sem a faixa roxa
+   "Arquivo lido para ..."; o destino aparece na fila. */
 let texto=E.textoOriginal||E.entries.map((j)=>vt(j.date)+"\t"+(j.description||"").replace(/[\t\r\n]+/g," ")+"\t"+pr(j.amountCents)).join("\n");
-let avisos=["Arquivo lido para "+destinoArquivo(e,(t==="santander"?"Santander":"ACESS")+(soCM?" ContaMax":" Conta Corrente"))+". Edite o texto se precisar e confira na prévia.",...(E.warnings||[])];
+let avisos=[...(E.warnings||[])];
 c(null),d(new Set),h("");
-window.dispatchEvent(new CustomEvent("apollis-abrir-colar",{detail:{area:soCM?"acessInvest":t,side:t,recId:e,soCM:soCM,texto:texto,avisos:avisos}}))},
+window.dispatchEvent(new CustomEvent("apollis-abrir-colar",{detail:{area:soCM?"acessInvest":t,side:t,recId:e,soCM:soCM,texto:texto,avisos:avisos,nomeArquivo:arquivo?arquivo.name:""}}))},
 onError:(E)=>{c(null),h(Ua(E))}});
 let w=nn({mutationFn:(E)=>an.importEntries({reconciliationId:e,side:t,entries:soCM?E.map((j)=>({...j,amountCents:-j.amountCents})):E}),
 onSuccess:(E)=>{c(null),l(""),d(new Set),h(""),r(e),
@@ -10469,7 +10493,7 @@ let salvarOutroAno=()=>{
     ?`1 lançamento salvo em ${anos}, na mesma empresa e conta.`
     :`${outroAnoSel.length.toLocaleString("pt-BR")} lançamentos salvos em ${anos}, na mesma empresa e conta.`);
 };
-return y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4","data-arquivo-chave":chaveArquivo,"data-arquivo-destino":destinoArquivoTxt,children:[
+return y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4","data-arquivo-chave":chaveArquivo,"data-arquivo-destino":destinoArquivoTxt,"data-fila-chave":chaveArquivo,"data-fila-destino":destinoArquivoTxt,children:[
 y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(Rs,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Enviar arquivo"]}),
 y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:soCM?"Excel, PDF, CSV, TXT ou OFX. Só aplicação e resgate ContaMax, com o sinal do arquivo. Confira na prévia.":"Excel, PDF, CSV, TXT ou OFX. Data, histórico e valor; saldo ignorado. Confira na prévia."}),
 y.jsxs("button",{type:"button",disabled:C.isPending,onClick:(ev)=>abrirSeletorArquivo(chaveArquivo,rotuloArquivo,x,{host:ev.currentTarget.closest("[data-arquivo-chave]")||document.body}),onDragOver:(E)=>{E.preventDefault(),m(!0)},onDragLeave:()=>m(!1),onDrop:(E)=>{E.preventDefault(),m(!1),x(E.dataTransfer.files?.[0])},className:`mt-3 flex w-full flex-col items-center gap-1 rounded-xl border-2 border-dashed px-4 py-5 text-sm font-semibold transition-colors disabled:opacity-60 ${p?"border-[var(--acess)] bg-[var(--acess-soft)]":"border-[var(--border)] bg-[var(--surface-alt)]"}`,children:[
@@ -10504,8 +10528,7 @@ y.jsx("button",{type:"button",className:"rounded-md border border-current px-2 p
 o.skippedCount>0&&y.jsxs("details",{className:"mt-2",children:[
 y.jsxs("summary",{className:"cursor-pointer text-xs font-medium text-[var(--excedente)]",children:[o.skippedCount,o.skippedCount===1?" linha não reconhecida — ver":" linhas não reconhecidas — ver"]}),
 y.jsxs("ul",{className:"mt-1 max-h-28 overflow-y-auto rounded-lg bg-[var(--excedente-soft)] px-3 py-2 font-mono text-[11px]",children:[
-o.skipped.slice(0,50).map((E,j)=>y.jsx("li",{className:"truncate",children:E},j)),
-o.skippedCount>50&&y.jsxs("li",{children:["… e mais ",(o.skippedCount-50).toLocaleString("pt-BR")]})]})]}),
+o.skipped.map((E,j)=>y.jsx("li",{className:"truncate",children:E},j))]})]}),
 y.jsxs("div",{className:"mt-2 flex flex-wrap gap-2 text-xs font-semibold",children:[
 y.jsx("button",{type:"button",className:"rounded-lg border border-[var(--border)] px-2.5 py-1.5",onClick:()=>d(new Set(o.entries.map((E,j)=>j))),children:"Marcar todos"}),
 y.jsx("button",{type:"button",className:"rounded-lg border border-[var(--border)] px-2.5 py-1.5",onClick:()=>d(new Set),children:"Desmarcar todos"}),
@@ -10558,10 +10581,16 @@ De.useEffect(()=>{if(window.__apollisUiSet)window.__apollisUiSet("alimentar-cola
    abre com o que foi lido do arquivo em texto, editável. */
 De.useEffect(()=>{let fn=(ev)=>{let d=ev.detail||{};
 if(d.side!==t||d.recId!==e||!!d.soCM!==!!soCM)return;
-i(d.texto||"");setSel(null);setExcluidosPrevia(new Set());
+i(d.texto||"");
+/* v390: voltando para um arquivo da fila, a marcação da
+   prévia dele volta junto com o texto editado. */
+setSel(d.sel===undefined||d.sel===null?null:new Set(d.sel));
+setExcluidosPrevia(new Set(d.excluidos||[]));
 setAvisosArq(d.avisos||[])};
 window.addEventListener("apollis-abrir-colar",fn);
 return ()=>window.removeEventListener("apollis-abrir-colar",fn)},[t,e,soCM]);
+/* v390: a fila guarda a marcação deste arquivo ao transitar. */
+De.useEffect(()=>{window.dispatchEvent(new CustomEvent("apollis-colar-estado",{detail:{chave:"lancamentos:"+t+":"+(soCM?"contamax":"conta-corrente")+":"+e,sel:sel===null?null:[...sel],excluidos:[...excluidosPrevia]}}))},[sel,excluidosPrevia]);
 let recYear=anoRecPorId(e);
 let d=De.useMemo(()=>{let raw=tne(s);if(!soCM)return raw;
 let kept=[],fora=[];
@@ -10606,7 +10635,7 @@ let alternar=(x)=>{let novo=new Set(marcados);if(novo.has(x))novo.delete(x);else
 usarSelecaoPrevia("previa-colar:"+t+":"+e+":"+ids,(valor,acao)=>{let novo=new Set(marcados);let marcar=acao==="marcar"?true:acao==="desmarcar"?false:!novo.has(valor);if(marcar)novo.add(valor);else novo.delete(valor);setSel(novo)});
 let m=nn({mutationFn:()=>an.importEntries({reconciliationId:e,side:t,entries:soCM?h.map((w)=>({...w,amountCents:-w.amountCents})):h}),
 onSuccess:(w)=>{i(""),o(""),setSel(null),r(e),
-window.dispatchEvent(new CustomEvent("apollis-feed-salvou",{detail:{area:soCM?"acessInvest":t}})),
+window.dispatchEvent(new CustomEvent("apollis-feed-salvou",{detail:{area:soCM?"acessInvest":t,origem:"colar",chave:"lancamentos:"+t+":"+(soCM?"contamax":"conta-corrente")+":"+e}})),
 n(w.imported===1?`1 lançamento importado para o ${Cn[t]}.`:`${w.imported.toLocaleString("pt-BR")} lançamentos importados para o ${Cn[t]}.`)},
 onError:(w)=>o(Ua(w))});
 let C=De.useMemo(()=>{let w=0,x=0;for(let v of h)if(v.amountCents>0)w+=v.amountCents;else x+=v.amountCents;return{cred:w,deb:x}},[h]);
@@ -10617,7 +10646,7 @@ let listaPrevia=[...d.entries.map((w,x)=>({w,x,fora:!1,ordem:w.__ordem??x}))
 ...foraLista.map((w)=>({w,x:-1,fora:!0,ordem:w.__ordem??0}))].sort((a,b)=>a.ordem-b.ordem);
 let foraNav=usarForaContaMax(foraLista.map((w)=>w.date+"|"+w.description+"|"+w.amountCents).join(";"),foraLista.length);
 let foraIdx=-1;
-return y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4",children:[
+return y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4","data-fila-chave":"lancamentos:"+t+":"+(soCM?"contamax":"conta-corrente")+":"+e,"data-fila-destino":destinoArquivo(e,(t==="santander"?"Santander":"ACESS")+(soCM?" ContaMax":" Conta Corrente")),children:[
 y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(jc,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Colar da planilha"]}),
 y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:soCM?"Cole data, histórico e valor. Aplicação positiva, resgate negativo. Só ContaMax.":"Cole as linhas do Excel: data, histórico e valor. Crédito positivo, débito negativo."}),
 y.jsxs("label",{htmlFor:`colar-${t}${ids}`,className:"sr-only",children:["Colar lançamentos ",Cn[t]," da planilha"]}),
@@ -10674,8 +10703,7 @@ y.jsx("p",{className:"text-[var(--faltante)]",children:d.foraContaMax>0?`${d.for
 avisosArq.map((w,x)=>y.jsx("p",{className:"mt-2 rounded-lg bg-[var(--comp-soft)] px-3 py-2 text-xs font-medium text-[var(--comp)]",children:w},"arq"+x)),(d.warnings||[]).map((w,x)=>y.jsx("p",{className:"mt-2 rounded-lg bg-[var(--excedente-soft)] px-3 py-2 text-xs font-medium text-[var(--excedente)]",children:w},"aviso"+x)),d.skipped.length>0&&y.jsxs("details",{className:"mt-1",children:[
 y.jsxs("summary",{className:"cursor-pointer font-medium text-[var(--excedente)]",children:[d.skipped.length,d.skipped.length===1?" linha não reconhecida — ver":" linhas não reconhecidas — ver"]}),
 y.jsxs("ul",{className:"mt-1 max-h-28 overflow-y-auto rounded-lg bg-[var(--excedente-soft)] px-3 py-2 font-mono text-[11px]",children:[
-d.skipped.slice(0,30).map((w,x)=>y.jsx("li",{className:"truncate",children:w},x)),
-d.skipped.length>30&&y.jsxs("li",{children:["… e mais ",(d.skipped.length-30).toLocaleString("pt-BR")]})]})]})]}),
+d.skipped.map((w,x)=>y.jsx("li",{className:"truncate",children:w},x))]})]})]}),
 l&&y.jsx("p",{role:"alert",className:"mt-2 text-xs text-[var(--faltante)]",children:l}),
 d.entries.length>0&&h.length===0&&y.jsx("p",{className:"mt-2 text-xs font-medium text-[var(--excedente)]",children:"Nada marcado para importar."}),
 y.jsxs("button",{type:"button",disabled:h.length===0||m.isPending,onClick:()=>{if(outroAnoSel.length){setJanelaAno(!0);return}m.mutate()},className:"mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent)] disabled:opacity-40",children:[
@@ -12270,14 +12298,15 @@ function acessInvestimento({reconciliationId:e,entries:a,anchors:anch=[],daysSan
        duplicado só contra ele. */
     y.jsx("div", { className: "mt-4", children:
       y.jsx(Kve, { reconciliationId: e, side: "acess-contamax", existing: a,
-        somenteContaMax: !0, onSaved: onSaved || (() => {}) }) }),
+        somenteContaMax: !0, onSaved: onSaved || (() => {}) },
+        "arquivo-cm:" + e) }),
     y.jsxs("div", { className: "mt-4 grid gap-4 xl:grid-cols-2", children: [
       y.jsx(Xve, { reconciliationId: e, side: "acess-contamax", existing: a,
         somenteContaMax: !0,
-        onSaved: onSaved || (() => {}) }),
+        onSaved: onSaved || (() => {}) }, "manual-cm:" + e),
       y.jsx($ve, { reconciliationId: e, side: "acess-contamax", existing: a,
         somenteContaMax: !0,
-        onSaved: onSaved || (() => {}) })] }),
+        onSaved: onSaved || (() => {}) }, "colar-cm:" + e)] }),
     base.length > 0 && y.jsxs("div", { className: "mt-5 flex flex-wrap items-center gap-2 acoes-acess-contamax linha-filtros", children: [
       y.jsxs("div", { className: "relative busca-curta", children: [
         y.jsx(Li, { size: 15, "aria-hidden": !0,
@@ -12632,7 +12661,7 @@ function acessInvestimento({reconciliationId:e,entries:a,anchors:anch=[],daysSan
       lotes.temMais && y.jsx("div", { ref: lotes.sentinelaRef,
         "aria-hidden": true, style: { height: 1 } }) ] });
 }
-function n7e({reconciliationId:e,name:t,days:a,acessEntries:n,anchors:anch=[],year:recYear=2026,onGoToSide:r}){let[s,i]=De.useState(()=>window.__apollisUiGet?window.__apollisUiGet("investTab","extrato"):"extrato");De.useEffect(()=>{if(window.__apollisUiSet)window.__apollisUiSet("investTab",s);if(msgTab.current&&msgTab.current!==s){o("");f("");msgTab.current=null}},[s]);let [l,o]=De.useState(""),[c,f]=De.useState(""),msgTab=De.useRef(null),d=De.useMemo(()=>[...a].sort((k,T)=>k.date.localeCompare(T.date)),[a]),u=De.useMemo(()=>{let k=(T)=>d.reduce((A,I)=>A+I[T],0);return{application:k("applicationCents"),principalRedeemed:k("principalRedeemedCents"),grossRedeemed:k("grossRedeemedCents"),netRedeemed:k("netRedeemedCents"),iof:k("iofWithheldCents"),ir:k("irWithheldCents"),yieldGross:k("yieldGrossCents"),yieldNet:k("yieldNetCents"),movementDays:d.filter((T)=>Vh(T)).length}},[d]),h=d[0],p=d[d.length-1],m=De.useMemo(()=>dG(d,n,e),[d,n,e]),C=m.filter((k)=>k.status==="faltante"||k.status==="excedente").length,w=(k)=>{msgTab.current=s,o(k),f("")},wf=(k)=>{msgTab.current=s,f(k)},x=[{key:"extrato",label:"SANTANDER",icon:y.jsx(jo,{size:17,"aria-hidden":!0})},{key:"acess",label:"ACESS",icon:y.jsx(Al,{size:17,"aria-hidden":!0})},{key:"conciliacao",label:"CONCILIAÇÃO",icon:y.jsx(Ro,{size:17,"aria-hidden":!0})}],v=(k,T,A,D)=>y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3"+(D?" "+D:""),children:[y.jsx("p",{className:"text-[11px] font-bold uppercase tracking-wide text-[var(--comp)]",children:k}),y.jsx("div",{className:"mt-1 text-base font-bold tabular-nums sm:text-lg",children:T})]});return y.jsxs("section",{"aria-label":"Área CONTAMAX",children:[y.jsx("div",{role:"tablist","aria-label":"Sub-áreas da ContaMax",className:"grid grid-cols-3 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]",style:{marginTop:"-0.25rem"},children:x.map((k)=>{let T=s===k.key;return y.jsxs("button",{type:"button",role:"tab","aria-selected":T,onClick:()=>i(k.key),className:`flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-2 text-center text-[11px] font-bold leading-tight tracking-tight transition-colors sm:flex-row sm:gap-2 sm:px-1 sm:text-sm sm:tracking-wide ${T?"bg-[var(--comp)] text-white":"text-[var(--dim)] hover:bg-[var(--surface-alt)]"}`,children:[y.jsxs("span",{className:"flex min-w-0 items-center justify-center gap-1",children:[y.jsx("span",{className:"inline-flex shrink-0",children:k.icon}),y.jsx("span",{className:"min-w-0 break-words",children:k.label})]}),k.badge&&y.jsx("span",{className:`rounded-full px-1.5 py-px text-[11px] font-bold ${T?"bg-white/25 text-white":"bg-[var(--surface-alt)] text-[var(--dim)]"}`,children:k.badge})]},k.key)})}),s==="extrato"&&y.jsxs("div",{className:"mt-4 rounded-xl border border-[var(--border)] bg-[var(--comp-soft)] px-4 py-3",children:[y.jsxs("h2",{className:"flex items-center gap-2 text-base font-bold text-[var(--comp)]",children:[y.jsx(jo,{size:18,"aria-hidden":!0})," CONTAMAX"]}),(d.length>0||s==="extrato")&&y.jsxs("div",{className:"mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-6 invest-resumo-grid"+(s==="extrato"?" invest-resumo-santander":""),children:[v("Aplicações (total)",zt(u.application),"Soma do período alimentado"),s==="extrato"&&v("Princ. resgatado (total)",zt(-u.principalRedeemed)),s==="extrato"&&v("Rend. pago bruto princ. (total)",zt(u.yieldGross)),v("Resgate bruto (total)",zt(-u.grossRedeemed),"Antes de IOF e IR"),v("IOF retido (total)",zt(u.iof)),v("IR retido (total)",zt(u.ir)),v("Rend. pago líq. (total)",zt(u.yieldNet)),s==="extrato"&&v("Líquido resgatado (total)",zt(-u.netRedeemed)),v("Saldo disponível",zt(p?p.availableBalanceCents:0),p?`Posição de ${D3(p.date)}`:void 0)]})]}),l&&y.jsx("p",{role:"status",className:"mt-3 rounded-lg bg-[var(--ok-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--ok)]",children:l}),c&&y.jsx("p",{role:"alert",className:"mt-3 rounded-lg bg-[var(--faltante-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--faltante)]",children:c}),y.jsxs("div",{className:"mt-4",children:[y.jsx(i7e,{reconciliationId:e,days:d,onSaved:w,onError:wf,onImported:()=>i("extrato")}),s==="extrato"&&y.jsx(l7e,{reconciliationId:e,name:t,days:d,onSaved:w,onError:wf,onGoFeed:()=>i("extrato")}),s==="acess"&&y.jsx(acessInvestimento,{reconciliationId:e,entries:n,anchors:anch,daysSantander:d,year:recYear,onSaved:w,onError:wf,onGoToSide:r}),s==="conciliacao"&&y.jsx(o7e,{name:t,days:d,acessEntries:n,anchors:anch,onGoFeed:()=>i("extrato"),onGoToSide:(k)=>i(k),reconciliationId:e})]})]})}function r7e(e,t,a,n){let r=ps();return nn({mutationFn:(s)=>an.importInvestmentDays({reconciliationId:e,days:s}),onSuccess:(s)=>{r(e),t(s.imported===1?"1 dia importado. Dia que já existia foi atualizado.":`${s.imported.toLocaleString("pt-BR")} dias importados. Dia que já existia foi atualizado.`),window.__apollisInvestColar&&(window.__apollisInvestColar=!1,window.dispatchEvent(new CustomEvent("apollis-feed-salvou",{detail:{area:"invest"}}))),n?.()},onError:(s)=>a(Ua(s))})}function invCheckDays(e,t){let byDate=new Map,list=[],sorted=[...e].sort((a,b)=>a.date.localeCompare(b.date)),existing=[...(t||[])].sort((a,b)=>a.date.localeCompare(b.date)),imported=new Set(sorted.map((d)=>d.date));let blocks=(d)=>(d.judicialBlockPrincipalCents||0)+(d.judicialBlockNetInterestCents||0);sorted.forEach((day,idx)=>{let msgs=[],prev=null;if(idx>0)prev=sorted[idx-1];else{for(let x of existing){if(x.date<day.date&&!imported.has(x.date))prev=x}}if(prev){let gap=(Date.parse(day.date)-Date.parse(prev.date))/86400000;if(gap>=0&&gap<=10){let expected=(prev.availableBalanceCents||0)+(day.applicationCents||0)-(day.netRedeemedCents||0)-(blocks(day)-blocks(prev));if(Math.abs(expected-(day.availableBalanceCents||0))>5)msgs.push("Saldo não fecha em "+vt(day.date)+": anterior "+zt(prev.availableBalanceCents||0)+" + aplicação "+zt(day.applicationCents||0)+" − resgate líquido "+zt(day.netRedeemedCents||0)+" = "+zt(expected)+"; lido "+zt(day.availableBalanceCents||0)+".")}}let check=(label,expected,found,active)=>{if(active&&Math.abs(expected-found)>5)msgs.push("Colunas não fecham em "+vt(day.date)+" ("+label+"): esperado "+zt(expected)+", lido "+zt(found)+".")};check("resgate bruto = principal + rendimento", (day.principalRedeemedCents||0)+(day.yieldGrossCents||0), day.grossRedeemedCents||0, !!(day.grossRedeemedCents||day.principalRedeemedCents||day.yieldGrossCents));check("resgate líquido = bruto − IOF − IR", (day.grossRedeemedCents||0)-(day.iofWithheldCents||0)-(day.irWithheldCents||0), day.netRedeemedCents||0, !!(day.netRedeemedCents||day.grossRedeemedCents));check("saldo líquido = saldo bruto − provisão de impostos", (day.balanceGrossCents||0)-(day.taxProvisionIofCents||0)-(day.taxProvisionIrCents||0), day.netBalanceCents||0, !!(day.netBalanceCents||day.balanceGrossCents));check("saldo disponível = saldo líquido − bloqueio judicial", (day.netBalanceCents||0)-blocks(day), day.availableBalanceCents||0, !!(day.availableBalanceCents||day.netBalanceCents));if((day.applicationCents||0)<0||(day.grossRedeemedCents||0)<0||(day.netRedeemedCents||0)<0)msgs.push("Valor negativo em "+vt(day.date)+" (aplicação "+zt(day.applicationCents||0)+", resgate bruto "+zt(day.grossRedeemedCents||0)+", resgate líquido "+zt(day.netRedeemedCents||0)+").");if(msgs.length){byDate.set(day.date,msgs);list.push(day.date)}});return{byDate:byDate,list:list}}function conflitosContaMax(dias){
+function n7e({reconciliationId:e,name:t,days:a,acessEntries:n,anchors:anch=[],year:recYear=2026,onGoToSide:r}){let[s,i]=De.useState(()=>window.__apollisUiGet?window.__apollisUiGet("investTab","extrato"):"extrato");De.useEffect(()=>{if(window.__apollisUiSet)window.__apollisUiSet("investTab",s);if(msgTab.current&&msgTab.current!==s){o("");f("");msgTab.current=null}},[s]);let [l,o]=De.useState(""),[c,f]=De.useState(""),msgTab=De.useRef(null),d=De.useMemo(()=>[...a].sort((k,T)=>k.date.localeCompare(T.date)),[a]),u=De.useMemo(()=>{let k=(T)=>d.reduce((A,I)=>A+I[T],0);return{application:k("applicationCents"),principalRedeemed:k("principalRedeemedCents"),grossRedeemed:k("grossRedeemedCents"),netRedeemed:k("netRedeemedCents"),iof:k("iofWithheldCents"),ir:k("irWithheldCents"),yieldGross:k("yieldGrossCents"),yieldNet:k("yieldNetCents"),movementDays:d.filter((T)=>Vh(T)).length}},[d]),h=d[0],p=d[d.length-1],m=De.useMemo(()=>dG(d,n,e),[d,n,e]),C=m.filter((k)=>k.status==="faltante"||k.status==="excedente").length,w=(k)=>{msgTab.current=s,o(k),f("")},wf=(k)=>{msgTab.current=s,f(k)},x=[{key:"extrato",label:"SANTANDER",icon:y.jsx(jo,{size:17,"aria-hidden":!0})},{key:"acess",label:"ACESS",icon:y.jsx(Al,{size:17,"aria-hidden":!0})},{key:"conciliacao",label:"CONCILIAÇÃO",icon:y.jsx(Ro,{size:17,"aria-hidden":!0})}],v=(k,T,A,D)=>y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3"+(D?" "+D:""),children:[y.jsx("p",{className:"text-[11px] font-bold uppercase tracking-wide text-[var(--comp)]",children:k}),y.jsx("div",{className:"mt-1 text-base font-bold tabular-nums sm:text-lg",children:T})]});return y.jsxs("section",{"aria-label":"Área CONTAMAX",children:[y.jsx("div",{role:"tablist","aria-label":"Sub-áreas da ContaMax",className:"grid grid-cols-3 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]",style:{marginTop:"-0.25rem"},children:x.map((k)=>{let T=s===k.key;return y.jsxs("button",{type:"button",role:"tab","aria-selected":T,onClick:()=>i(k.key),className:`flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-2 text-center text-[11px] font-bold leading-tight tracking-tight transition-colors sm:flex-row sm:gap-2 sm:px-1 sm:text-sm sm:tracking-wide ${T?"bg-[var(--comp)] text-white":"text-[var(--dim)] hover:bg-[var(--surface-alt)]"}`,children:[y.jsxs("span",{className:"flex min-w-0 items-center justify-center gap-1",children:[y.jsx("span",{className:"inline-flex shrink-0",children:k.icon}),y.jsx("span",{className:"min-w-0 break-words",children:k.label})]}),k.badge&&y.jsx("span",{className:`rounded-full px-1.5 py-px text-[11px] font-bold ${T?"bg-white/25 text-white":"bg-[var(--surface-alt)] text-[var(--dim)]"}`,children:k.badge})]},k.key)})}),s==="extrato"&&y.jsxs("div",{className:"mt-4 rounded-xl border border-[var(--border)] bg-[var(--comp-soft)] px-4 py-3",children:[y.jsxs("h2",{className:"flex items-center gap-2 text-base font-bold text-[var(--comp)]",children:[y.jsx(jo,{size:18,"aria-hidden":!0})," CONTAMAX"]}),(d.length>0||s==="extrato")&&y.jsxs("div",{className:"mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-6 invest-resumo-grid"+(s==="extrato"?" invest-resumo-santander":""),children:[v("Aplicações (total)",zt(u.application),"Soma do período alimentado"),s==="extrato"&&v("Princ. resgatado (total)",zt(-u.principalRedeemed)),s==="extrato"&&v("Rend. pago bruto princ. (total)",zt(u.yieldGross)),v("Resgate bruto (total)",zt(-u.grossRedeemed),"Antes de IOF e IR"),v("IOF retido (total)",zt(u.iof)),v("IR retido (total)",zt(u.ir)),v("Rend. pago líq. (total)",zt(u.yieldNet)),s==="extrato"&&v("Líquido resgatado (total)",zt(-u.netRedeemed)),v("Saldo disponível",zt(p?p.availableBalanceCents:0),p?`Posição de ${D3(p.date)}`:void 0)]})]}),l&&y.jsx("p",{role:"status",className:"mt-3 rounded-lg bg-[var(--ok-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--ok)]",children:l}),c&&y.jsx("p",{role:"alert",className:"mt-3 rounded-lg bg-[var(--faltante-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--faltante)]",children:c}),y.jsxs("div",{className:"mt-4",children:[y.jsx(i7e,{reconciliationId:e,days:d,onSaved:w,onError:wf,onImported:()=>i("extrato")},"invest:"+e),s==="extrato"&&y.jsx(l7e,{reconciliationId:e,name:t,days:d,onSaved:w,onError:wf,onGoFeed:()=>i("extrato")}),s==="acess"&&y.jsx(acessInvestimento,{reconciliationId:e,entries:n,anchors:anch,daysSantander:d,year:recYear,onSaved:w,onError:wf,onGoToSide:r}),s==="conciliacao"&&y.jsx(o7e,{name:t,days:d,acessEntries:n,anchors:anch,onGoFeed:()=>i("extrato"),onGoToSide:(k)=>i(k),reconciliationId:e})]})]})}function r7e(e,t,a,n){let r=ps();return nn({mutationFn:(s)=>an.importInvestmentDays({reconciliationId:e,days:s}),onSuccess:(s)=>{r(e),t(s.imported===1?"1 dia importado. Dia que já existia foi atualizado.":`${s.imported.toLocaleString("pt-BR")} dias importados. Dia que já existia foi atualizado.`),window.__apollisInvestColar&&(window.__apollisInvestColar=!1,window.dispatchEvent(new CustomEvent("apollis-feed-salvou",{detail:{area:"invest",origem:"colar",chave:"investimento:"+e}}))),n?.()},onError:(s)=>a(Ua(s))})}function invCheckDays(e,t){let byDate=new Map,list=[],sorted=[...e].sort((a,b)=>a.date.localeCompare(b.date)),existing=[...(t||[])].sort((a,b)=>a.date.localeCompare(b.date)),imported=new Set(sorted.map((d)=>d.date));let blocks=(d)=>(d.judicialBlockPrincipalCents||0)+(d.judicialBlockNetInterestCents||0);sorted.forEach((day,idx)=>{let msgs=[],prev=null;if(idx>0)prev=sorted[idx-1];else{for(let x of existing){if(x.date<day.date&&!imported.has(x.date))prev=x}}if(prev){let gap=(Date.parse(day.date)-Date.parse(prev.date))/86400000;if(gap>=0&&gap<=10){let expected=(prev.availableBalanceCents||0)+(day.applicationCents||0)-(day.netRedeemedCents||0)-(blocks(day)-blocks(prev));if(Math.abs(expected-(day.availableBalanceCents||0))>5)msgs.push("Saldo não fecha em "+vt(day.date)+": anterior "+zt(prev.availableBalanceCents||0)+" + aplicação "+zt(day.applicationCents||0)+" − resgate líquido "+zt(day.netRedeemedCents||0)+" = "+zt(expected)+"; lido "+zt(day.availableBalanceCents||0)+".")}}let check=(label,expected,found,active)=>{if(active&&Math.abs(expected-found)>5)msgs.push("Colunas não fecham em "+vt(day.date)+" ("+label+"): esperado "+zt(expected)+", lido "+zt(found)+".")};check("resgate bruto = principal + rendimento", (day.principalRedeemedCents||0)+(day.yieldGrossCents||0), day.grossRedeemedCents||0, !!(day.grossRedeemedCents||day.principalRedeemedCents||day.yieldGrossCents));check("resgate líquido = bruto − IOF − IR", (day.grossRedeemedCents||0)-(day.iofWithheldCents||0)-(day.irWithheldCents||0), day.netRedeemedCents||0, !!(day.netRedeemedCents||day.grossRedeemedCents));check("saldo líquido = saldo bruto − provisão de impostos", (day.balanceGrossCents||0)-(day.taxProvisionIofCents||0)-(day.taxProvisionIrCents||0), day.netBalanceCents||0, !!(day.netBalanceCents||day.balanceGrossCents));check("saldo disponível = saldo líquido − bloqueio judicial", (day.netBalanceCents||0)-blocks(day), day.availableBalanceCents||0, !!(day.availableBalanceCents||day.netBalanceCents));if((day.applicationCents||0)<0||(day.grossRedeemedCents||0)<0||(day.netRedeemedCents||0)<0)msgs.push("Valor negativo em "+vt(day.date)+" (aplicação "+zt(day.applicationCents||0)+", resgate bruto "+zt(day.grossRedeemedCents||0)+", resgate líquido "+zt(day.netRedeemedCents||0)+").");if(msgs.length){byDate.set(day.date,msgs);list.push(day.date)}});return{byDate:byDate,list:list}}function conflitosContaMax(dias){
   let porData={};
   (dias||[]).forEach((d)=>{
     let g=porData[d.date]||(porData[d.date]={app:0,res:0});
@@ -12651,17 +12680,21 @@ function n7e({reconciliationId:e,name:t,days:a,acessEntries:n,anchors:anch=[],ye
 }
 function dne({days:e,existingDays:t,repeatedDates:a=[],pending:n,onConfirm:r,onCancel:s,reconciliationId:recId}){let[janelaAno,setJanelaAno]=De.useState(!1),[janelaConflito,setJanelaConflito]=De.useState(!1),[removidosAno,setRemovidosAno]=De.useState(new Set());
 let recYear=recId?anoRecPorId(recId):2026;
-let{uniqueDays:i,repeatedSet:l}=De.useMemo(()=>{let C=new Map,w=new Set(a);for(let x of e){if(C.has(x.date))w.add(x.date);C.set(x.date,x)}return{uniqueDays:[...C.values()].filter((x)=>!removidosAno.has(x.date)).sort((x,v)=>x.date.localeCompare(v.date)),repeatedSet:w}},[e,a,removidosAno]),o=De.useMemo(()=>sne(i,t),[i,t]),b7=De.useMemo(()=>invCheckDays(i,t),[i,t]),[c,f]=De.useState(()=>new Set(i.map((C)=>C.date))),d=i.filter((C)=>c.has(C.date)),outroAnoSel=d.filter((C)=>Number(C.date.slice(0,4))!==recYear),salvarOutroAno=()=>{if(outroAnoSel.some((C)=>!contaDestinoOutroAno(recId,Number(C.date.slice(0,4))))){setJanelaAno(!1);return}let destinos=outroAnoSel.map((C)=>salvarDiaOutroAno(recId,C));setRemovidosAno((prev)=>{let novo=new Set(prev);outroAnoSel.forEach((C)=>novo.add(C.date));return novo});setJanelaAno(!1);if(window.__apollisAtualizar)window.__apollisAtualizar()},conflitos=conflitosContaMax(e.filter((C)=>c.has(C.date))),u=d.filter((C)=>o.byDate.get(C.date)?.status==="identico").length,h={application:d.reduce((C,w)=>C+w.applicationCents,0),netRedeemed:d.reduce((C,w)=>C+w.netRedeemedCents,0),taxes:d.reduce((C,w)=>C+w.iofWithheldCents+w.irWithheldCents,0)},p=(C)=>{f((w)=>{let x=new Set(w);if(x.has(C))x.delete(C);else x.add(C);return x})},m=(C)=>{f((w)=>{let x=new Set(w);for(let v of i){if(o.byDate.get(v.date)?.status!=="identico")continue;if(C)x.add(v.date);else x.delete(v.date)}return x})};usarSelecaoPrevia("previa-invest:"+recId,(valor,acao)=>f((prev)=>{let novo=new Set(prev);let marcar=acao==="marcar"?true:acao==="desmarcar"?false:!novo.has(valor);if(marcar)novo.add(valor);else novo.delete(valor);return novo}));return y.jsxs("div",{className:"mt-3",children:[y.jsxs("div",{className:`rounded-lg px-3 py-2 text-xs leading-relaxed ${o.identicalCount>0||l.size>0?"bg-[var(--excedente-soft)] font-medium text-[var(--excedente)]":"bg-[var(--ok-soft)] font-medium text-[var(--ok)]"}`,children:[y.jsxs("p",{className:"tabular-nums",children:[y.jsxs("strong",{children:[o.newCount.toLocaleString("pt-BR"),o.newCount===1?" dia novo":" dias novos"]})," · ",y.jsxs("strong",{children:[o.updateCount.toLocaleString("pt-BR")," já existem"]})," (atualizam) · ",y.jsxs("strong",{children:[o.identicalCount.toLocaleString("pt-BR"),o.identicalCount===1?" duplicado idêntico":" duplicados idênticos"]})," (nada muda)",l.size>0&&` · ${l.size.toLocaleString("pt-BR")} repetido${l.size===1?"":"s"} no arquivo (vale o último)`,"."]}),y.jsxs("p",{className:"mt-0.5",children:["Vêm marcados. Desmarque ou use Pular duplicados.",u>0&&` ${u.toLocaleString("pt-BR")} duplicado${u===1?"":"s"} marcado${u===1?"":"s"}: nada muda.`]}),o.identicalCount>0&&y.jsxs("div",{className:"mt-2 flex flex-wrap gap-2",children:[y.jsx("button",{type:"button",className:"rounded-md border border-current px-2 py-1 font-semibold",onClick:()=>m(!1),children:"Pular duplicados"}),y.jsx("button",{type:"button",className:"rounded-md border border-current px-2 py-1 font-semibold",onClick:()=>m(!0),children:"Importar duplicados mesmo assim"})]})]}),conflitos.length>0&&y.jsxs("div",{className:"inv-warn-banner",role:"alert",children:[y.jsx("p",{children:y.jsx("strong",{children:"Não dá para importar assim:"})}),conflitos.slice(0,8).map((msg,idx)=>y.jsx("p",{children:msg},idx)),y.jsx("p",{children:"Desmarque esses dias ou corrija o arquivo."})]}),
-b7.list.length>0&&y.jsxs("div",{className:"inv-warn-banner",role:"alert",children:[y.jsxs("p",{children:[y.jsx("strong",{children:"Atenção: "+b7.list.length.toLocaleString("pt-BR")+(b7.list.length===1?" dia":" dias")+" com saldo que não fecha — "}),b7.list.slice(0,8).map((C)=>vt(C)).join(", "),b7.list.length>8?" e mais "+(b7.list.length-8).toLocaleString("pt-BR"):"","."]}),y.jsx("p",{children:"Confira o arquivo e as colunas. Pode importar mesmo assim ou desmarcar esses dias."})]}),outroAnoSel.length>0&&y.jsx("p",{className:"mt-2 rounded-lg bg-[var(--faltante-soft)] px-3 py-2 text-xs font-medium leading-relaxed text-[var(--faltante)]",children:outroAnoSel.length===1?"1 dia com data de outro ano (destacado).":""+outroAnoSel.length.toLocaleString("pt-BR")+" dias com data de outro ano (destacados)."}),y.jsxs("p",{className:"mt-2 text-xs tabular-nums text-[var(--dim)]",children:["Selecionados: ",d.length.toLocaleString("pt-BR"),d.length===1?" dia · aplicações":" dias · aplicações"," ",y.jsx("strong",{className:"text-[var(--text)]",children:zt(h.application)})," ","· resgate líquido"," ",y.jsx("strong",{className:"text-[var(--text)]",children:zt(-h.netRedeemed)})," ","· IOF+IR"," ",y.jsx("strong",{className:"text-[var(--text)]",children:zt(h.taxes)})]}),y.jsxs("div",{className:"mt-2 flex flex-wrap gap-2 text-xs font-semibold",children:[y.jsx("button",{type:"button",className:"rounded-lg border border-[var(--border)] px-2.5 py-1.5",onClick:()=>f(new Set(i.map((C)=>C.date))),children:"Marcar todos"}),y.jsx("button",{type:"button",className:"rounded-lg border border-[var(--border)] px-2.5 py-1.5",onClick:()=>f(new Set),children:"Desmarcar todos"})]}),y.jsx("div",{className:"mt-2 max-h-80 overflow-auto rounded-xl border border-[var(--border)]",children:y.jsxs("table",{className:"w-full min-w-[760px] border-collapse text-sm",children:[y.jsx("thead",{className:"sticky top-0 bg-[var(--surface-alt)]",children:y.jsxs("tr",{className:"text-left text-xs uppercase tracking-wide text-[var(--dim)]",children:[y.jsx("th",{scope:"col",className:"w-9 px-1 py-2",children:y.jsx("span",{className:"sr-only",children:"Importar"})}),y.jsx("th",{scope:"col",className:"px-2 py-2",children:"Data"}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"Aplicação"}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"Líquido Resgatado"}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"IOF Retido"}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"IR Retido"}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"Rend. Pago Líq."}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"Saldo Disponível"})]})}),y.jsx("tbody",{children:i.map((C)=>{let w=o.byDate.get(C.date);return y.jsxs("tr",{className:`border-t border-[var(--border)] ${c.has(C.date)?"desk-sel":"opacity-45"}`,...attrsSelecao("previa-invest:"+recId,"dia",C.date,c.has(C.date),false),onClick:()=>p(C.date),style:Number(C.date.slice(0,4))!==recYear?{background:"var(--faltante-soft)",fontWeight:600}:undefined,children:[y.jsx("td",{className:"px-1 py-1"}),y.jsxs("td",{className:"whitespace-nowrap px-2 py-1 font-medium tabular-nums",children:[vt(C.date),Number(C.date.slice(0,4))!==recYear&&y.jsx("span",{className:"ml-1.5 rounded bg-[var(--faltante)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-white",children:"outro ano"}),w?.status==="novo"&&y.jsx("span",{className:"ml-1.5 rounded bg-[var(--ok-soft)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--ok)]",children:"novo"}),w?.status==="atualiza"&&y.jsx("span",{className:"ml-1.5 rounded bg-[var(--excedente-soft)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--excedente)]",children:"já existe — atualiza"}),w?.status==="identico"&&y.jsx("span",{className:"ml-1.5 rounded bg-[var(--comp-soft)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--comp)]",children:"duplicado idêntico"}),l.has(C.date)&&y.jsx("span",{className:"ml-1.5 rounded bg-[var(--faltante-soft)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--faltante)]",children:"repetido no arquivo"}),b7.byDate.has(C.date)&&y.jsx("span",{className:"inv-warn-badge",children:"saldo não fecha"})]}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right tabular-nums",children:ra(C.applicationCents)}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right tabular-nums",children:ra(-C.netRedeemedCents)}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right tabular-nums",children:ra(C.iofWithheldCents)}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right tabular-nums",children:ra(C.irWithheldCents)}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right tabular-nums",children:ra(C.yieldNetCents)}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right font-medium tabular-nums",children:zt(C.availableBalanceCents)})]},C.date)})})]})}),d.length===0&&y.jsx("p",{className:"mt-2 text-xs font-medium text-[var(--excedente)]",children:"Nada marcado. Marque os dias."}),y.jsxs("div",{className:"mt-3 flex flex-wrap gap-2",children:[y.jsxs("button",{type:"button",disabled:d.length===0||n,onClick:()=>{if(conflitos.length){setJanelaConflito(!0);return}if(outroAnoSel.length){setJanelaAno(!0);return}r(d)},className:"flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--comp)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40",children:[y.jsx(Es,{size:16,"aria-hidden":!0}),n?"Importando…":d.length===1?"Importar 1 dia":`Importar ${d.length.toLocaleString("pt-BR")} dias`]}),s&&y.jsx("button",{type:"button",disabled:n,onClick:s,className:"rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold",children:"Cancelar"})]}),janelaConflito&&y.jsx(B3,{message:"Não dá para importar: "+conflitos[0],confirmLabel:"Voltar",tom:"normal",onCancel:()=>setJanelaConflito(!1),onConfirm:()=>setJanelaConflito(!1)}),
+let{uniqueDays:i,repeatedSet:l}=De.useMemo(()=>{let C=new Map,w=new Set(a);for(let x of e){if(C.has(x.date))w.add(x.date);C.set(x.date,x)}return{uniqueDays:[...C.values()].filter((x)=>!removidosAno.has(x.date)).sort((x,v)=>x.date.localeCompare(v.date)),repeatedSet:w}},[e,a,removidosAno]),o=De.useMemo(()=>sne(i,t),[i,t]),b7=De.useMemo(()=>invCheckDays(i,t),[i,t]),assinaturaSel=e.map((C)=>C.date+"|"+C.applicationCents+"|"+C.netRedeemedCents+"|"+C.availableBalanceCents).join(";"),[c,f]=De.useState(()=>{let guardado=window.__apollisInvestSel&&window.__apollisInvestSel[assinaturaSel];return guardado?new Set(guardado):new Set(i.map((C)=>C.date))}),d=i.filter((C)=>c.has(C.date)),outroAnoSel=d.filter((C)=>Number(C.date.slice(0,4))!==recYear),salvarOutroAno=()=>{if(outroAnoSel.some((C)=>!contaDestinoOutroAno(recId,Number(C.date.slice(0,4))))){setJanelaAno(!1);return}let destinos=outroAnoSel.map((C)=>salvarDiaOutroAno(recId,C));setRemovidosAno((prev)=>{let novo=new Set(prev);outroAnoSel.forEach((C)=>novo.add(C.date));return novo});setJanelaAno(!1);if(window.__apollisAtualizar)window.__apollisAtualizar()},conflitos=conflitosContaMax(e.filter((C)=>c.has(C.date))),u=d.filter((C)=>o.byDate.get(C.date)?.status==="identico").length,h={application:d.reduce((C,w)=>C+w.applicationCents,0),netRedeemed:d.reduce((C,w)=>C+w.netRedeemedCents,0),taxes:d.reduce((C,w)=>C+w.iofWithheldCents+w.irWithheldCents,0)},p=(C)=>{f((w)=>{let x=new Set(w);if(x.has(C))x.delete(C);else x.add(C);return x})},m=(C)=>{f((w)=>{let x=new Set(w);for(let v of i){if(o.byDate.get(v.date)?.status!=="identico")continue;if(C)x.add(v.date);else x.delete(v.date)}return x})};De.useEffect(()=>{window.__apollisInvestSel=window.__apollisInvestSel||{};window.__apollisInvestSel[assinaturaSel]=[...c]},[c,assinaturaSel]);usarSelecaoPrevia("previa-invest:"+recId,(valor,acao)=>f((prev)=>{let novo=new Set(prev);let marcar=acao==="marcar"?true:acao==="desmarcar"?false:!novo.has(valor);if(marcar)novo.add(valor);else novo.delete(valor);return novo}));return y.jsxs("div",{className:"mt-3",children:[y.jsxs("div",{className:`rounded-lg px-3 py-2 text-xs leading-relaxed ${o.identicalCount>0||l.size>0?"bg-[var(--excedente-soft)] font-medium text-[var(--excedente)]":"bg-[var(--ok-soft)] font-medium text-[var(--ok)]"}`,children:[y.jsxs("p",{className:"tabular-nums",children:[y.jsxs("strong",{children:[o.newCount.toLocaleString("pt-BR"),o.newCount===1?" dia novo":" dias novos"]})," · ",y.jsxs("strong",{children:[o.updateCount.toLocaleString("pt-BR")," já existem"]})," (atualizam) · ",y.jsxs("strong",{children:[o.identicalCount.toLocaleString("pt-BR"),o.identicalCount===1?" duplicado idêntico":" duplicados idênticos"]})," (nada muda)",l.size>0&&` · ${l.size.toLocaleString("pt-BR")} repetido${l.size===1?"":"s"} no arquivo (vale o último)`,"."]}),y.jsxs("p",{className:"mt-0.5",children:["Vêm marcados. Desmarque ou use Pular duplicados.",u>0&&` ${u.toLocaleString("pt-BR")} duplicado${u===1?"":"s"} marcado${u===1?"":"s"}: nada muda.`]}),o.identicalCount>0&&y.jsxs("div",{className:"mt-2 flex flex-wrap gap-2",children:[y.jsx("button",{type:"button",className:"rounded-md border border-current px-2 py-1 font-semibold",onClick:()=>m(!1),children:"Pular duplicados"}),y.jsx("button",{type:"button",className:"rounded-md border border-current px-2 py-1 font-semibold",onClick:()=>m(!0),children:"Importar duplicados mesmo assim"})]})]}),conflitos.length>0&&y.jsxs("div",{className:"inv-warn-banner",role:"alert",children:[y.jsx("p",{children:y.jsx("strong",{children:"Não dá para importar assim:"})}),conflitos.slice(0,8).map((msg,idx)=>y.jsx("p",{children:msg},idx)),y.jsx("p",{children:"Desmarque esses dias ou corrija o arquivo."})]}),
+b7.list.length>0&&y.jsxs("div",{className:"inv-warn-banner",role:"alert",children:[y.jsxs("p",{children:[y.jsx("strong",{children:"Atenção: "+b7.list.length.toLocaleString("pt-BR")+(b7.list.length===1?" dia":" dias")+" com saldo que não fecha — "}),b7.list.slice(0,8).map((C)=>vt(C)).join(", "),b7.list.length>8?" e mais "+(b7.list.length-8).toLocaleString("pt-BR"):"","."]}),y.jsx("p",{children:"Confira o arquivo e as colunas. Pode importar mesmo assim ou desmarcar esses dias."})]}),outroAnoSel.length>0&&y.jsx("p",{className:"mt-2 rounded-lg bg-[var(--faltante-soft)] px-3 py-2 text-xs font-medium leading-relaxed text-[var(--faltante)]",children:outroAnoSel.length===1?"1 dia com data de outro ano (destacado).":""+outroAnoSel.length.toLocaleString("pt-BR")+" dias com data de outro ano (destacados)."}),y.jsxs("p",{className:"mt-2 text-xs tabular-nums text-[var(--dim)]",children:["Selecionados: ",d.length.toLocaleString("pt-BR"),d.length===1?" dia · aplicações":" dias · aplicações"," ",y.jsx("strong",{className:"text-[var(--text)]",children:zt(h.application)})," ","· resgate líquido"," ",y.jsx("strong",{className:"text-[var(--text)]",children:zt(-h.netRedeemed)})," ","· IOF+IR"," ",y.jsx("strong",{className:"text-[var(--text)]",children:zt(h.taxes)})]}),y.jsxs("div",{className:"mt-2 flex flex-wrap gap-2 text-xs font-semibold",children:[y.jsx("button",{type:"button",className:"rounded-lg border border-[var(--border)] px-2.5 py-1.5",onClick:()=>f(new Set(i.map((C)=>C.date))),children:"Marcar todos"}),y.jsx("button",{type:"button",className:"rounded-lg border border-[var(--border)] px-2.5 py-1.5",onClick:()=>f(new Set),children:"Desmarcar todos"})]}),y.jsx("div",{className:"mt-2 max-h-80 overflow-auto rounded-xl border border-[var(--border)]",children:y.jsxs("table",{className:"w-full min-w-[760px] border-collapse text-sm",children:[y.jsx("thead",{className:"sticky top-0 bg-[var(--surface-alt)]",children:y.jsxs("tr",{className:"text-left text-xs uppercase tracking-wide text-[var(--dim)]",children:[y.jsx("th",{scope:"col",className:"w-9 px-1 py-2",children:y.jsx("span",{className:"sr-only",children:"Importar"})}),y.jsx("th",{scope:"col",className:"px-2 py-2",children:"Data"}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"Aplicação"}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"Líquido Resgatado"}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"IOF Retido"}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"IR Retido"}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"Rend. Pago Líq."}),y.jsx("th",{scope:"col",className:"px-2 py-2 text-right",children:"Saldo Disponível"})]})}),y.jsx("tbody",{children:i.map((C)=>{let w=o.byDate.get(C.date);return y.jsxs("tr",{className:`border-t border-[var(--border)] ${c.has(C.date)?"desk-sel":"opacity-45"}`,...attrsSelecao("previa-invest:"+recId,"dia",C.date,c.has(C.date),false),onClick:()=>p(C.date),style:Number(C.date.slice(0,4))!==recYear?{background:"var(--faltante-soft)",fontWeight:600}:undefined,children:[y.jsx("td",{className:"px-1 py-1"}),y.jsxs("td",{className:"whitespace-nowrap px-2 py-1 font-medium tabular-nums",children:[vt(C.date),Number(C.date.slice(0,4))!==recYear&&y.jsx("span",{className:"ml-1.5 rounded bg-[var(--faltante)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-white",children:"outro ano"}),w?.status==="novo"&&y.jsx("span",{className:"ml-1.5 rounded bg-[var(--ok-soft)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--ok)]",children:"novo"}),w?.status==="atualiza"&&y.jsx("span",{className:"ml-1.5 rounded bg-[var(--excedente-soft)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--excedente)]",children:"já existe — atualiza"}),w?.status==="identico"&&y.jsx("span",{className:"ml-1.5 rounded bg-[var(--comp-soft)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--comp)]",children:"duplicado idêntico"}),l.has(C.date)&&y.jsx("span",{className:"ml-1.5 rounded bg-[var(--faltante-soft)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--faltante)]",children:"repetido no arquivo"}),b7.byDate.has(C.date)&&y.jsx("span",{className:"inv-warn-badge",children:"saldo não fecha"})]}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right tabular-nums",children:ra(C.applicationCents)}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right tabular-nums",children:ra(-C.netRedeemedCents)}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right tabular-nums",children:ra(C.iofWithheldCents)}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right tabular-nums",children:ra(C.irWithheldCents)}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right tabular-nums",children:ra(C.yieldNetCents)}),y.jsx("td",{className:"whitespace-nowrap px-2 py-1 text-right font-medium tabular-nums",children:zt(C.availableBalanceCents)})]},C.date)})})]})}),d.length===0&&y.jsx("p",{className:"mt-2 text-xs font-medium text-[var(--excedente)]",children:"Nada marcado. Marque os dias."}),y.jsxs("div",{className:"mt-3 flex flex-wrap gap-2",children:[y.jsxs("button",{type:"button",disabled:d.length===0||n,onClick:()=>{if(conflitos.length){setJanelaConflito(!0);return}if(outroAnoSel.length){setJanelaAno(!0);return}if(window.__apollisInvestSel)delete window.__apollisInvestSel[assinaturaSel];r(d)},className:"flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--comp)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40",children:[y.jsx(Es,{size:16,"aria-hidden":!0}),n?"Importando…":d.length===1?"Importar 1 dia":`Importar ${d.length.toLocaleString("pt-BR")} dias`]}),s&&y.jsx("button",{type:"button",disabled:n,onClick:s,className:"rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold",children:"Cancelar"})]}),janelaConflito&&y.jsx(B3,{message:"Não dá para importar: "+conflitos[0],confirmLabel:"Voltar",tom:"normal",onCancel:()=>setJanelaConflito(!1),onConfirm:()=>setJanelaConflito(!1)}),
 janelaAno&&y.jsx(janelaOutroAnoImportacao,{anoRec:recYear,recId:recId,itens:outroAnoSel.map((C)=>({ano:Number(C.date.slice(0,4)),rotulo:vt(C.date)+" · extrato de investimento",valor:ra(C.applicationCents||-C.grossRedeemedCents)})),aoSalvarAno:salvarOutroAno,aoExcluir:()=>{setRemovidosAno((prev)=>{let novo=new Set(prev);outroAnoSel.forEach((C)=>novo.add(C.date));return novo});setJanelaAno(!1)},aoFechar:()=>setJanelaAno(!1)})]})}var s7e=["xlsx","xls","xlsm","ods","pdf","csv","tsv","txt"];function i7e({reconciliationId:e,days:t,onSaved:a,onError:n,onImported:r}){let __gi=(window.__apollisUiGet?window.__apollisUiGet("alimentar-invest:"+e,null):null)||{},[i,l]=De.useState(__gi.nome||""),[o,c]=De.useState(__gi.previa||null),[f,d]=De.useState(""),[u,h]=De.useState(!1),[p,m]=De.useState(__gi.colar||""),[C,w]=De.useState(!1),[avisosArq,setAvisosArq]=De.useState([]),
-__efeitoInvest=De.useEffect(()=>{if(window.__apollisUiSet)window.__apollisUiSet("alimentar-invest:"+e,{nome:i,previa:o,colar:p})},[i,o,p]),x=De.useMemo(()=>ine(p),[p]),v=r7e(e,(A)=>{c(null),l(""),m(""),a(A)},n,r),k=nn({mutationFn:async(A)=>{let{dataBase64:I}=await hne(A);return an.extractInvestmentFile({fileName:A.name,dataBase64:I})},onSuccess:(A)=>{
+__efeitoInvest=De.useEffect(()=>{if(window.__apollisUiSet)window.__apollisUiSet("alimentar-invest:"+e,{nome:i,previa:o,colar:p})},[i,o,p]),x=De.useMemo(()=>ine(p),[p]),v=r7e(e,(A)=>{c(null),l(""),m(""),a(A)},n,r),k=nn({mutationFn:async(A)=>{let{dataBase64:I}=await hne(A);return an.extractInvestmentFile({fileName:A.name,dataBase64:I})},onSuccess:(A,arquivo)=>{
 /* v386 (pedido dele): leu o arquivo, abre a janela do
    Colar com exatamente o texto lido do arquivo, editável
    antes de importar. */
 let texto=A.textoOriginal||A.days.map((dia)=>[vt(dia.date),...Xr.map((campo)=>pr(dia[campo]||0))].join("\t")).join("\n");
-setAvisosArq(["Arquivo lido para "+destinoArquivo(e,"Santander ContaMax")+". Edite o texto se precisar e confira na prévia.",...(A.warnings||[])]);
+setAvisosArq([...(A.warnings||[])]);
 c(null),d(""),m(texto);
-window.dispatchEvent(new CustomEvent("apollis-abrir-colar",{detail:{area:"invest"}}))},onError:(A)=>{c(null),d(Ua(A))}}),T=(A)=>{if(!A)return;let I=(A.name.split(".").pop()??"").toLowerCase();if(A.size>gne){d("Arquivo muito grande: envie no máximo 15 MB.");return}l(A.name),c(null),d(""),k.mutate(A)};De.useEffect(()=>{registrarArquivo("investimento:"+e,"Enviar arquivo do extrato de investimento",T);return ()=>{if(window.__apollisArquivo)delete window.__apollisArquivo["investimento:"+e]}});return y.jsxs("div",{children:[y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4","data-arquivo-chave":"investimento:"+e,"data-arquivo-destino":destinoArquivo(e,"Santander ContaMax"),children:[y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(Rs,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Enviar arquivo do extrato de investimento"]}),y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:"PDF ou Excel do extrato ContaMax, ou a conciliação em Excel (aba EXTRATO INVESTIMENTO). Confira na prévia. Dia que já existe é atualizado."}),y.jsxs("button",{type:"button",disabled:k.isPending,onClick:(ev)=>abrirSeletorArquivo("investimento:"+e,"Enviar arquivo do extrato de investimento",T,{host:ev.currentTarget.closest("[data-arquivo-chave]")||document.body}),onDragOver:(A)=>{A.preventDefault(),h(!0)},onDragLeave:()=>h(!1),onDrop:(A)=>{A.preventDefault(),h(!1),T(A.dataTransfer.files?.[0])},className:`mt-3 flex w-full flex-col items-center gap-1 rounded-xl border-2 border-dashed px-4 py-5 text-sm font-semibold transition-colors disabled:opacity-60 ${u?"border-[var(--comp)] bg-[var(--comp-soft)]":"border-[var(--border)] bg-[var(--surface-alt)]"}`,children:[y.jsx(Rs,{size:22,"aria-hidden":!0,className:"text-[var(--dim)]"}),k.isPending?`Lendo ${i}…`:"Escolher arquivo do extrato de investimento",y.jsx("span",{className:"text-xs font-normal text-[var(--dim)]",children:"toque para escolher ou arraste o arquivo para cá"})]}),f&&y.jsx("p",{role:"alert",className:"mt-2 rounded-lg bg-[var(--faltante-soft)] px-3 py-2 text-xs font-medium text-[var(--faltante)]",children:f}),o&&y.jsxs("div",{className:"mt-3",children:[y.jsxs("p",{className:"text-sm tabular-nums",children:[y.jsx("strong",{children:o.days.length.toLocaleString("pt-BR")})," ",o.days.length===1?"dia em":"dias em"," ",y.jsx("strong",{className:"break-all",children:i}),o.sheetName&&y.jsxs("span",{className:"text-[var(--dim)]",children:[" ","· aba ",o.sheetName]})]}),o.warnings.map((A)=>y.jsx("p",{className:"mt-2 rounded-lg bg-[var(--excedente-soft)] px-3 py-2 text-xs font-medium text-[var(--excedente)]",children:A},A)),o.skippedCount>0&&y.jsxs("details",{className:"mt-2",children:[y.jsxs("summary",{className:"cursor-pointer text-xs font-medium text-[var(--excedente)]",children:[o.skippedCount,o.skippedCount===1?" linha não reconhecida — ver":" linhas não reconhecidas — ver"]}),y.jsx("ul",{className:"mt-1 max-h-28 overflow-y-auto rounded-lg bg-[var(--excedente-soft)] px-3 py-2 font-mono text-[11px]",children:[o.skipped.slice(0,50).map((A,I)=>y.jsx("li",{className:"truncate",children:A},I)),o.skippedCount>50&&y.jsxs("li",{children:["… e mais ",(o.skippedCount-50).toLocaleString("pt-BR")]})]})]}),y.jsx(dne,{days:o.days,existingDays:t,repeatedDates:o.duplicateDates,pending:v.isPending,reconciliationId:e,onConfirm:(A)=>v.mutate(A),onCancel:()=>{c(null),l("")}},`${i}-${o.days.length}-${o.days[0]?.date??""}`)]})]}),y.jsxs("div",{className:"mt-4 grid gap-4 xl:grid-cols-2",children:[y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4",children:[y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(jc,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Colar da planilha"]}),y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:"Cole as linhas da aba EXTRATO INVESTIMENTO. Pode incluir o cabeçalho."}),avisosArq.map((A,I)=>y.jsx("p",{className:"mt-2 rounded-lg bg-[var(--comp-soft)] px-3 py-2 text-xs font-medium text-[var(--comp)]",children:A},"arq"+I)),y.jsx("label",{htmlFor:"colar-investimento",className:"sr-only",children:"Colar linhas do extrato de investimento da planilha"}),y.jsx("textarea",{id:"colar-investimento",value:p,onChange:(A)=>m(A.target.value),rows:5,placeholder:"02/01/2026\t10.000,00\t0,00\t0,00\t0,00\t0,00\t0,00\t…",className:"mt-2.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 font-mono text-xs leading-relaxed outline-none focus:border-[var(--comp)]"}),p.trim()&&y.jsxs("div",{className:"mt-2 text-xs leading-relaxed",children:[x.days.length>0?y.jsxs("p",{className:"tabular-nums",children:[y.jsx("strong",{children:x.days.length.toLocaleString("pt-BR")})," ",x.days.length===1?"dia reconhecido":"dias reconhecidos",x.duplicateDates>0&&` · ${x.duplicateDates} repetido${x.duplicateDates===1?"":"s"} na colagem (vale o último)`,". Confira abaixo."]}):y.jsx("p",{className:"text-[var(--faltante)]",children:"Nenhum dia reconhecido. Precisa da data e das colunas do extrato."}),x.skipped.length>0&&y.jsxs("details",{className:"mt-1",children:[y.jsxs("summary",{className:"cursor-pointer font-medium text-[var(--excedente)]",children:[x.skipped.length,x.skipped.length===1?" linha não reconhecida — ver":" linhas não reconhecidas — ver"]}),y.jsx("ul",{className:"mt-1 max-h-28 overflow-y-auto rounded-lg bg-[var(--excedente-soft)] px-3 py-2 font-mono text-[11px]",children:[x.skipped.slice(0,30).map((A,I)=>y.jsx("li",{className:"truncate",children:A},I)),x.skipped.length>30&&y.jsxs("li",{children:["… e mais ",(x.skipped.length-30).toLocaleString("pt-BR")]})]})]})]}),x.days.length>0&&y.jsx(dne,{days:x.days,existingDays:t,repeatedDates:x.duplicateDateList,pending:v.isPending,reconciliationId:e,onConfirm:(A)=>{window.__apollisInvestColar=!0;v.mutate(A)}},`paste-${x.days.length}-${x.days[0]?.date??""}-${x.days[x.days.length-1]?.date??""}`)]}),y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4",children:[y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(Eo,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Lançamento manual"]}),y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:"Só dia novo. O resto fica R$ 0,00. Dia que já existe: abra o cadeado."}),C?y.jsx(Ane,{reconciliationId:e,onSaved:(A)=>{w(!1),a(A),r()},onError:n,onCancel:()=>w(!1)}):y.jsxs("button",{type:"button",onClick:()=>w(!0),className:"mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--comp)] px-4 py-2.5 text-sm font-semibold text-[var(--comp)]",children:[y.jsx(Eo,{size:16,"aria-hidden":!0})," Adicionar dia do investimento"]})]})]})]})}function Ane({reconciliationId:e,initial:t,onSaved:a,onError:n,onCancel:r}){let s=ps(),[janelaAno,setJanelaAno]=De.useState(null),[i,l]=De.useState(t?.date??lG()),[o,c]=De.useState(()=>{let m={};for(let C of Xr){let w=t?.[C]??0;m[C]=w===0?"":pr(w)}return m}),[f,d]=De.useState(""),[qtd,setQtd]=De.useState("1"),u=nn({mutationFn:async(m)=>{let res=await an.upsertInvestmentDay({reconciliationId:e,day:m.day,somenteNovo:!t});for(let k=1;k<(m.quantidade||1);k++)await an.duplicateInvestmentDay({reconciliationId:e,id:res.day.id});return res},onSuccess:(m,v)=>{s(e),d(""),setQtd("1"),a((v.quantidade||1)>1?`${v.quantidade} lançamentos de ${vt(m.day.date)} do extrato de investimento salvos.`:`Dia ${vt(m.day.date)} do extrato de investimento salvo.`)},onError:(m)=>{d(Ua(m)),n(Ua(m))}}),h=(m)=>{if(m.preventDefault(),!i){d("Informe a data.");return}let q=parseInt(qtd,10);if(!Number.isFinite(q)||q<1||q>1000){d("Quantidade de 1 a 1.000.");return}let C=fG(i);for(let w of Xr){let x=o[w].trim();if(!x)continue;let v=Kl(x);if(v===null){d(`Valor inválido em "${rc[w]}". Use o formato 1.234,56.`);return}C[w]=v}let conflitosManual=conflitosContaMax([C]);
+window.dispatchEvent(new CustomEvent("apollis-abrir-colar",{detail:{area:"invest",recId:e,texto:texto,avisos:[...(A.warnings||[])],nomeArquivo:arquivo?arquivo.name:""}}))},onError:(A)=>{c(null),d(Ua(A))}}),T=(A)=>{if(!A)return;let I=(A.name.split(".").pop()??"").toLowerCase();if(A.size>gne){d("Arquivo muito grande: envie no máximo 15 MB.");return}l(A.name),c(null),d(""),k.mutate(A)};De.useEffect(()=>{registrarArquivo("investimento:"+e,"Enviar arquivo do extrato de investimento",T);return ()=>{if(window.__apollisArquivo)delete window.__apollisArquivo["investimento:"+e]}});
+/* v390: voltando para um arquivo da fila, o texto editado
+   dele volta para a janela (o destino aparece na fila). */
+De.useEffect(()=>{let fn=(ev)=>{let det=ev.detail||{};if(det.area!=="invest"||det.recId!==e||det.texto===undefined)return;m(det.texto||"");setAvisosArq(det.avisos||[]);c(null);d("")};window.addEventListener("apollis-abrir-colar",fn);return ()=>window.removeEventListener("apollis-abrir-colar",fn)},[e]);
+return y.jsxs("div",{children:[y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4","data-arquivo-chave":"investimento:"+e,"data-arquivo-destino":destinoArquivo(e,"Santander ContaMax"),"data-fila-chave":"investimento:"+e,"data-fila-destino":destinoArquivo(e,"Santander ContaMax"),children:[y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(Rs,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Enviar arquivo do extrato de investimento"]}),y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:"PDF ou Excel do extrato ContaMax, ou a conciliação em Excel (aba EXTRATO INVESTIMENTO). Confira na prévia. Dia que já existe é atualizado."}),y.jsxs("button",{type:"button",disabled:k.isPending,onClick:(ev)=>abrirSeletorArquivo("investimento:"+e,"Enviar arquivo do extrato de investimento",T,{host:ev.currentTarget.closest("[data-arquivo-chave]")||document.body}),onDragOver:(A)=>{A.preventDefault(),h(!0)},onDragLeave:()=>h(!1),onDrop:(A)=>{A.preventDefault(),h(!1),T(A.dataTransfer.files?.[0])},className:`mt-3 flex w-full flex-col items-center gap-1 rounded-xl border-2 border-dashed px-4 py-5 text-sm font-semibold transition-colors disabled:opacity-60 ${u?"border-[var(--comp)] bg-[var(--comp-soft)]":"border-[var(--border)] bg-[var(--surface-alt)]"}`,children:[y.jsx(Rs,{size:22,"aria-hidden":!0,className:"text-[var(--dim)]"}),k.isPending?`Lendo ${i}…`:"Escolher arquivo do extrato de investimento",y.jsx("span",{className:"text-xs font-normal text-[var(--dim)]",children:"toque para escolher ou arraste o arquivo para cá"})]}),f&&y.jsx("p",{role:"alert",className:"mt-2 rounded-lg bg-[var(--faltante-soft)] px-3 py-2 text-xs font-medium text-[var(--faltante)]",children:f}),o&&y.jsxs("div",{className:"mt-3",children:[y.jsxs("p",{className:"text-sm tabular-nums",children:[y.jsx("strong",{children:o.days.length.toLocaleString("pt-BR")})," ",o.days.length===1?"dia em":"dias em"," ",y.jsx("strong",{className:"break-all",children:i}),o.sheetName&&y.jsxs("span",{className:"text-[var(--dim)]",children:[" ","· aba ",o.sheetName]})]}),o.warnings.map((A)=>y.jsx("p",{className:"mt-2 rounded-lg bg-[var(--excedente-soft)] px-3 py-2 text-xs font-medium text-[var(--excedente)]",children:A},A)),o.skippedCount>0&&y.jsxs("details",{className:"mt-2",children:[y.jsxs("summary",{className:"cursor-pointer text-xs font-medium text-[var(--excedente)]",children:[o.skippedCount,o.skippedCount===1?" linha não reconhecida — ver":" linhas não reconhecidas — ver"]}),y.jsx("ul",{className:"mt-1 max-h-28 overflow-y-auto rounded-lg bg-[var(--excedente-soft)] px-3 py-2 font-mono text-[11px]",children:[o.skipped.map((A,I)=>y.jsx("li",{className:"truncate",children:A},I))]})]}),y.jsx(dne,{days:o.days,existingDays:t,repeatedDates:o.duplicateDates,pending:v.isPending,reconciliationId:e,onConfirm:(A)=>v.mutate(A),onCancel:()=>{c(null),l("")}},`${i}-${o.days.length}-${o.days[0]?.date??""}`)]})]}),y.jsxs("div",{className:"mt-4 grid gap-4 xl:grid-cols-2",children:[y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4","data-fila-chave":"investimento:"+e,"data-fila-destino":destinoArquivo(e,"Santander ContaMax"),children:[y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(jc,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Colar da planilha"]}),y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:"Cole as linhas da aba EXTRATO INVESTIMENTO. Pode incluir o cabeçalho."}),avisosArq.map((A,I)=>y.jsx("p",{className:"mt-2 rounded-lg bg-[var(--comp-soft)] px-3 py-2 text-xs font-medium text-[var(--comp)]",children:A},"arq"+I)),y.jsx("label",{htmlFor:"colar-investimento",className:"sr-only",children:"Colar linhas do extrato de investimento da planilha"}),y.jsx("textarea",{id:"colar-investimento",value:p,onChange:(A)=>m(A.target.value),rows:5,placeholder:"02/01/2026\t10.000,00\t0,00\t0,00\t0,00\t0,00\t0,00\t…",className:"mt-2.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 font-mono text-xs leading-relaxed outline-none focus:border-[var(--comp)]"}),p.trim()&&y.jsxs("div",{className:"mt-2 text-xs leading-relaxed",children:[x.days.length>0?y.jsxs("p",{className:"tabular-nums",children:[y.jsx("strong",{children:x.days.length.toLocaleString("pt-BR")})," ",x.days.length===1?"dia reconhecido":"dias reconhecidos",x.duplicateDates>0&&` · ${x.duplicateDates} repetido${x.duplicateDates===1?"":"s"} na colagem (vale o último)`,". Confira abaixo."]}):y.jsx("p",{className:"text-[var(--faltante)]",children:"Nenhum dia reconhecido. Precisa da data e das colunas do extrato."}),x.skipped.length>0&&y.jsxs("details",{className:"mt-1",children:[y.jsxs("summary",{className:"cursor-pointer font-medium text-[var(--excedente)]",children:[x.skipped.length,x.skipped.length===1?" linha não reconhecida — ver":" linhas não reconhecidas — ver"]}),y.jsx("ul",{className:"mt-1 max-h-28 overflow-y-auto rounded-lg bg-[var(--excedente-soft)] px-3 py-2 font-mono text-[11px]",children:[x.skipped.map((A,I)=>y.jsx("li",{className:"truncate",children:A},I))]})]})]}),x.days.length>0&&y.jsx(dne,{days:x.days,existingDays:t,repeatedDates:x.duplicateDateList,pending:v.isPending,reconciliationId:e,onConfirm:(A)=>{window.__apollisInvestColar=!0;v.mutate(A)}},`paste-${x.days.length}-${x.days[0]?.date??""}-${x.days[x.days.length-1]?.date??""}`)]}),y.jsxs("div",{className:"rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4",children:[y.jsxs("h3",{className:"flex items-center gap-2 text-sm font-bold",children:[y.jsx(Eo,{size:16,"aria-hidden":!0,className:"text-[var(--dim)]"}),"Lançamento manual"]}),y.jsx("p",{className:"mt-1 text-xs leading-relaxed text-[var(--dim)]",children:"Só dia novo. O resto fica R$ 0,00. Dia que já existe: abra o cadeado."}),C?y.jsx(Ane,{reconciliationId:e,onSaved:(A)=>{w(!1),a(A),r()},onError:n,onCancel:()=>w(!1)}):y.jsxs("button",{type:"button",onClick:()=>w(!0),className:"mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--comp)] px-4 py-2.5 text-sm font-semibold text-[var(--comp)]",children:[y.jsx(Eo,{size:16,"aria-hidden":!0})," Adicionar dia do investimento"]})]})]})]})}function Ane({reconciliationId:e,initial:t,onSaved:a,onError:n,onCancel:r}){let s=ps(),[janelaAno,setJanelaAno]=De.useState(null),[i,l]=De.useState(t?.date??lG()),[o,c]=De.useState(()=>{let m={};for(let C of Xr){let w=t?.[C]??0;m[C]=w===0?"":pr(w)}return m}),[f,d]=De.useState(""),[qtd,setQtd]=De.useState("1"),u=nn({mutationFn:async(m)=>{let res=await an.upsertInvestmentDay({reconciliationId:e,day:m.day,somenteNovo:!t});for(let k=1;k<(m.quantidade||1);k++)await an.duplicateInvestmentDay({reconciliationId:e,id:res.day.id});return res},onSuccess:(m,v)=>{s(e),d(""),setQtd("1"),a((v.quantidade||1)>1?`${v.quantidade} lançamentos de ${vt(m.day.date)} do extrato de investimento salvos.`:`Dia ${vt(m.day.date)} do extrato de investimento salvo.`)},onError:(m)=>{d(Ua(m)),n(Ua(m))}}),h=(m)=>{if(m.preventDefault(),!i){d("Informe a data.");return}let q=parseInt(qtd,10);if(!Number.isFinite(q)||q<1||q>1000){d("Quantidade de 1 a 1.000.");return}let C=fG(i);for(let w of Xr){let x=o[w].trim();if(!x)continue;let v=Kl(x);if(v===null){d(`Valor inválido em "${rc[w]}". Use o formato 1.234,56.`);return}C[w]=v}let conflitosManual=conflitosContaMax([C]);
 if(conflitosManual.length){d("Não dá para salvar: "+conflitosManual[0]);return}
 if(Number(i.slice(0,4))!==anoRecPorId(e)){setJanelaAno({day:C,quantidade:q});return}u.mutate({day:C,quantidade:q})},p="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)]";return y.jsxs("form",{onSubmit:h,className:"mt-3",children:[y.jsxs("div",{className:"max-w-52",children:[y.jsx("span",{className:"text-xs font-semibold text-[var(--dim)]",children:"Data"}),y.jsx("div",{className:"mt-1",children:y.jsx(caixaData,{rotulo:"Data",valor:i,aoMudar:l})})]}),y.jsxs("div",{className:"max-w-52 mt-2.5",children:[y.jsx("label",{htmlFor:"investimento-quantidade",className:"text-xs font-semibold text-[var(--dim)]",children:"Qtd. lançamentos"}),y.jsx("input",{id:"investimento-quantidade",type:"number",min:1,max:1000,step:1,inputMode:"numeric",value:qtd,onChange:(m)=>setQtd(m.target.value),className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)] mt-1 text-right tabular-nums"})]}),y.jsx("p",{className:"mt-3 text-xs font-bold uppercase tracking-wide text-[var(--dim)]",children:"Aplicações / Resgate Antecipados / Vencimentos"}),y.jsx("div",{className:"mt-1.5 grid grid-cols-2 gap-2.5 lg:grid-cols-3",children:L3.map((m)=>y.jsxs("div",{children:[y.jsxs("label",{htmlFor:`investimento-${m}`,className:"text-xs font-semibold text-[var(--dim)]",children:rotulosCurtosInvest[m]||rc[m]+" (R$)"}),y.jsx("input",{id:`investimento-${m}`,inputMode:"decimal",value:o[m],onChange:(C)=>c((w)=>({...w,[m]:C.target.value})),placeholder:"0,00",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)] mt-1 text-right tabular-nums"})]},m))}),y.jsx("p",{className:"mt-3 text-xs font-bold uppercase tracking-wide text-[var(--dim)]",children:"Posição no Dia"}),y.jsx("div",{className:"mt-1.5 grid grid-cols-2 gap-2.5 lg:grid-cols-3",children:F3.map((m)=>y.jsxs("div",{children:[y.jsxs("label",{htmlFor:`investimento-${m}`,className:"text-xs font-semibold text-[var(--dim)]",children:rotulosCurtosInvest[m]||rc[m]+" (R$)"}),y.jsx("input",{id:`investimento-${m}`,inputMode:"decimal",value:o[m],onChange:(C)=>c((w)=>({...w,[m]:C.target.value})),placeholder:"0,00",className:"w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-sm outline-none focus:border-[var(--comp)] mt-1 text-right tabular-nums"})]},m))}),f&&y.jsx("p",{role:"alert",className:"mt-2 text-xs text-[var(--faltante)]",children:f}),y.jsxs("div",{className:"mt-3 flex flex-wrap gap-2",children:[y.jsxs("button",{type:"submit",disabled:u.isPending,className:"flex items-center gap-1.5 rounded-lg bg-[var(--comp)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60",children:[y.jsx(Es,{size:16,"aria-hidden":!0}),u.isPending?"Salvando…":"Salvar dia do investimento"]}),y.jsx("button",{type:"button",onClick:r,className:"rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold",children:"Cancelar"})]}),janelaAno&&y.jsx(janelaOutroAnoImportacao,{anoRec:anoRecPorId(e),recId:e,itens:[{ano:Number(janelaAno.day.date.slice(0,4)),rotulo:vt(janelaAno.day.date)+" · Santander ContaMax"+((janelaAno.quantidade||1)>1?` · ${(janelaAno.quantidade).toLocaleString("pt-BR")} dias iguais`:""),valor:(()=>{let v=janelaAno.day.applicationCents||-janelaAno.day.grossRedeemedCents;let q=janelaAno.quantidade||1;return q>1&&v?ra(v)+" × "+q.toLocaleString("pt-BR")+" = "+ra(v*q):ra(v)})()}],aoSalvarAno:()=>{let q=janelaAno.quantidade||1;let dest=salvarDiaOutroAno(e,janelaAno.day,q);setJanelaAno(null);if(!dest){d("Não existe essa conta em "+janelaAno.day.date.slice(0,4)+".");return}s(e);a(q>1?`${q} lançamentos de ${vt(janelaAno.day.date)} do Santander ContaMax salvos em ${dest.ano}, na mesma empresa e conta.`:`Dia salvo em ${dest.ano}, na mesma empresa e conta.`)},aoFechar:()=>setJanelaAno(null)})]})}function l7e({reconciliationId:e,name:t,days:a,onSaved:n,onError:r,onGoFeed:s}){let i=ps(),__fg=filtroGuardado("filtro:lista-santander-invest:"+e),[l,o]=De.useState(__fg.busca||""),[dataIni,setDataIni]=De.useState(__fg.dataIni||""),[dataFim,setDataFim]=De.useState(__fg.dataFim||""),[valorTxt,setValorTxt]=De.useState(__fg.valorTxt||""),[valorCent,setValorCent]=De.useState(__fg.valorCent===void 0?null:__fg.valorCent),[valorTxtFim,setValorTxtFim]=De.useState(__fg.valorTxtFim||""),[valorCentFim,setValorCentFim]=De.useState(__fg.valorCentFim===void 0?null:__fg.valorCentFim),[d,u]=De.useState(!!__fg.soMovimento),[w,x]=De.useState(null),[v,k]=De.useState(!1),[T,A]=De.useState(null),[dupDia,setDupDia]=De.useState(null),[D,N]=De.useState(()=>new Set),[B,G]=De.useState(!1),[mesesAbertos,setMesesAbertos]=De.useState(()=>new Set(window.__apollisAbaGet?window.__apollisAbaGet("meses:lista-santander-invest:"+e,[]):[])),R=De.useMemo(()=>{let W=l.trim().toLowerCase();return a.filter((P)=>{if(dataIni&&P.date<dataIni)return!1;if(dataFim&&P.date>dataFim)return!1;if(d&&!Vh(P))return!1;if(faixaValorAtiva(valorCent,valorCentFim)&&!Xr.some((fe)=>valorNaFaixa(Math.abs(P[fe]),valorCent,valorCentFim))&&!valorNaFaixa(Math.abs((P.netBalanceCents||0)-(P.balancePrincipalCents||0)),valorCent,valorCentFim))return!1;if(!W)return!0;return buscaCasa(W,vt(P.date)+" "+(P.applicationCents?"aplicacao":"")+" "+(P.grossRedeemedCents?"resgate":"")+" "+Xr.map((fe)=>pr(Math.abs(P[fe]))).join(" ")+" "+pr(Math.abs((P.netBalanceCents||0)-(P.balancePrincipalCents||0))))})},[a,l,d,dataIni,dataFim,valorCent,valorCentFim]);/* Filtro novo (v215): a seleção fica só com o que continua no filtro. */De.useEffect(()=>{let ids=new Set(R.map((W)=>W.id));N((P)=>{let fe=new Set([...P].filter((id)=>ids.has(id)));return fe.size===P.size?P:fe})},[R]);let E=R,j=De.useMemo(()=>{let W={};for(let P of Xr)W[P]=R.reduce((fe,Y)=>fe+Y[P],0);return W},[R]),q=nn({mutationFn:(W)=>an.deleteInvestmentDays({ids:W}),onSuccess:(W,P)=>{A(null),G(!1),N((fe)=>{let Y=new Set(fe);return P.forEach((ee)=>Y.delete(ee)),Y}),i(e),n(`${W.deleted} dia(s) do extrato de investimento excluído(s).`)},onError:(W)=>r(Ua(W))}),O=nn({mutationFn:()=>an.clearInvestment({reconciliationId:e}),onSuccess:()=>{k(!1),i(e),n("Extrato de investimento limpo. Os lançamentos SANTANDER e ACESS não foram tocados.")},onError:(W)=>r(Ua(W))}),upd=nn({mutationFn:(W)=>an.updateInvestmentDay(W),onSuccess:()=>i(e),onError:(W)=>r(Ua(W))}),dup=nn({mutationFn:(W)=>an.duplicateInvestmentDay({reconciliationId:e,id:W.id,day:W.day}),onSuccess:()=>{setDupDia(null),i(e),n("Lançamento duplicado.")},onError:(W)=>r(Ua(W))});let filtroAtivo=!!(l||dataIni||dataFim||(valorCent!==null||valorCentFim!==null)),gruposMes=agruparPorMes(R).filter((grupo)=>!d||grupo.itens.some((W)=>Vh(W))),alternarMes=alternarMesFn(setMesesAbertos,"meses:lista-santander-invest:"+e),cabMes=(grupo,colSpan)=>{let apl=0,res=0,qApl=0,qRes=0;for(let W of grupo.itens){apl+=Math.abs(W.applicationCents||0);res+=Math.abs(W.grossRedeemedCents||0);if(W.applicationCents)qApl++;if(W.grossRedeemedCents)qRes++;}let ultimo=null;for(let W of a)if(W.date.startsWith(grupo.mes))ultimo=W;return{mes:grupo.mes,anoBase:grupo.anoBase,aberto:mesesAbertos.has(grupo.mes),aoAlternar:()=>alternarMes(grupo.mes),quantidade:grupo.itens.length,rotuloQtd:"dia(s)",rotuloCred:"Aplicações",rotuloDeb:"Resgates",creditos:apl,debitos:-res,totalDesktop:!0,qtdCredDesktop:qApl,qtdDebDesktop:qRes,saldoFinal:ultimo?ultimo.availableBalanceCents:0,rotuloSaldoFinal:"Saldo final disponível ",cor:"var(--comp)",colSpan:colSpan,mesSelecionado:grupo.itens.length>0&&grupo.itens.every((W)=>D.has(W.id)),mesParcial:grupo.itens.some((W)=>D.has(W.id))&&!grupo.itens.every((W)=>D.has(W.id)),chaveSelecao:"lista-santander-invest:"+e};};let U=a.filter((W)=>D.has(W.id)).map((W)=>W.id),Q=R.length>0&&D.size===R.length&&R.every((W)=>D.has(W.id));
 let editarDataDia=(W,valor)=>{let nova=iG(valor.trim());if(!nova)return!1;
@@ -20037,6 +20070,54 @@ var ConciliacaoExcel = (function () {
      ao salvar, o painel fecha em vez de voltar para a janela
      intermediária ("Adicionar dia do investimento"). */
   var pendingManualSave = false;
+  /* v390 (pedido dele): o painel aberto do Alimentar é de cada
+     conta. Trocar de conta nunca abre janela na conta nova:
+     o que estava aberto fica guardado na conta de origem e
+     volta ao retornar para ela (a fila pausa com aviso). */
+  var contaDaArea = {};
+  var estadoPorConta = {};
+  function contaDaSecao(section) {
+    var conta = "";
+    section.querySelectorAll("div[data-fila-chave]").forEach(
+      function (card) {
+        var chave = card.getAttribute("data-fila-chave") || "";
+        var id = chave.slice(chave.lastIndexOf(":") + 1);
+        if (id) conta = id;
+      });
+    return conta;
+  }
+  function guardarEstadoConta(areaKey, conta, opcao) {
+    var chave = areaKey + "|" + conta;
+    var guardado = estadoPorConta[chave] || {};
+    guardado.state = opcao;
+    if (opcao === "colar") {
+      guardado.pending = false;
+      guardado.previa = false;
+    }
+    estadoPorConta[chave] = guardado;
+  }
+  function trocarContaSePreciso(section, areaKey) {
+    var conta = contaDaSecao(section);
+    if (!conta) return;
+    var anterior = contaDaArea[areaKey];
+    if (anterior === conta) return;
+    if (anterior) {
+      estadoPorConta[areaKey + "|" + anterior] = {
+        state: state[areaKey],
+        pending: pendingArquivo[areaKey],
+        previa: arquivoPrevia[areaKey],
+        escolhidoEm: arquivoEscolhidoEm[areaKey]
+      };
+    }
+    contaDaArea[areaKey] = conta;
+    var guardado = estadoPorConta[areaKey + "|" + conta];
+    state[areaKey] = guardado ? guardado.state : null;
+    pendingArquivo[areaKey] = guardado ? !!guardado.pending : false;
+    arquivoPrevia[areaKey] = guardado ? !!guardado.previa : false;
+    arquivoEscolhidoEm[areaKey] =
+      guardado ? guardado.escolhidoEm || 0 : 0;
+    if (openMenu === areaKey) openMenu = null;
+  }
 
   function optionOf(key) {
     for (var i = 0; i < OPTIONS.length; i++)
@@ -20407,6 +20488,9 @@ var ConciliacaoExcel = (function () {
       var found = areaOf(section);
       if (!found) return;
       var area = found.area, h2 = found.h2;
+      trocarContaSePreciso(section, area.key);
+      if (area.key === "invest")
+        trocarContaSePreciso(section, "acessInvest");
       if (h2) {
         h2.classList.add("feed-h2");
         if (h2.parentElement) h2.parentElement.classList.add("feed-head-card");
@@ -20752,6 +20836,14 @@ var ConciliacaoExcel = (function () {
   window.addEventListener("apollis-abrir-colar", function (ev) {
     var areaKey = ev.detail && ev.detail.area;
     if (!areaKey || !(areaKey in state)) return;
+    var recId = ev.detail && ev.detail.recId;
+    if (recId && contaDaArea[areaKey] &&
+        recId !== contaDaArea[areaKey]) {
+      /* Leu depois de trocar de conta: fica guardado aberto
+         na conta de origem, sem abrir janela na conta nova. */
+      guardarEstadoConta(areaKey, recId, "colar");
+      return;
+    }
     pendingArquivo[areaKey] = false;
     arquivoPrevia[areaKey] = false;
     state[areaKey] = "colar";
@@ -20762,6 +20854,16 @@ var ConciliacaoExcel = (function () {
   window.addEventListener("apollis-feed-salvou", function (ev) {
     var areaKey = ev.detail && ev.detail.area;
     if (!areaKey) return;
+    var chaveSalvou = ev.detail && ev.detail.chave;
+    var recSalvou = chaveSalvou
+      ? chaveSalvou.slice(chaveSalvou.lastIndexOf(":") + 1) : "";
+    if (recSalvou && contaDaArea[areaKey] &&
+        recSalvou !== contaDaArea[areaKey]) {
+      /* Importou na conta de origem depois da troca: fecha lá,
+         sem mexer no painel da conta nova. */
+      guardarEstadoConta(areaKey, recSalvou, null);
+      return;
+    }
     if (state[areaKey] === "colar" || state[areaKey] === "manual") {
       state[areaKey] = null;
       ensure();
@@ -26570,40 +26672,24 @@ body main :is(section[aria-label="Área SANTANDER"],
 </style>
 
 <script>
-/* Enviar arquivo aceitando vários arquivos de uma vez (escolhendo no
-   seletor ou arrastando): a prévia continua sendo de um arquivo por
-   vez, para conferir antes de importar. Ao importar ou cancelar a
-   prévia, o próximo da fila abre sozinho, com um aviso dizendo qual
-   arquivo é e quantos ainda faltam.
-   v169 — a fila não trava mais sem aviso:
-   - prévia com erro: o aviso ganha o botão "Abrir próximo arquivo"
-     (o erro continua na tela até ele apertar, para dar tempo de ler);
-   - arquivo que não abre prévia nem erro (leitura travada): depois
-     de 15s sem ler, ou 90s lendo, o aviso oferece abrir o próximo;
-   - fechar o cartão ou trocar de aba pausa a fila com aviso, sem
-     perder os arquivos: ao reabrir/voltar, ela continua de onde
-     parou (antes a fila morava no campo de arquivo e sumia se a
-     tela remontasse);
-   - soltar arquivo fora do cartão de enviar não abre o arquivo no
-     navegador nem some em silêncio: avisa que nada foi importado e
-     onde soltar. Soltar em qualquer parte do cartão vale, não só
-     em cima do botão;
-   - escolher mais arquivos com a fila andando soma na fila, em vez
-     de atropelar a prévia aberta.
-   v170 — somar arquivos com o aviso de erro/travada na tela não
-   apaga mais o botão "Abrir próximo arquivo": o aviso é reposto
-   com a contagem nova e o botão continua lá (antes o aviso de
-   "entraram na fila" substituía o de erro e a fila ficava parada
-   sem botão). Vale escolhendo vários, arrastando um ou vários, e
-   escolhendo um só pelo seletor com a fila parada em erro.
-   v388 (item 50) — a fila é da conta onde começou: a chave
-   leva o id da conciliação, então trocar de conta não
-   entrega o próximo arquivo na conta nova. A fila pausa
-   com aviso dizendo para onde ela vai e continua quando
-   ele volta para a conta de origem. */
+/* Fila de vários arquivos (v390, pedido dele): qualquer arquivo
+   selecionado passa pela janela de edição (Colar), um por vez,
+   e a fila fica VISÍVEL nessa janela e no cartão Enviar arquivo:
+   nome de cada arquivo escolhido e a conta/lado de destino.
+   Dá para transitar livremente clicando em qualquer arquivo
+   aguardando, sem importar nem cancelar o aberto; a edição
+   (texto e marcação da prévia) de cada arquivo fica guardada
+   ao transitar e volta ao retornar para ele. Importou o aberto,
+   ele sai da fila e o próximo abre. O × tira um arquivo da fila.
+   A fila é da conta/lado/área onde começou (v388): trocar de
+   conta pausa com aviso dizendo para onde ela vai, e nenhum
+   arquivo abre na conta nova; voltar para a origem continua
+   de onde parou. Soltar arquivo fora do cartão Enviar arquivo
+   avisa em vez de o navegador abrir o arquivo. */
 (function () {
   "use strict";
   var queues = new Map();
+  var seq = 0;
 
   function isArquivoInput(el) {
     return !!el && el.tagName === "INPUT" && el.type === "file" &&
@@ -26615,22 +26701,6 @@ body main :is(section[aria-label="Área SANTANDER"],
       return el;
     return el.closest ? el.closest("[data-arquivo-chave]") : null;
   }
-  function receberArquivo(chave, file) {
-    var registro = window.__apollisArquivo &&
-      window.__apollisArquivo[chave];
-    if (!registro) return false;
-    registro.receber(file);
-    return true;
-  }
-  /* Identidade da fila: qual Alimentar é (Santander/ACESS da Conta
-     Corrente, extrato Santander da ContaMax ou ACESS da ContaMax)
-     e de qual conta, pela chave gravada no cartão (v388: a chave
-     leva o id da conciliação). Sobrevive à remontagem da tela,
-     mas não atravessa para outra conta: sem o cartão da conta
-     de origem na tela, a fila pausa e espera ele voltar.
-     v370: sem campo de arquivo montado esperando; a fila acha o
-     cartão pela chave e entrega o próximo arquivo pelo receber
-     registrado dele. */
   function keyOf(el) {
     if (!el) return "";
     if (el.dataset && el.dataset.arquivoChave)
@@ -26638,15 +26708,6 @@ body main :is(section[aria-label="Área SANTANDER"],
     var card = cardOf(el);
     return card ? card.getAttribute("data-arquivo-chave") || "" : "";
   }
-  function findCard(q) {
-    /* Só o cartão (div): o campo de arquivo também leva a
-       chave, mas não é o cartão da conta. */
-    return document.querySelector(
-      'div[data-arquivo-chave="' + q.key + '"]');
-  }
-  /* Para onde a fila vai, em texto curto (conta · lado e
-     área), gravado no cartão de origem. Vindo do campo de
-     arquivo, acha o cartão pela chave. */
   function destinoOf(el) {
     var card = cardOf(el);
     var destino = card
@@ -26659,19 +26720,26 @@ body main :is(section[aria-label="Área SANTANDER"],
     }
     return destino || "";
   }
-  function paraDestino(q) {
-    return q.destino ? " para " + q.destino : "";
+  function receberArquivo(chave, file) {
+    var registro = window.__apollisArquivo &&
+      window.__apollisArquivo[chave];
+    if (!registro) return false;
+    registro.receber(file);
+    return true;
   }
-  function avisoPausada(q, aguardando) {
-    toast("Fila pausada: " + aguardando + " aguardando" +
-      paraDestino(q) + ". Volte para lá para continuar.");
+  function cardsDaFila(q) {
+    return document.querySelectorAll(
+      'div[data-fila-chave="' + q.key + '"]');
   }
-  function cardVisible(card) {
-    return !!card && card.isConnected && card.offsetHeight > 40;
+  function itemPorId(q, id) {
+    for (var i = 0; i < q.items.length; i++)
+      if (q.items[i].id === id) return q.items[i];
+    return null;
   }
+  function atual(q) { return itemPorId(q, q.currentId); }
 
-  /* Aviso flutuante, para quando o cartão está fechado ou o arquivo
-     foi solto fora dele e não há onde escrever dentro do cartão. */
+  /* Aviso flutuante, para quando o cartão está fechado ou o
+     arquivo foi solto fora dele. */
   var toastTimer = null;
   function toast(text) {
     var el = document.querySelector(".feed-fila-toast");
@@ -26704,209 +26772,267 @@ body main :is(section[aria-label="Área SANTANDER"],
     toastTimer = setTimeout(function () { el.remove(); }, 10000);
   }
 
-  /* Aviso dentro do cartão, com botão opcional (abrir o próximo). */
-  function notice(card, text, actionLabel, actionFn) {
-    if (!card) { if (text) toast(text); return; }
-    var el = card.querySelector(":scope > .feed-fila");
-    if (!text) { if (el) el.remove(); return; }
-    if (!el) {
-      el = document.createElement("p");
-      el.className = "feed-fila";
-      el.setAttribute("role", "status");
-      el.style.cssText = "display:block!important;margin-top:8px;border-radius:8px;padding:8px 12px;" +
-        "font-size:12px;font-weight:600;background:var(--excedente-soft);color:var(--text)";
-      var btn = card.querySelector("button:not(.feed-close)");
-      if (btn && btn.nextSibling) card.insertBefore(el, btn.nextSibling);
-      else card.appendChild(el);
-    }
-    var assinatura = text + "|" + (actionLabel || "");
-    if (el.dataset.assinatura === assinatura) return;
-    el.dataset.assinatura = assinatura;
-    el.textContent = "";
-    var span = document.createElement("span");
-    span.textContent = text;
-    el.appendChild(span);
-    if (actionLabel && actionFn) {
+  /* Barra da fila dentro do cartão (janela de edição e cartão
+     Enviar arquivo): destino no título e um botão por arquivo,
+     para transitar clicando. É <aside>, não <div>, para não
+     passar por prévia aberta nas regras do painel. */
+  function assinatura(q) {
+    return q.destino + "|" + q.currentId + "|" +
+      (q.lendoId || "") + "|" + q.items.map(function (i) {
+        return i.id + ":" + i.estado + ":" + (i.lido ? 1 : 0);
+      }).join(",");
+  }
+  function rotuloEstado(q, item) {
+    if (q.lendoId === item.id) return "lendo…";
+    if (item.estado === "erro") return "erro";
+    if (item.id === q.currentId) return "aberto";
+    return "aguardando";
+  }
+  function montarBarra(q) {
+    var bar = document.createElement("aside");
+    bar.className = "feed-fila-bar";
+    bar.setAttribute("role", "status");
+    bar.style.cssText = "display:block;margin-top:8px;border-radius:8px;" +
+      "padding:8px 10px;font-size:12px;line-height:1.4;" +
+      "background:var(--excedente-soft);color:var(--text);" +
+      "border:1px solid var(--excedente)";
+    var head = document.createElement("p");
+    head.style.cssText = "margin:0;font-weight:700";
+    head.textContent = q.items.length +
+      (q.items.length === 1 ? " arquivo para " : " arquivos para ") +
+      q.destino;
+    bar.appendChild(head);
+    var lista = document.createElement("div");
+    lista.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-top:6px";
+    q.items.forEach(function (item) {
+      var wrap = document.createElement("span");
+      wrap.style.cssText = "display:inline-flex;align-items:stretch;max-width:100%";
+      var aberto = item.id === q.currentId && item.estado !== "erro";
       var b = document.createElement("button");
       b.type = "button";
-      b.textContent = actionLabel;
-      b.style.cssText = "display:block;margin-top:6px;border:1px solid var(--excedente);" +
-        "background:var(--surface);color:var(--text);border-radius:8px;" +
-        "padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer";
-      b.addEventListener("click", actionFn);
-      el.appendChild(b);
-    }
+      b.textContent = item.name + " · " + rotuloEstado(q, item);
+      b.title = item.name;
+      b.setAttribute("aria-label", "Abrir " + item.name);
+      if (aberto) b.setAttribute("aria-current", "true");
+      b.disabled = !!q.lendoId;
+      b.style.cssText = "border:1px solid " +
+        (item.estado === "erro" ? "var(--faltante)" : "var(--excedente)") +
+        ";border-radius:8px 0 0 8px;padding:5px 9px;font-size:12px;" +
+        "font-weight:" + (aberto ? "700" : "600") + ";cursor:pointer;" +
+        "text-align:left;word-break:break-all;max-width:100%;" +
+        (aberto
+          ? "background:var(--comp);color:#fff"
+          : "background:var(--surface);color:" +
+            (item.estado === "erro" ? "var(--faltante)" : "var(--text)")) +
+        (b.disabled ? ";opacity:.55;cursor:default" : "");
+      b.addEventListener("click", function () { abrirItem(q, item.id); });
+      var x = document.createElement("button");
+      x.type = "button";
+      x.textContent = "×";
+      x.setAttribute("aria-label", "Tirar " + item.name + " da fila");
+      x.title = "Tirar da fila";
+      x.disabled = !!q.lendoId;
+      x.style.cssText = "border:1px solid var(--excedente);border-left:none;" +
+        "border-radius:0 8px 8px 0;padding:5px 8px;font-size:13px;" +
+        "font-weight:700;cursor:pointer;background:var(--surface);" +
+        "color:var(--dim)" + (x.disabled ? ";opacity:.55;cursor:default" : "");
+      x.addEventListener("click", function () { tirarItem(q, item.id); });
+      wrap.appendChild(b);
+      wrap.appendChild(x);
+      lista.appendChild(wrap);
+    });
+    bar.appendChild(lista);
+    return bar;
   }
-  /* O aviso que a fila quer mostrar agora; a conferência repõe se a
-     tela remontar e o aviso sumir do cartão. */
-  function setNotice(q, text, actionLabel, actionFn) {
-    q.noticeText = text;
-    q.noticeActionLabel = actionLabel || null;
-    q.noticeActionFn = actionFn || null;
-    var card = findCard(q);
-    if (card) notice(card, text, actionLabel, actionFn);
+  function render(q) {
+    var sig = assinatura(q);
+    cardsDaFila(q).forEach(function (card) {
+      if (card.hasAttribute("data-arquivo-chave"))
+        q.arquivoCard = card;
+      else
+        q.colarCard = card;
+      var bar = card.querySelector(":scope > .feed-fila-bar");
+      if (bar && bar.dataset.assinatura === sig) return;
+      var nova = montarBarra(q);
+      nova.dataset.assinatura = sig;
+      if (bar) {
+        bar.replaceWith(nova);
+      } else {
+        var h3 = card.querySelector(":scope > h3");
+        if (h3 && h3.nextSibling)
+          card.insertBefore(nova, h3.nextSibling);
+        else if (h3)
+          card.appendChild(nova);
+        else
+          card.insertBefore(nova, card.firstChild);
+      }
+    });
   }
-
-  /* Fila parada esperando ele apertar o botão do aviso (erro,
-     travada sem prévia, ou não conseguiu abrir o próximo). Somar
-     arquivos nesse estado repõe o aviso COM o botão, nunca troca
-     por um aviso sem botão. */
-  function filaParada(q) {
-    return q.phase === "erro" || q.phase === "travada" ||
-      q.phase === "parada";
-  }
-  function avisoFilaParada(q, prefixo) {
-    var motivo = q.phase === "erro"
-      ? "Erro neste arquivo (" + q.currentName + ")."
-      : q.phase === "parada"
-        ? "Não abriu o próximo arquivo."
-        : "Sem prévia: " + q.currentName + ".";
-    if (q.files.length) {
-      setNotice(q, prefixo + motivo + " Faltam " +
-        q.files.length + " na fila.",
-        "Abrir próximo arquivo (" + q.files[0].name + ")",
-        function () { advance(q); });
-    } else {
-      setNotice(q, prefixo + motivo + " Era o último.",
-        "Entendi", function () {
-          finish(q, "");
-          var card = findCard(q);
-          if (card) notice(card, "");
-        });
-    }
-  }
-  function restantes(q) {
-    return q.files.length
-      ? " Faltam " + q.files.length + " depois."
-      : " Último.";
-  }
-  function armTimer(q) {
-    if (q.timer) clearTimeout(q.timer);
-    q.timer = setTimeout(check, 16000);
-    q.timer2 = setTimeout(check, 95000);
+  function removerBarras(q) {
+    [q.arquivoCard, q.colarCard].forEach(function (card) {
+      if (!card) return;
+      var bar = card.querySelector(":scope > .feed-fila-bar");
+      if (bar) bar.remove();
+    });
+    document.querySelectorAll(
+      'div[data-fila-chave="' + q.key + '"] > .feed-fila-bar'
+    ).forEach(function (bar) { bar.remove(); });
   }
   function finish(q, text) {
     queues.delete(q.key);
-    if (q.timer) clearTimeout(q.timer);
-    if (q.timer2) clearTimeout(q.timer2);
-    var card = findCard(q);
-    if (card && cardVisible(card)) {
-      notice(card, text, "Entendi", function () { notice(card, ""); });
-    } else if (text) {
-      toast(text);
+    removerBarras(q);
+    if (text) toast(text);
+  }
+
+  /* Guarda o texto editado do arquivo aberto antes de transitar.
+     A marcação da prévia chega pelo evento apollis-colar-estado
+     (Conta Corrente/ACESS ContaMax) ou fica guardada na própria
+     prévia de dias (Santander ContaMax). */
+  function salvarEdicaoAtual(q) {
+    var item = atual(q);
+    if (!item || !item.lido) return;
+    var ta = q.colarCard && q.colarCard.querySelector("textarea");
+    if (ta) item.texto = ta.value;
+  }
+  function detalheAbrir(q, item) {
+    if (q.key.indexOf("investimento:") === 0) {
+      return { area: "invest",
+        recId: q.key.slice("investimento:".length),
+        texto: item.texto || "", avisos: item.avisos || [],
+        nomeArquivo: item.name, restaurando: true };
+    }
+    var partes = q.key.slice("lancamentos:".length).split(":");
+    var recId = partes.pop();
+    var tipo = partes.pop();
+    var side = partes.join(":");
+    var soCM = tipo === "contamax";
+    return { area: soCM ? "acessInvest" : side, side: side,
+      recId: recId, soCM: soCM, texto: item.texto || "",
+      avisos: item.avisos || [], nomeArquivo: item.name,
+      sel: item.sel === undefined ? null : item.sel,
+      excluidos: item.excluidos || [], restaurando: true };
+  }
+  function mostrarItem(q, item) {
+    q.items.forEach(function (i) {
+      if (i.estado === "aberto") i.estado = "aguardando";
+    });
+    item.estado = "aberto";
+    q.currentId = item.id;
+    window.dispatchEvent(new CustomEvent("apollis-abrir-colar",
+      { detail: detalheAbrir(q, item) }));
+    render(q);
+  }
+  function entregar(q, item) {
+    q.lendoId = item.id;
+    q.lendoDesde = Date.now();
+    item.estado = "lendo";
+    render(q);
+    if (!receberArquivo(q.key, item.file)) {
+      q.lendoId = null;
+      item.estado = "erro";
+      render(q);
+      toast("Não abriu " + item.name + ". Veja a fila no cartão.");
     }
   }
-  function advance(q) {
-    if (!q.files.length) {
-      finish(q, "Fila pronta: " + q.total +
-        (q.total === 1 ? " arquivo" : " arquivos") +
-        paraDestino(q) + ".");
+  function abrirItem(q, id) {
+    if (q.lendoId) return;
+    var item = itemPorId(q, id);
+    if (!item) return;
+    salvarEdicaoAtual(q);
+    if (item.lido) {
+      /* Já lido (aberto ou aguardando editado): volta para a
+         janela de edição com o texto guardado dele. */
+      mostrarItem(q, item);
       return;
     }
-    var card = findCard(q);
-    if (!card) {
-      /* Cartão da conta de origem fora da tela (trocou de
-         conta/área): não entrega em outra conta. */
-      q.phase = "pausada";
-      q.pauseNotified = true;
-      avisoPausada(q, q.files.length + 1);
+    entregar(q, item);
+  }
+  function tirarItem(q, id) {
+    if (q.lendoId) return;
+    var item = itemPorId(q, id);
+    if (!item) return;
+    var eraAtual = id === q.currentId;
+    if (eraAtual) salvarEdicaoAtual(q);
+    q.items = q.items.filter(function (i) { return i.id !== id; });
+    if (!q.items.length) {
+      var texto = q.importados
+        ? "Fila pronta: " + q.importados +
+          (q.importados === 1 ? " arquivo" : " arquivos") +
+          " para " + q.destino + "."
+        : "";
+      if (eraAtual && item.lido) {
+        /* Tirou o último aberto: a janela de edição esvazia. */
+        window.dispatchEvent(new CustomEvent("apollis-abrir-colar",
+          { detail: detalheAbrir(q, { name: item.name, texto: "",
+            avisos: [], sel: null, excluidos: [] }) }));
+      }
+      finish(q, texto);
       return;
     }
-    var next = q.files[0];
-    q.files.shift();
-    q.done += 1;
-    q.currentName = next.name;
-    q.seenPreview = false;
-    q.phase = "aguardando";
-    q.startedAt = Date.now();
-    q.errorNotified = false;
-    q.timeoutNotified = false;
-    q.pauseNotified = false;
-    setNotice(q, "Arquivo " + q.done + " de " + q.total +
-      paraDestino(q) + ": " + next.name + "." + restantes(q));
-    armTimer(q);
-    if (!receberArquivo(q.key, next)) {
-      q.files.unshift(next);
-      q.done -= 1;
-      q.phase = "parada";
-      setNotice(q, "Não abriu " + next.name +
-        ". Envie ele sozinho. Faltam " + q.files.length + " na fila.",
-        "Tentar de novo", function () { advance(q); });
-      toast("Não abriu " + next.name + ". Veja o aviso no cartão.");
+    if (eraAtual) {
+      q.currentId = null;
+      var proximo = q.items[0];
+      if (proximo.lido) mostrarItem(q, proximo);
+      else entregar(q, proximo);
+    } else {
+      render(q);
     }
+  }
+
+  function novosItens(files) {
+    return files.map(function (f) {
+      return { id: ++seq, file: f, name: f.name,
+        estado: "aguardando", lido: false, texto: null,
+        avisos: null, sel: null, excluidos: [] };
+    });
   }
   function startQueue(key, files, destino) {
     var existing = queues.get(key);
     if (existing) {
-      existing.files = existing.files.concat(files);
-      existing.total += files.length;
-      if (filaParada(existing)) {
-        avisoFilaParada(existing, "Mais " + files.length +
-          " na fila (total " + existing.total + "). ");
-      } else {
-        setNotice(existing, "Mais " + files.length +
-          " na fila (total " + existing.total +
-          "). O próximo abre depois desta prévia.");
-      }
+      existing.items = existing.items.concat(novosItens(files));
+      if (destino) existing.destino = destino;
+      render(existing);
       toast("Mais " + files.length + " na fila (total " +
-        existing.total + ").");
+        existing.items.length + ").");
       return "somou";
     }
-    var q = {
-      key: key, destino: destino || "", files: files.slice(1),
-      total: files.length, done: 1, currentName: files[0].name,
-      seenPreview: false, phase: "aguardando",
-      startedAt: Date.now(), errorNotified: false,
-      timeoutNotified: false, pauseNotified: false,
-      noticeText: "", noticeActionLabel: null, noticeActionFn: null,
-      timer: null, timer2: null
-    };
+    var items = novosItens(files);
+    items[0].estado = "lendo";
+    var q = { key: key, destino: destino || "", items: items,
+      currentId: items[0].id, lendoId: items[0].id,
+      lendoDesde: Date.now(), importados: 0,
+      pauseNotified: false, pausaAte: 0,
+      arquivoCard: null, colarCard: null };
     queues.set(key, q);
-    setNotice(q, files.length +
-      " arquivos na fila" + paraDestino(q) +
-      ". Este é o 1º: " + files[0].name +
-      ". O próximo abre depois desta prévia.");
-    armTimer(q);
-    return true;
+    render(q);
+    scheduleCheck();
+    return q;
   }
 
   document.addEventListener("change", function (ev) {
     var input = ev.target;
     if (!isArquivoInput(input) || !input.files ||
         !input.files.length) return;
-    if (input.files.length === 1) {
-      /* Um arquivo só com a fila parada em erro/travada: entra na
-         fila e o botão "Abrir próximo arquivo" continua, em vez de
-         abrir por cima do erro e deixar a fila sem botão. */
-      var qParada = queues.get(keyOf(input));
-      if (qParada && filaParada(qParada)) {
-        var unico = input.files[0];
-        qParada.files.push(unico);
-        qParada.total += 1;
-        avisoFilaParada(qParada, "Mais 1 na fila: " +
-          unico.name + " (total " + qParada.total + "). ");
-        toast("Mais 1 na fila (total " + qParada.total + ").");
-        ev.stopPropagation();
-        input.remove();
-        if (input.__apollisPosEscolha) input.__apollisPosEscolha();
-      }
-      return;
-    }
+    var key = keyOf(input);
+    if (!key) return;
     var files = [].slice.call(input.files);
-    var result = startQueue(keyOf(input), files, destinoOf(input));
-    if (result === "somou") {
-      /* A prévia aberta continua; os novos só entram na fila. */
+    if (queues.get(key)) {
+      /* Fila andando: os novos entram na espera, sem atropelar
+         o arquivo aberto nem a edição dele. */
+      startQueue(key, files, destinoOf(input));
       ev.stopPropagation();
       input.remove();
       if (input.__apollisPosEscolha) input.__apollisPosEscolha();
+      return;
     }
-    /* result === true: o evento segue e o campo entrega só o
-       1º arquivo; a prévia dele abre como sempre. */
+    if (files.length < 2) return;
+    startQueue(key, files, destinoOf(input));
+    /* O evento segue e o campo entrega só o 1º arquivo; ele
+       abre na janela de edição como sempre. */
   }, true);
 
-  /* Arrastar arquivo: em cima do cartão de enviar vale (qualquer
-     parte dele); fora dele, avisa em vez de o navegador abrir o
-     arquivo e a página sumir. */
+  /* Arrastar arquivo: em cima do cartão de enviar vale; fora
+     dele, avisa em vez de o navegador abrir o arquivo. */
   function hasFiles(ev) {
     return !!(ev.dataTransfer && ev.dataTransfer.types &&
       [].indexOf.call(ev.dataTransfer.types, "Files") >= 0);
@@ -26923,9 +27049,6 @@ body main :is(section[aria-label="Área SANTANDER"],
     if (!files.length) return;
     ev.preventDefault();
     ev.stopPropagation();
-    /* ACESS da ContaMax (v199) também recebe arquivo arrastado,
-       igual às outras áreas: vale soltando em cima do cartão de
-       enviar dele; fora do cartão, o aviso de sempre abaixo. */
     var card = ev.target && ev.target.closest
       ? ev.target.closest('.feed-card[data-feed-option="arquivo"]')
       : null;
@@ -26934,29 +27057,111 @@ body main :is(section[aria-label="Área SANTANDER"],
       toast("Nada importado. Solte no cartão Enviar arquivo.");
       return;
     }
+    if (queues.get(chave)) {
+      startQueue(chave, files, destinoOf(card));
+      return;
+    }
     if (files.length === 1) {
-      var q1 = queues.get(chave);
-      if (q1) {
-        q1.files.push(files[0]);
-        q1.total += 1;
-        if (filaParada(q1)) {
-          avisoFilaParada(q1, "Mais 1 na fila: " +
-            files[0].name + " (total " + q1.total + "). ");
-        } else {
-          setNotice(q1, "Mais 1 na fila: " +
-            files[0].name + " (total " + q1.total + ").");
-        }
-        toast("Mais 1 na fila (total " + q1.total + ").");
-        return;
-      }
       if (!receberArquivo(chave, files[0]))
         toast("Não recebi " + files[0].name +
           ". Escolha pelo Enviar arquivo.");
       return;
     }
-    var result = startQueue(chave, files, destinoOf(card));
-    if (result === true) receberArquivo(chave, files[0]);
+    var q = startQueue(chave, files, destinoOf(card));
+    if (!receberArquivo(chave, files[0])) {
+      q.lendoId = null;
+      q.items[0].estado = "erro";
+      render(q);
+      toast("Não abriu " + files[0].name + ". Veja a fila no cartão.");
+    }
   }, true);
+
+  /* Leu o arquivo e abriu na janela de edição: ele vira o
+     aberto da fila, com o texto guardado para transitar. */
+  function chaveDoDetalhe(d) {
+    if (!d) return "";
+    if (d.area === "invest" && d.recId)
+      return "investimento:" + d.recId;
+    if (d.side && d.recId)
+      return "lancamentos:" + d.side + ":" +
+        (d.soCM ? "contamax" : "conta-corrente") + ":" + d.recId;
+    return "";
+  }
+  window.addEventListener("apollis-abrir-colar", function (ev) {
+    var d = ev.detail || {};
+    if (d.restaurando) return;
+    var q = queues.get(chaveDoDetalhe(d));
+    if (!q) return;
+    var item = q.lendoId ? itemPorId(q, q.lendoId) : null;
+    if (!item && d.nomeArquivo) {
+      /* Leitura que terminou depois do aviso de demora. */
+      item = q.items.filter(function (i) {
+        return i.name === d.nomeArquivo && !i.lido;
+      })[0] || null;
+    }
+    if (!item) { render(q); return; }
+    /* Só na leitura que terminou tarde (sem lendoId): no
+       trânsito normal a edição já foi guardada ao clicar, e
+       guardar de novo aqui pegaria o texto novo da janela. */
+    if (!q.lendoId && item.id !== q.currentId) salvarEdicaoAtual(q);
+    q.items.forEach(function (i) {
+      if (i.estado === "aberto") i.estado = "aguardando";
+    });
+    item.lido = true;
+    item.estado = "aberto";
+    item.texto = d.texto || "";
+    item.avisos = d.avisos || [];
+    item.sel = null;
+    item.excluidos = [];
+    q.currentId = item.id;
+    q.lendoId = null;
+    q.pauseNotified = false;
+    render(q);
+    scheduleCheck();
+  });
+  /* Marcação da prévia do arquivo aberto, guardada ao transitar. */
+  window.addEventListener("apollis-colar-estado", function (ev) {
+    var d = ev.detail || {};
+    var q = queues.get(d.chave);
+    if (!q) return;
+    var item = atual(q);
+    if (!item || !item.lido) return;
+    item.sel = d.sel;
+    item.excluidos = d.excluidos || [];
+  });
+  /* Importou o aberto na janela de edição: ele sai da fila e
+     o próximo abre (editado, se já tinha sido aberto). */
+  window.addEventListener("apollis-feed-salvou", function (ev) {
+    var d = ev.detail || {};
+    if (d.origem !== "colar" || !d.chave) return;
+    var q = queues.get(d.chave);
+    if (!q) return;
+    var item = atual(q);
+    if (!item) return;
+    q.items = q.items.filter(function (i) { return i.id !== item.id; });
+    q.importados += 1;
+    if (q.lendoId === item.id) q.lendoId = null;
+    if (!q.items.length) {
+      finish(q, "Fila pronta: " + q.importados +
+        (q.importados === 1 ? " arquivo" : " arquivos") +
+        " para " + q.destino + ".");
+      return;
+    }
+    q.currentId = null;
+    q.pausaAte = Date.now() + 2000;
+    if (!cardsDaFila(q).length) {
+      /* Importou e trocou de conta: o próximo não abre na
+         conta nova; a fila pausa e continua ao voltar. */
+      q.pausaAte = 0;
+      q.pauseNotified = false;
+      scheduleCheck();
+      return;
+    }
+    if (q.lendoId) { render(q); return; }
+    var proximo = q.items[0];
+    if (proximo.lido) mostrarItem(q, proximo);
+    else entregar(q, proximo);
+  });
 
   var scheduled = false;
   function scheduleCheck() {
@@ -26967,107 +27172,65 @@ body main :is(section[aria-label="Área SANTANDER"],
   function check() {
     scheduled = false;
     queues.forEach(function (q) {
-      var card = findCard(q);
-      if (!card) {
-        /* Trocou de conta/área com a fila andando: ela
-           pausa aqui e só continua na conta de origem. */
-        if (!q.pauseNotified) {
-          q.pauseNotified = true;
-          q.phase = "pausada";
-          avisoPausada(q, q.files.length + 1);
-        }
-        return;
-      }
-      var text = card ? (card.textContent || "") : "";
-      var visible = cardVisible(card);
-      if (visible) q.pauseNotified = false;
-      var hasPreview = /lançamentos? (de aplicação\/resgate )?em/.test(text) ||
-        /dias? em/.test(text) || /Importar \d/.test(text);
-      var hasError = !hasPreview &&
-        !!(card && card.querySelector('[role="alert"]'));
-      var reading = /Lendo .+…/.test(text);
-      /* Repõe o aviso se a tela remontou e ele sumiu. */
-      if (visible && q.noticeText &&
-          !(card && card.querySelector(":scope > .feed-fila")))
-        notice(card, q.noticeText, q.noticeActionLabel, q.noticeActionFn);
-
-      if (hasPreview) {
-        q.seenPreview = true;
-        q.phase = "previa";
-        if (!visible && !q.pauseNotified) {
-          q.pauseNotified = true;
-          toast("Fila pausada: prévia de " + q.currentName +
-            " aberta, faltam " + q.files.length +
-            ". Reabra Alimentar › Enviar arquivo.");
-        }
-        if (visible) q.pauseNotified = false;
-        return;
-      }
-      if (q.phase === "parada") {
-        /* Esperando ele apertar "Tentar de novo"/"Abrir próximo":
-           não avança sozinho nem troca o aviso pelo de travada. */
-        return;
-      }
-      if (q.seenPreview) {
-        /* A prévia sumiu: importou ou cancelou. */
-        if (!visible) {
-          if (!q.pauseNotified) {
-            q.pauseNotified = true;
-            q.phase = "pausada";
-            toast("Fila pausada: " + q.files.length +
-              " aguardando. Reabra Alimentar › Enviar arquivo.");
-          }
-          return;
-        }
-        advance(q);
-        return;
-      }
-      if (hasError) {
-        if (!q.errorNotified) {
-          q.errorNotified = true;
-          q.phase = "erro";
-          if (q.files.length) {
-            setNotice(q, "Erro neste arquivo (" + q.currentName +
-              "). Faltam " + q.files.length + " na fila.",
-              "Abrir próximo arquivo (" + q.files[0].name + ")",
-              function () { advance(q); });
-          } else {
-            setNotice(q, "Erro no último arquivo (" +
-              q.currentName + ").",
-              "Entendi", function () {
-                finish(q, "");
-                notice(card, "");
-              });
-          }
-        }
-        if (!visible && !q.pauseNotified) {
-          q.pauseNotified = true;
-          toast("Fila pausada: erro em " + q.currentName +
-            ", faltam " + q.files.length +
-            ". Reabra Alimentar › Enviar arquivo.");
-        }
-        return;
-      }
-      /* Sem prévia, sem erro: ou está lendo, ou travou. */
-      var elapsed = Date.now() - q.startedAt;
-      if (!q.timeoutNotified &&
-          ((!reading && elapsed > 15000) ||
-           (reading && elapsed > 90000))) {
-        q.timeoutNotified = true;
-        q.phase = "travada";
-        if (q.files.length) {
-          setNotice(q, "Sem prévia: " + q.currentName +
-            ". Faltam " + q.files.length + " na fila.",
-            "Abrir próximo arquivo (" + q.files[0].name + ")",
-            function () { advance(q); });
-          toast("Sem prévia: " + q.currentName + ". Veja o cartão.");
-        } else {
-          setNotice(q, "Sem prévia: " + q.currentName +
-            ". Envie ele de novo.",
-            "Entendi", function () {
-              finish(q, "");
-              notice(card, "");
+      var cards = cardsDaFila(q);
+      cards.forEach(function (card) {
+        var dest = card.getAttribute("data-fila-destino");
+        if (dest) q.destino = dest;
+      });
+      if (cards.length) {
+        var voltou = q.pauseNotified;
+        q.pauseNotified = false;
+        salvarEdicaoAtual(q);
+        render(q);
+        if (voltou && !q.lendoId) {
+          /* Voltou para a conta de origem com o painel aberto:
+             a edição continua onde parou, com texto, avisos e
+             marcação guardados. Sem aberto (importou e trocou
+             de conta), o próximo da fila abre agora. */
+          var colarPresente = Array.prototype.some.call(cards,
+            function (card) {
+              return !card.hasAttribute("data-arquivo-chave");
             });
+          var itemVoltou = atual(q);
+          if (colarPresente && itemVoltou && itemVoltou.lido)
+            mostrarItem(q, itemVoltou);
+          else if (!itemVoltou && q.items.length) {
+            var proximoVoltou = q.items[0];
+            if (proximoVoltou.lido) mostrarItem(q, proximoVoltou);
+            else entregar(q, proximoVoltou);
+          }
+        }
+      } else if (!q.pauseNotified && !q.lendoId &&
+          Date.now() > q.pausaAte) {
+        /* Cartão da conta de origem fora da tela (trocou de
+           conta/área ou fechou o painel): a fila pausa aqui e
+           só continua lá; nenhum arquivo abre em outra conta. */
+        q.pauseNotified = true;
+        toast("Fila pausada: " + q.items.length +
+          (q.items.length === 1
+            ? " arquivo aguardando para "
+            : " arquivos aguardando para ") +
+          q.destino + ". Volte para lá para continuar.");
+      }
+      if (q.lendoId) {
+        var item = itemPorId(q, q.lendoId);
+        var arq = q.arquivoCard;
+        var alerta = arq && arq.querySelector('[role="alert"]');
+        var lendo = arq && /Lendo .+…/.test(arq.textContent || "");
+        if (item && alerta && !lendo &&
+            Date.now() - q.lendoDesde > 600) {
+          q.lendoId = null;
+          item.estado = "erro";
+          if (!atual(q)) q.currentId = item.id;
+          render(q);
+          toast("Erro neste arquivo (" + item.name +
+            "). Veja a fila no cartão.");
+        } else if (item && Date.now() - q.lendoDesde > 90000) {
+          q.lendoId = null;
+          item.estado = "erro";
+          render(q);
+          toast("Sem prévia: " + item.name +
+            ". Toque nele na fila para tentar de novo.");
         }
       }
     });
