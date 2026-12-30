@@ -6075,7 +6075,38 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      normal. Tocar no círculo com "!" abre o Alimentar
      da conta atual, como o + abriria, sem pular para a
      conta do erro. Nada mais muda. */
-  var APOLLIS_VERSAO = "v400-2026-12-30";
+  /* v401 (desenho dele): os símbolos ↶▾↷ só nascem ao
+     entrar em conta; fora de conta (lupa, menu, anos,
+     empresas) eles não existem na tela, nada escondido.
+     Dentro de uma conta, desfazer, refazer, Ctrl+Z,
+     Ctrl+Y, Ctrl+Shift+Z e a lista do histórico mostram
+     só as ações daquela conta. Mudar de conta não apaga
+     registro nenhum: as ações de cada conta continuam
+     guardadas e voltam ao retornar a ela; o histórico só
+     some ao sair/fechar ou Salvar dados, igual já era.
+     Apagar ou editar uma conta entra no histórico daquela
+     conta (todos os anos dela); apagar ou editar uma
+     empresa entra no histórico de todas as contas daquela
+     empresa; duplicar conta entra no histórico da conta
+     duplicada criada, para desfazer/refazer a partir
+     dela. Ação que mexe em duas contas (outro ano,
+     herança de saldo) aparece nas duas, e desfazer numa
+     vale para a outra, é a mesma ação. Junto, erro do
+     print dele: as abas do Alimentar iam para o final da
+     tela com lançamento na lista e voltavam para cima ao
+     selecionar uma opção; agora a faixa de abas fica
+     sempre na parte de cima, depois do cartão de totais,
+     e o cartão da aba ativa logo depois dela, sem pular
+     ao selecionar arquivo, colar ou manual. E nova aba
+     do Alimentar livre: quantas abas vazias ele quiser,
+     mesmo sem escolher opção na primeira, cada uma com
+     as três opções; ao esconder, as vazias fecham (A6).
+     Limite de 20 abas por conta somando as sub-abas, com
+     aviso curto no limite e nenhuma aba sumindo sozinha;
+     abas encolhem juntas estilo Chrome até o mínimo
+     tocável no ×, depois a fileira rola para o lado.
+     Nada mais muda. */
+  var APOLLIS_VERSAO = "v401-2026-12-30";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -6606,7 +6637,8 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
 /* v397: voltar/refazer ação (↶/↷), pequenos e sem palavra,
    no canto superior direito, um layout só. A setinha abre a
    lista do histórico para voltar várias ações até um ponto. */
-main header{padding-right:112px}
+body:has(.apollis-historico-acoes) main header{
+  padding-right:112px}
 .apollis-historico-acoes{position:fixed;top:8px;right:12px;
   z-index:10003;display:flex;gap:4px;align-items:center}
 body:has(.menu-drawer) .apollis-historico-acoes{right:52px}
@@ -6679,7 +6711,8 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
     notes: "conciliacoes-detalhado-anotacoes-v1",
     companies: "conciliacoes-empresas-v1"
   };
-  var acoes = [], indice = 0;
+  var acoes = [];
+  var contaBotoes = null;
   var ativa = null, uiPendente = null, contexto = null;
   var selecoes = {}, selecoesPendentes = {};
   var selecoesEsperadas = {}, filtrosEsperados = {};
@@ -6806,6 +6839,186 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
     return igual(a.filtros, b.filtros) &&
       igual(a.selecoes, b.selecoes) &&
       igual(a.conc, b.conc);
+  }
+
+  /* v401: histórico por conta. Cada ação guarda as contas
+     (recIds, todos os anos quando a ação é da conta) a que
+     ela pertence, tiradas do que ela mexeu de verdade:
+     apagar/editar conta cai naquela conta; apagar/editar
+     empresa cai em todas as contas daquela empresa;
+     duplicar conta cai na conta duplicada criada; ação
+     que mexe em duas contas (outro ano, herança) cai nas
+     duas, sendo uma ação só. A lista, o desfazer e o
+     refazer de uma conta só enxergam as ações dela. */
+  function recIdAtual() {
+    try {
+      var pos = window.__apollisPosicaoSnapshot
+        ? window.__apollisPosicaoSnapshot() : {};
+      var id = pos ? pos.recId : null;
+      return id === null || id === undefined || id === ""
+        ? null : String(id);
+    } catch (e) { return null; }
+  }
+  function acoesDaConta(id) {
+    if (!id) return [];
+    return acoes.filter(function (acao) {
+      return acao.contas.indexOf(id) >= 0;
+    });
+  }
+  function coletarContas(ops, antesDados, depoisDados,
+      uiAntes, uiDepois) {
+    var set = {}, empresasAfetadas = {};
+    var tocouEmpresa = false;
+    function add(id) {
+      if (id !== null && id !== undefined && id !== "" &&
+          isFinite(Number(id)))
+        set[String(id)] = 1;
+    }
+    function coletarRecIds(v, prof) {
+      if (!objeto(v) || prof > 4) return;
+      if (Array.isArray(v)) {
+        v.slice(0, 5).forEach(function (x) {
+          coletarRecIds(x, prof + 1);
+        });
+        return;
+      }
+      if (v.recId !== undefined) add(v.recId);
+      if (v.reconciliationId !== undefined)
+        add(v.reconciliationId);
+      Object.keys(v).forEach(function (k) {
+        if (k === "entries" || k === "investmentDays" ||
+            k === "observations" ||
+            k === "balanceAnchors" || k === "entryIds")
+          return;
+        coletarRecIds(v[k], prof + 1);
+      });
+    }
+    (ops || []).forEach(function (op) {
+      var caminho = op.p || [];
+      caminho.forEach(function (seg) {
+        if (!objeto(seg) || seg.i === undefined) return;
+        var idStr = String(seg.i);
+        var m = /^id:[^:]+:(\d+)(?:\||$)/.exec(idStr);
+        if (m && caminho[0] === "store" &&
+            caminho[1] === "reconciliations")
+          add(m[1]);
+        var m2 = /\|(\d+)$/.exec(idStr);
+        if (m2) add(m2[1]);
+      });
+      if (caminho[0] === "store" &&
+          caminho[1] === "reconciliations") {
+        if (caminho.length === 2)
+          [op.b, op.a].forEach(function (lista) {
+            if (Array.isArray(lista))
+              lista.forEach(function (r) {
+                if (r) add(r.id);
+              });
+          });
+        if ((op.t === "add" || op.t === "remove") &&
+            op.valor)
+          add(op.valor.id);
+      }
+      if (caminho[0] === "store" && caminho.length === 1)
+        [op.b, op.a].forEach(function (store) {
+          if (store && Array.isArray(store.reconciliations))
+            store.reconciliations.forEach(function (r) {
+              if (r) add(r.id);
+            });
+        });
+      if (caminho[0] === "companies") {
+        if (caminho.length === 1)
+          [op.b, op.a].forEach(function (comp) {
+            if (!comp) return;
+            tocouEmpresa = true;
+            (comp.empresas || []).forEach(function (emp) {
+              if (emp && emp.id)
+                empresasAfetadas[emp.id] = 1;
+            });
+            Object.keys(comp.contas || {}).forEach(add);
+          });
+        if (caminho[1] === "contas" && caminho.length >= 3)
+          add(caminho[2]);
+        if (caminho[1] === "empresas") {
+          tocouEmpresa = true;
+          if (caminho.length === 2)
+            [op.b, op.a].forEach(function (lista) {
+              if (Array.isArray(lista))
+                lista.forEach(function (emp) {
+                  if (emp && emp.id)
+                    empresasAfetadas[emp.id] = 1;
+                });
+            });
+          if (objeto(caminho[2]) &&
+              caminho[2].i !== undefined) {
+            var me = /^id:[^:]+:(.+)$/.exec(
+              String(caminho[2].i));
+            if (me) empresasAfetadas[me[1]] = 1;
+          }
+          if ((op.t === "add" || op.t === "remove") &&
+              op.valor && op.valor.id)
+            empresasAfetadas[op.valor.id] = 1;
+        }
+      }
+      if (caminho[0] === "notes") {
+        if (caminho.length >= 2 &&
+            typeof caminho[1] === "string" &&
+            caminho[1].indexOf("id:") === 0)
+          add(caminho[1].slice(3));
+        if (caminho.length === 1)
+          [op.b, op.a].forEach(function (notas) {
+            if (notas)
+              Object.keys(notas).forEach(function (k) {
+                if (k.indexOf("id:") === 0)
+                  add(k.slice(3));
+              });
+          });
+      }
+      [op.b, op.a, op.valor].forEach(function (v) {
+        coletarRecIds(v, 0);
+      });
+    });
+    /* Empresa afetada: entram todas as contas dela, pelo
+       mapa conta/empresa de antes e de depois (apagar a
+       empresa solta as contas dela para Outras contas). */
+    [antesDados, depoisDados].forEach(function (dados) {
+      var comp = dados ? dados.companies : null;
+      if (!comp || !comp.contas) return;
+      Object.keys(comp.contas).forEach(function (recId) {
+        if (empresasAfetadas[comp.contas[recId]])
+          add(recId);
+      });
+    });
+    /* Filtro, pesquisa e seleção mudados na ação: a conta
+       vai no fim da chave. */
+    if (uiAntes && uiDepois) {
+      ["filtros", "selecoes"].forEach(function (campo) {
+        var chaves = {};
+        Object.keys(uiAntes[campo] || {}).forEach(
+          function (k) { chaves[k] = 1; });
+        Object.keys(uiDepois[campo] || {}).forEach(
+          function (k) { chaves[k] = 1; });
+        Object.keys(chaves).forEach(function (k) {
+          if (igual((uiAntes[campo] || {})[k],
+              (uiDepois[campo] || {})[k])) return;
+          var m = /:(\d+)$/.exec(k);
+          if (m) add(m[1]);
+        });
+      });
+      if (!igual(uiAntes.conc, uiDepois.conc))
+        add(uiAntes.recId !== null &&
+          uiAntes.recId !== undefined
+          ? uiAntes.recId : uiDepois.recId);
+    }
+    /* Sem conta identificada no que mexeu (troca de
+       posição, conectado, anotação pelo nome): é a conta
+       onde ele estava. Empresa sem conta nenhuma não
+       cai em conta nenhuma. */
+    if (!Object.keys(set).length && !tocouEmpresa &&
+        uiAntes && uiDepois) {
+      add(uiAntes.recId);
+      add(uiDepois.recId);
+    }
+    return Object.keys(set);
   }
 
   function identidade(item, caminho) {
@@ -7045,7 +7258,6 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
     }
   }
   function restaurarUi(antes, depois, rotulo) {
-    var alvo = depois;
     var chavesFiltro = {};
     Object.keys(antes.filtros).forEach(function (k) {
       chavesFiltro[k] = 1;
@@ -7083,16 +7295,10 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
     });
     if (!igual(antes.conc, depois.conc) && concSetter)
       concSetter(clone(depois.conc));
-    if ((rotulo === "Criar conta" ||
-         rotulo === "Duplicar conta" ||
-         rotulo === "Excluir conta") &&
-        antes.recId !== depois.recId) {
-      try {
-        window.dispatchEvent(new CustomEvent(
-          "apollis-historico-rec",
-          { detail: { id: alvo.recId } }));
-      } catch (e) {}
-    }
+    /* v401: desfazer/refazer Criar, Duplicar ou Excluir
+       conta não troca de tela: ele continua naquela conta
+       (mesmo apagada pelo desfazer/refazer) para poder
+       refazer/desfazer nela, com os símbolos ali. */
   }
   function aplicarAcao(acao, desfazendo) {
     var temDados = acao.segmentos.some(function (ops) {
@@ -7113,11 +7319,19 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
       restaurarUi(acao.uiAntes, acao.uiDepois, acao.rotulo);
   }
 
-  function registrarAcao(rotulo, segmentos, uiAntes, uiDepois) {
-    acoes.length = indice;
+  function registrarAcao(rotulo, segmentos, uiAntes,
+      uiDepois, contas) {
+    contas = contas || [];
+    /* Ação nova apaga o refazer só das contas dela; o
+       refazer das outras contas continua guardado. */
+    if (contas.length)
+      acoes = acoes.filter(function (acao) {
+        return acao.aplicada || !acao.contas.some(
+          function (c) { return contas.indexOf(c) >= 0; });
+      });
     acoes.push({ rotulo: rotulo, segmentos: segmentos,
-      uiAntes: uiAntes, uiDepois: uiDepois });
-    indice++;
+      uiAntes: uiAntes, uiDepois: uiDepois,
+      contas: contas, aplicada: true });
     atualizarBotoes();
   }
   function agendarFinalizar() {
@@ -7135,7 +7349,9 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
     var ops = [];
     diferenca(tx.antesDados, depoisDados, [], ops);
     if (ops.length || !igualUi(tx.antesUi, depoisUi))
-      registrarAcao(tx.rotulo, [ops], tx.antesUi, depoisUi);
+      registrarAcao(tx.rotulo, [ops], tx.antesUi, depoisUi,
+        coletarContas(ops, tx.antesDados, depoisDados,
+          tx.antesUi, depoisUi));
     else atualizarBotoes();
   }
   function finalizarUiPendente() {
@@ -7146,7 +7362,9 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
     var depoisUi = capturarUi();
     if (!igualUi(pendente.antesUi, depoisUi))
       registrarAcao(pendente.rotulo, [[]],
-        pendente.antesUi, depoisUi);
+        pendente.antesUi, depoisUi,
+        coletarContas([], null, null,
+          pendente.antesUi, depoisUi));
     else atualizarBotoes();
   }
   function finalizarPendentes() {
@@ -7206,18 +7424,38 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
   }
   function juntarOuEmendar(rotulo, fn) {
     if (ativa) return acaoDados(rotulo, fn);
-    if (indice === acoes.length && indice > 0 &&
-        acoes[indice - 1].rotulo === rotulo) {
-      var acao = acoes[indice - 1];
+    var ultima = acoes[acoes.length - 1];
+    if (ultima && ultima.aplicada &&
+        ultima.rotulo === rotulo) {
+      var acao = ultima;
       var antesDados = capturarDados();
       var antesUi = capturarUi();
       var resultado = fn();
       return Promise.resolve(resultado).then(function (v) {
         var depoisDados = capturarDadosDepois();
+        var depoisUi = capturarUi();
         var ops = [];
         diferenca(antesDados, depoisDados, [], ops);
+        var contas = coletarContas(ops, antesDados,
+          depoisDados, antesUi, depoisUi);
+        var mesmaConta = !contas.length || contas.some(
+          function (c) {
+            return acao.contas.indexOf(c) >= 0;
+          });
+        if (!mesmaConta) {
+          /* Não é a mesma conta da ação anterior: registra
+             separado, sem emendar na conta errada. */
+          if (ops.length || !igualUi(antesUi, depoisUi))
+            registrarAcao(rotulo, [ops], antesUi,
+              depoisUi, contas);
+          return v;
+        }
         if (ops.length) acao.segmentos.push(ops);
-        acao.uiDepois = capturarUi();
+        contas.forEach(function (c) {
+          if (acao.contas.indexOf(c) < 0)
+            acao.contas.push(c);
+        });
+        acao.uiDepois = depoisUi;
         atualizarBotoes();
         return v;
       });
@@ -7315,6 +7553,7 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
       antes = clone(antes);
     }
     if (posSetOriginal) posSetOriginal(chave, valor);
+    if (chave === "recId") sincronizarBotoes();
     if (!ehFiltro(chave)) return;
     var temDepois = valor !== null && valor !== undefined;
     var destino = { p: temDepois ? 1 : 0, v: clone(valor) };
@@ -7364,34 +7603,49 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
       };
     }, true);
 
+  /* Desfazer/refazer só nas ações da conta atual; as das
+     outras contas ficam como estão, guardadas. */
   function desfazer() {
     finalizarPendentes();
-    if (indice <= 0) return false;
-    indice--;
-    aplicarAcao(acoes[indice], true);
+    var lista = acoesDaConta(recIdAtual());
+    for (var i = lista.length - 1; i >= 0; i--) {
+      if (!lista[i].aplicada) continue;
+      lista[i].aplicada = false;
+      aplicarAcao(lista[i], true);
+      sincronizarBotoes();
+      return true;
+    }
     atualizarBotoes();
-    return true;
+    return false;
   }
   function refazer() {
     finalizarPendentes();
-    if (indice >= acoes.length) return false;
-    aplicarAcao(acoes[indice], false);
-    indice++;
+    var lista = acoesDaConta(recIdAtual());
+    for (var i = 0; i < lista.length; i++) {
+      if (lista[i].aplicada) continue;
+      lista[i].aplicada = true;
+      aplicarAcao(lista[i], false);
+      sincronizarBotoes();
+      return true;
+    }
     atualizarBotoes();
-    return true;
+    return false;
   }
   function irPara(destino) {
     finalizarPendentes();
-    destino = Math.max(0, Math.min(acoes.length, destino));
-    while (indice > destino) {
-      indice--;
-      aplicarAcao(acoes[indice], true);
+    var lista = acoesDaConta(recIdAtual());
+    destino = Math.max(0, Math.min(lista.length, destino));
+    for (var i = lista.length - 1; i >= destino; i--) {
+      if (!lista[i].aplicada) continue;
+      lista[i].aplicada = false;
+      aplicarAcao(lista[i], true);
     }
-    while (indice < destino) {
-      aplicarAcao(acoes[indice], false);
-      indice++;
+    for (var j = 0; j < destino; j++) {
+      if (lista[j].aplicada) continue;
+      lista[j].aplicada = true;
+      aplicarAcao(lista[j], false);
     }
-    atualizarBotoes();
+    sincronizarBotoes();
   }
   function limpar() {
     if (ativa) clearTimeout(ativa.timer);
@@ -7400,7 +7654,6 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
     uiPendente = null;
     contexto = null;
     acoes = [];
-    indice = 0;
     fecharLista();
     atualizarBotoes();
   }
@@ -7413,7 +7666,12 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
   function abrirLista() {
     finalizarPendentes();
     if (listaEl) { fecharLista(); return; }
-    if (!acoes.length) return;
+    var lista = acoesDaConta(recIdAtual());
+    if (!lista.length) return;
+    var ultimaAplicada = -1;
+    lista.forEach(function (acao, i) {
+      if (acao.aplicada) ultimaAplicada = i;
+    });
     listaEl = document.createElement("div");
     listaEl.className = "apollis-historico-lista";
     listaEl.setAttribute("role", "menu");
@@ -7421,16 +7679,18 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
     var titulo = document.createElement("h2");
     titulo.textContent = "Histórico";
     listaEl.appendChild(titulo);
-    function item(rotulo, destino) {
+    function item(rotulo, destino, aplicada) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.setAttribute("role", "menuitem");
-      if (destino === indice) btn.className = "atual";
-      else if (destino > indice) btn.className = "futura";
+      var atual = destino === ultimaAplicada + 1;
+      if (atual) btn.className = "atual";
+      else if (destino > 0 && !aplicada)
+        btn.className = "futura";
       var ponto = document.createElement("span");
       ponto.className = "ponto";
       ponto.setAttribute("aria-hidden", "true");
-      ponto.textContent = destino === indice ? "●" : "";
+      ponto.textContent = atual ? "●" : "";
       var texto = document.createElement("span");
       texto.textContent = rotulo;
       btn.appendChild(ponto);
@@ -7442,11 +7702,11 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
       listaEl.appendChild(btn);
       return btn;
     }
-    item("Início", 0);
+    item("Início", 0, true);
     var atualEl = null;
-    acoes.forEach(function (acao, i) {
-      var el = item(acao.rotulo, i + 1);
-      if (i + 1 === indice) atualEl = el;
+    lista.forEach(function (acao, i) {
+      var el = item(acao.rotulo, i + 1, acao.aplicada);
+      if (i === ultimaAplicada) atualEl = el;
     });
     document.body.appendChild(listaEl);
     if (botoes && botoes.seta)
@@ -7456,11 +7716,31 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
   }
   function atualizarBotoes() {
     if (!botoes) return;
-    botoes.voltar.disabled = indice <= 0 && !uiPendente &&
-      !ativa;
-    botoes.refazer.disabled = indice >= acoes.length;
-    botoes.seta.disabled = acoes.length === 0 && !uiPendente &&
-      !ativa;
+    var lista = acoesDaConta(recIdAtual());
+    var pendente = !!(uiPendente || ativa);
+    botoes.voltar.disabled = pendente ? false
+      : !lista.some(function (a) { return a.aplicada; });
+    botoes.refazer.disabled = !lista.some(function (a) {
+      return !a.aplicada;
+    });
+    botoes.seta.disabled = lista.length === 0 && !pendente;
+  }
+  /* Os símbolos só nascem dentro de conta: fora dela a
+     caixa sai da tela de vez, nada escondido; ao entrar,
+     nasce de novo com as ações daquela conta. */
+  function sincronizarBotoes() {
+    var atual = recIdAtual();
+    if (atual !== contaBotoes) fecharLista();
+    contaBotoes = atual;
+    if (!atual) {
+      if (botoes) {
+        botoes.caixa.remove();
+        botoes = null;
+      }
+      return;
+    }
+    if (!botoes) montarBotoes();
+    atualizarBotoes();
   }
   function montarBotoes() {
     if (botoes || !document.body) return;
@@ -7518,8 +7798,8 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
   }
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded",
-      montarBotoes);
-  else montarBotoes();
+      sincronizarBotoes);
+  else sincronizarBotoes();
 
   document.addEventListener("pointerdown", function (ev) {
     if (!listaEl) return;
@@ -7538,6 +7818,7 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
     var querRefazer = tecla === "y" ||
       (tecla === "z" && ev.shiftKey);
     if (!querVoltar && !querRefazer) return;
+    if (!recIdAtual()) return;
     if (document.querySelector(
         ".confirm-excluir-overlay,.ajuda-guia-fundo," +
         ".apollis-janela-fundo,.apollis-senha-caixa," +
@@ -7610,11 +7891,44 @@ body:has(.confirm-excluir-overlay,.ajuda-guia-fundo,
       concSetter = set;
     };
   window.__apollisHistoricoEstado = function () {
+    var atual = recIdAtual();
+    var lista = acoesDaConta(atual);
     return {
       rotulos: acoes.map(function (a) { return a.rotulo; }),
-      indice: indice,
+      indice: acoes.filter(function (a) {
+        return a.aplicada;
+      }).length,
+      contaAtual: atual,
+      rotulosConta: lista.map(function (a) {
+        return a.rotulo;
+      }),
+      aplicadasConta: lista.filter(function (a) {
+        return a.aplicada;
+      }).length,
+      contas: acoes.map(function (a) {
+        return a.contas.slice();
+      }),
       pendente: !!(ativa || uiPendente)
     };
+  };
+  /* Conta apagada pelo Excluir (ou pelo desfazer de
+     Criar/Duplicar) continua aberta na tela enquanto o
+     histórico dela pode trazê-la de volta: é nela que o
+     desfazer/refazer dessa ação acontece. */
+  window.__apollisHistoricoSegurarConta = function (id) {
+    if (id === null || id === undefined) return false;
+    /* Conta recém-criada ainda não entrou na lista e a
+       ação ainda está registrando: segura a tela nela. */
+    if (ativa && (ativa.rotulo === "Excluir conta" ||
+        ativa.rotulo === "Criar conta" ||
+        ativa.rotulo === "Duplicar conta"))
+      return true;
+    return acoes.some(function (acao) {
+      return acao.contas.indexOf(String(id)) >= 0 &&
+        (acao.rotulo === "Excluir conta" ||
+         acao.rotulo === "Criar conta" ||
+         acao.rotulo === "Duplicar conta");
+    });
   };
 })();
 </script>
@@ -9523,7 +9837,7 @@ function moedaDiaInvest(centavos){let txt=ra(centavos);let m=txt.match(/^(.*?)(R
    lupa sobre numeros no centro; a conta abre ao escolher no
    Menu. Se a pagina apenas atualiza/recarrega na mesma aba,
    volta para a conta onde ele estava (ver __apollisAbaGet). */
-function pne(){let[e,t]=De.useState(()=>window.__apollisAbaGet?window.__apollisAbaGet("recId",null):null),[a,n]=De.useState(!1),r=dg({queryKey:["reconciliations"],queryFn:()=>an.listReconciliations({})}),s=r.data?.reconciliations??[];De.useEffect(()=>{if(e!==null&&s.length>0&&!s.some((o)=>o.id===e))t(null)},[e,s]);De.useEffect(()=>{if(window.__apollisAbaSet)window.__apollisAbaSet("recId",e);if(e!==null&&window.__apollisUiSet)window.__apollisUiSet("recId",e)},[e]);De.useEffect(()=>{let fn=(ev)=>{t(ev.detail?ev.detail.id:null)};window.addEventListener("apollis-historico-rec",fn);return ()=>window.removeEventListener("apollis-historico-rec",fn)},[]);De.useEffect(()=>{if(!a)return;let f=(ev)=>{if(ev.key==="Escape")n(!1)};window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f)},[a]);let i=s.find((o)=>o.id===e)??null,l=(o)=>{t(o);/* Grava o id já no clique (não só no efeito): baixar pelo menu abre a conta e exporta em seguida, e a exportação identifica a aberta por este id. */if(window.__apollisAbaSet)window.__apollisAbaSet("recId",o);n(!1)};return y.jsx("div",{className:"min-h-screen bg-[var(--bg)] text-[var(--text)]",children:y.jsxs("div",{className:"mx-auto flex w-full items-start",children:[a&&y.jsxs("div",{className:"menu-drawer fixed inset-0 z-40",role:"dialog","aria-modal":"true","aria-label":"Opções",children:[y.jsx("button",{type:"button","aria-label":"Fechar opções",className:"absolute inset-0 h-full w-full bg-black/45",onClick:()=>n(!1)}),y.jsx("aside",{className:"menu-drawer-panel absolute inset-y-0 left-0 flex w-80 max-w-[86vw] flex-col bg-[var(--surface)] pt-safe shadow-xl",children:y.jsx(cne,{reconciliations:s,years:r.data?.years,loading:r.isPending,error:r.error?Ua(r.error):null,selectedId:e,onSelect:l,onCreated:l})})]}),y.jsx("button",{type:"button",className:"menu-dots-btn","aria-label":a?"Fechar opções":"Abrir opções","aria-expanded":a,"aria-haspopup":"dialog",onClick:()=>n(!a),children:y.jsx("span",{"aria-hidden":!0,className:"menu-dots-glyph",children:"⋮"})}),y.jsxs("main",{className:"min-w-0 flex-1 px-3 pb-10 pt-safe sm:px-5",children:[r.isPending?y.jsx("div",{className:"apollis-inicio","aria-hidden":!0,children:y.jsxs("svg",{viewBox:"0 0 240 240",fill:"none","aria-hidden":!0,children:[y.jsx("text",{x:105,y:46,textAnchor:"middle",fontSize:22,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"8.126,40"}),y.jsx("line",{x1:30,x2:180,y1:60,y2:60,stroke:"currentColor",strokeWidth:2,opacity:.18}),y.jsx("text",{x:105,y:126,textAnchor:"middle",fontSize:24,letterSpacing:2,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"1.250,00"}),y.jsx("text",{x:92,y:204,textAnchor:"middle",fontSize:22,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"3.480,75"}),y.jsx("line",{x1:30,x2:154,y1:218,y2:218,stroke:"currentColor",strokeWidth:2,opacity:.18}),y.jsx("line",{x1:152,y1:164,x2:204,y2:216,stroke:"currentColor",strokeWidth:19,strokeLinecap:"round"}),y.jsx("circle",{cx:104,cy:116,r:66,fill:"var(--surface)",stroke:"currentColor",strokeWidth:10}),y.jsx("text",{x:104,y:131,textAnchor:"middle",fontSize:40,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:700,fill:"currentColor",children:"1.250"}),y.jsx("path",{d:"M66 84a48 48 0 0 1 28-24",stroke:"currentColor",strokeWidth:7,strokeLinecap:"round",opacity:.3})]})}):r.error?y.jsxs("div",{className:"mx-auto max-w-md py-16 text-center",children:[y.jsxs("p",{className:"text-sm text-[var(--faltante)]",children:["Não foi possível carregar: ",Ua(r.error)]}),y.jsx("button",{type:"button",onClick:()=>void r.refetch(),className:"mt-4 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)]",children:"Tentar de novo"})]}):e===null?y.jsx("div",{className:"apollis-inicio","aria-hidden":!0,children:y.jsxs("svg",{viewBox:"0 0 240 240",fill:"none","aria-hidden":!0,children:[y.jsx("text",{x:105,y:46,textAnchor:"middle",fontSize:22,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"8.126,40"}),y.jsx("line",{x1:30,x2:180,y1:60,y2:60,stroke:"currentColor",strokeWidth:2,opacity:.18}),y.jsx("text",{x:105,y:126,textAnchor:"middle",fontSize:24,letterSpacing:2,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"1.250,00"}),y.jsx("text",{x:92,y:204,textAnchor:"middle",fontSize:22,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"3.480,75"}),y.jsx("line",{x1:30,x2:154,y1:218,y2:218,stroke:"currentColor",strokeWidth:2,opacity:.18}),y.jsx("line",{x1:152,y1:164,x2:204,y2:216,stroke:"currentColor",strokeWidth:19,strokeLinecap:"round"}),y.jsx("circle",{cx:104,cy:116,r:66,fill:"var(--surface)",stroke:"currentColor",strokeWidth:10}),y.jsx("text",{x:104,y:131,textAnchor:"middle",fontSize:40,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:700,fill:"currentColor",children:"1.250"}),y.jsx("path",{d:"M66 84a48 48 0 0 1 28-24",stroke:"currentColor",strokeWidth:7,strokeLinecap:"round",opacity:.3})]})}):y.jsx(Gve,{id:e},e)]})]})})}/* v352: o nome digitado e o erro da conta nova moram no
+function pne(){let[e,t]=De.useState(()=>window.__apollisAbaGet?window.__apollisAbaGet("recId",null):null),[a,n]=De.useState(!1),r=dg({queryKey:["reconciliations"],queryFn:()=>an.listReconciliations({})}),s=r.data?.reconciliations??[];De.useEffect(()=>{if(e!==null&&!r.isPending&&r.data&&!s.some((o)=>o.id===e)&&!(window.__apollisHistoricoSegurarConta&&window.__apollisHistoricoSegurarConta(e)))t(null)},[e,s]);De.useEffect(()=>{if(window.__apollisAbaSet)window.__apollisAbaSet("recId",e);if(e!==null&&window.__apollisUiSet)window.__apollisUiSet("recId",e)},[e]);De.useEffect(()=>{let fn=(ev)=>{t(ev.detail?ev.detail.id:null)};window.addEventListener("apollis-historico-rec",fn);return ()=>window.removeEventListener("apollis-historico-rec",fn)},[]);De.useEffect(()=>{if(!a)return;let f=(ev)=>{if(ev.key==="Escape")n(!1)};window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f)},[a]);let i=s.find((o)=>o.id===e)??null,l=(o)=>{t(o);/* Grava o id já no clique (não só no efeito): baixar pelo menu abre a conta e exporta em seguida, e a exportação identifica a aberta por este id. */if(window.__apollisAbaSet)window.__apollisAbaSet("recId",o);n(!1)};return y.jsx("div",{className:"min-h-screen bg-[var(--bg)] text-[var(--text)]",children:y.jsxs("div",{className:"mx-auto flex w-full items-start",children:[a&&y.jsxs("div",{className:"menu-drawer fixed inset-0 z-40",role:"dialog","aria-modal":"true","aria-label":"Opções",children:[y.jsx("button",{type:"button","aria-label":"Fechar opções",className:"absolute inset-0 h-full w-full bg-black/45",onClick:()=>n(!1)}),y.jsx("aside",{className:"menu-drawer-panel absolute inset-y-0 left-0 flex w-80 max-w-[86vw] flex-col bg-[var(--surface)] pt-safe shadow-xl",children:y.jsx(cne,{reconciliations:s,years:r.data?.years,loading:r.isPending,error:r.error?Ua(r.error):null,selectedId:e,onSelect:l,onCreated:l})})]}),y.jsx("button",{type:"button",className:"menu-dots-btn","aria-label":a?"Fechar opções":"Abrir opções","aria-expanded":a,"aria-haspopup":"dialog",onClick:()=>n(!a),children:y.jsx("span",{"aria-hidden":!0,className:"menu-dots-glyph",children:"⋮"})}),y.jsxs("main",{className:"min-w-0 flex-1 px-3 pb-10 pt-safe sm:px-5",children:[r.isPending?y.jsx("div",{className:"apollis-inicio","aria-hidden":!0,children:y.jsxs("svg",{viewBox:"0 0 240 240",fill:"none","aria-hidden":!0,children:[y.jsx("text",{x:105,y:46,textAnchor:"middle",fontSize:22,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"8.126,40"}),y.jsx("line",{x1:30,x2:180,y1:60,y2:60,stroke:"currentColor",strokeWidth:2,opacity:.18}),y.jsx("text",{x:105,y:126,textAnchor:"middle",fontSize:24,letterSpacing:2,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"1.250,00"}),y.jsx("text",{x:92,y:204,textAnchor:"middle",fontSize:22,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"3.480,75"}),y.jsx("line",{x1:30,x2:154,y1:218,y2:218,stroke:"currentColor",strokeWidth:2,opacity:.18}),y.jsx("line",{x1:152,y1:164,x2:204,y2:216,stroke:"currentColor",strokeWidth:19,strokeLinecap:"round"}),y.jsx("circle",{cx:104,cy:116,r:66,fill:"var(--surface)",stroke:"currentColor",strokeWidth:10}),y.jsx("text",{x:104,y:131,textAnchor:"middle",fontSize:40,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:700,fill:"currentColor",children:"1.250"}),y.jsx("path",{d:"M66 84a48 48 0 0 1 28-24",stroke:"currentColor",strokeWidth:7,strokeLinecap:"round",opacity:.3})]})}):r.error?y.jsxs("div",{className:"mx-auto max-w-md py-16 text-center",children:[y.jsxs("p",{className:"text-sm text-[var(--faltante)]",children:["Não foi possível carregar: ",Ua(r.error)]}),y.jsx("button",{type:"button",onClick:()=>void r.refetch(),className:"mt-4 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)]",children:"Tentar de novo"})]}):e===null?y.jsx("div",{className:"apollis-inicio","aria-hidden":!0,children:y.jsxs("svg",{viewBox:"0 0 240 240",fill:"none","aria-hidden":!0,children:[y.jsx("text",{x:105,y:46,textAnchor:"middle",fontSize:22,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"8.126,40"}),y.jsx("line",{x1:30,x2:180,y1:60,y2:60,stroke:"currentColor",strokeWidth:2,opacity:.18}),y.jsx("text",{x:105,y:126,textAnchor:"middle",fontSize:24,letterSpacing:2,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"1.250,00"}),y.jsx("text",{x:92,y:204,textAnchor:"middle",fontSize:22,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:600,fill:"currentColor",opacity:.34,children:"3.480,75"}),y.jsx("line",{x1:30,x2:154,y1:218,y2:218,stroke:"currentColor",strokeWidth:2,opacity:.18}),y.jsx("line",{x1:152,y1:164,x2:204,y2:216,stroke:"currentColor",strokeWidth:19,strokeLinecap:"round"}),y.jsx("circle",{cx:104,cy:116,r:66,fill:"var(--surface)",stroke:"currentColor",strokeWidth:10}),y.jsx("text",{x:104,y:131,textAnchor:"middle",fontSize:40,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",fontWeight:700,fill:"currentColor",children:"1.250"}),y.jsx("path",{d:"M66 84a48 48 0 0 1 28-24",stroke:"currentColor",strokeWidth:7,strokeLinecap:"round",opacity:.3})]})}):y.jsx(Gve,{id:e},e)]})]})})}/* v352: o nome digitado e o erro da conta nova moram no
    componente do menu, não neste formulário — trocar de
    tela desmonta o formulário (ele só existe dentro da
    empresa aberta) e voltar encontra o texto como estava. */
@@ -22263,6 +22577,12 @@ function groupSelectedInterno(area, ctx) {
     if (!entry) return;
     var set = getSet(entry.area, entry.conta, true);
     if (tabPorUid(set, entry.tab.uid)) return;
+    if (contarAbasConta(entry.conta) >= 20) {
+      toast("Limite de 20 abas nesta conta. " +
+        "Feche uma aba para abrir outra.");
+      fechadas.push(entry);
+      return;
+    }
     var idx = Math.min(entry.idx, set.tabs.length);
     entry.tab.cancelada = false;
     set.tabs.splice(idx, 0, entry.tab);
@@ -22296,10 +22616,15 @@ function groupSelectedInterno(area, ctx) {
     if (!set) return;
     var ativa = tabAtiva(set);
     if (set.expanded && ativa) snapshotTab(areaKey, set, ativa);
+    /* A6: aba sem nada escolhido fecha ao esconder,
+       inclusive havendo várias vazias abertas. */
+    var idxAtiva = ativa ? set.tabs.indexOf(ativa) : -1;
+    set.tabs = set.tabs.filter(function (t) {
+      return t.kind !== "nova";
+    });
     if (ativa && ativa.kind === "nova") {
-      var idx = set.tabs.indexOf(ativa);
-      if (idx >= 0) set.tabs.splice(idx, 1);
-      var restante = set.tabs[Math.min(idx, set.tabs.length - 1)];
+      var restante = set.tabs[
+        Math.min(Math.max(idxAtiva, 0), set.tabs.length - 1)];
       set.activeId = restante ? restante.id : null;
     }
     set.expanded = false;
@@ -22445,6 +22770,56 @@ function groupSelectedInterno(area, ctx) {
       }
     }
   }
+  /* v401: as abas do Alimentar moram sempre na parte de
+     cima da área, logo depois do cartão de totais (na
+     ContaMax, depois do cartão de totais da sub-aba), e o
+     cartão da aba ativa logo depois da faixa. Antes a
+     faixa encostava no cartão de arquivo pelo lugar
+     guardado dele; com lançamento na lista esse lugar
+     sumia e a faixa ia para o final da tela, voltando
+     para cima ao selecionar uma opção. */
+  function ancoraAlimentar(section, areaKey) {
+    if (areaKey === "acessInvest") {
+      var caixa = section.querySelector(
+        'div[data-acess-investimento="true"]');
+      if (caixa)
+        return { parent: caixa,
+          depois: caixa.querySelector(
+            ":scope > div:first-child") };
+    }
+    var found = areaOf(section);
+    var h2 = found && found.h2;
+    var head = h2 ? h2.parentElement : null;
+    if (head && head.parentElement)
+      return { parent: head.parentElement, depois: head };
+    return { parent: section, depois: null };
+  }
+  function posicionarNoTopo(section, areaKey, el, depoisDe) {
+    if (!el) return;
+    var ancora = depoisDe && depoisDe.isConnected
+      ? { parent: depoisDe.parentElement, depois: depoisDe }
+      : ancoraAlimentar(section, areaKey);
+    if (!ancora.parent) return;
+    if (el.parentElement === ancora.parent &&
+        el.previousSibling === ancora.depois) return;
+    ancora.parent.insertBefore(el, ancora.depois
+      ? ancora.depois.nextSibling
+      : ancora.parent.firstChild);
+  }
+  function posicionarCartaoNoTopo(section, areaKey, card) {
+    var faixa = tabsWrapRegistry[areaKey];
+    var ancora = faixa && faixa.isConnected
+      ? { parent: faixa.parentElement, depois: faixa }
+      : ancoraAlimentar(section, areaKey);
+    if (!ancora.parent || !card.isConnected) return;
+    var container = card;
+    while (container.parentElement &&
+        container.parentElement !== ancora.parent)
+      container = container.parentElement;
+    if (container.parentElement !== ancora.parent) return;
+    posicionarNoTopo(section, areaKey, container,
+      ancora.depois);
+  }
   function toggleCards(section, areaKey, visible) {
     adoptCards(section, areaKey);
     Object.keys(cardRegistry[areaKey]).forEach(function (key) {
@@ -22463,6 +22838,7 @@ function groupSelectedInterno(area, ctx) {
           else reg.parent.appendChild(card);
         }
         card.classList.add("feed-open");
+        posicionarCartaoNoTopo(section, areaKey, card);
       } else {
         card.classList.remove("feed-open");
         if (card.isConnected) card.remove();
@@ -22664,26 +23040,15 @@ function groupSelectedInterno(area, ctx) {
     var querChooser = !tab || tab.kind === "nova";
     if (querChooser && !chooser.isConnected) el.appendChild(chooser);
     if (!querChooser && chooser.isConnected) chooser.remove();
-    /* Encosta a faixa logo acima do cartão da aba ativa
-       (na aba nova, acima de onde o cartão de arquivo mora). */
-    adoptCards(section, areaKey);
-    var alvoKey = !tab || tab.kind === "nova" ? "arquivo"
-      : tab.kind === "arquivo" && tab.estado === "pronto" ? "colar"
-      : tab.kind;
-    var reg = cardRegistry[areaKey][alvoKey] ||
-      cardRegistry[areaKey].arquivo ||
-      cardRegistry[areaKey].colar ||
-      cardRegistry[areaKey].manual;
-    if (!reg) return;
-    ensureChain(reg);
-    var parent = reg.card.isConnected
-      ? reg.card.parentElement : reg.parent;
-    if (!parent || !parent.isConnected) return;
-    if (el.parentElement !== parent ||
-        (reg.card.isConnected && el.nextSibling !== reg.card)) {
-      if (reg.card.isConnected) parent.insertBefore(el, reg.card);
-      else parent.appendChild(el);
-    }
+    /* A faixa fica sempre na parte de cima, depois do
+       cartão de totais, e o cartão da aba ativa logo
+       depois dela: selecionar opção, arquivo, colar ou
+       manual não muda a faixa de lugar. */
+    posicionarNoTopo(section, areaKey, el, null);
+    var cards = cardsMap(areaKey);
+    var cardAberto = cards[state[areaKey]];
+    if (cardAberto && cardAberto.isConnected)
+      posicionarCartaoNoTopo(section, areaKey, cardAberto);
   }
 
   /* Estado da aba ativa guardado ao transitar/esconder. */
@@ -22959,15 +23324,28 @@ function groupSelectedInterno(area, ctx) {
     } else ensure();
     persistirAbas();
   }
+  /* v401: nova aba livre, mesmo sem ter escolhido opção
+     nenhuma na primeira, cada uma com as três opções.
+     Limite de 20 abas por conta, contando todas as
+     sub-abas daquela conta juntas: no limite o + não
+     cria e avisa curto; nenhuma aba some sozinha. */
+  function contarAbasConta(conta) {
+    var total = 0;
+    tabSets.forEach(function (set) {
+      if (set.conta === conta) total += set.tabs.length;
+    });
+    return total;
+  }
   function abrirNovaAba(areaKey, sempreNova) {
     var conta = contaDaArea[areaKey];
     if (!conta) return null;
+    if (contarAbasConta(conta) >= 20) {
+      toast("Limite de 20 abas nesta conta. " +
+        "Feche uma aba para abrir outra.");
+      return null;
+    }
     var set = getSet(areaKey, conta, true);
-    var existente = null;
-    if (!sempreNova) set.tabs.forEach(function (t) {
-      if (t.kind === "nova") existente = t;
-    });
-    var tab = existente || novaTab(set, "nova");
+    var tab = novaTab(set, "nova");
     ativarTab(areaKey, set, tab, { reveal: true });
     return tab;
   }
@@ -23086,6 +23464,16 @@ function groupSelectedInterno(area, ctx) {
      aguardando a vez de ler. */
   function receberArquivos(areaKey, set, tabBase, files) {
     if (!files.length) return null;
+    /* Limite de 20 abas por conta também aqui: arquivo
+       além do limite não entra e o aviso diz o porquê. */
+    var vagas = 20 - contarAbasConta(set.conta) +
+      (tabBase ? 1 : 0);
+    if (vagas < files.length) {
+      toast("Limite de 20 abas nesta conta. " +
+        "Feche uma aba para abrir outra.");
+      files = files.slice(0, Math.max(vagas, 0));
+      if (!files.length) return null;
+    }
     var primeira = tabBase;
     if (!primeira) {
       primeira = novaTab(set, "arquivo");
@@ -29898,14 +30286,19 @@ div[data-acess-investimento="true"]>div:first-child{
 .feed-tabs-wrap{display:block!important;grid-column:1/-1!important;
   margin-top:10px!important;min-width:0!important;max-width:100%!important}
 .feed-tabs{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;
+  justify-content:flex-start!important;
   align-items:flex-end!important;overflow-x:auto!important;
   overflow-y:hidden!important;scrollbar-width:thin!important;
   border-bottom:1px solid var(--feed-accent,var(--accent))!important;
   padding:0 2px!important;max-width:100%!important;min-width:0!important;
   box-sizing:border-box!important}
+/* v401: abas menores conforme forem criadas, igual
+   Chrome: poucas largas, mais abas encolhem juntas e o
+   nome corta mais, até o mínimo tocável no ×; passando
+   disso a fileira rola para o lado. */
 .feed-tab{display:inline-flex!important;align-items:center!important;
-  flex:none!important;min-width:0!important;
-  max-width:min(44vw,190px)!important;box-sizing:border-box!important;
+  flex:1 1 0!important;min-width:56px!important;
+  max-width:190px!important;box-sizing:border-box!important;
   overflow:hidden!important;
   border:1px solid var(--feed-accent,var(--accent))!important;
   border-bottom:none!important;border-radius:8px 8px 0 0!important;
@@ -29931,9 +30324,9 @@ div[data-acess-investimento="true"]>div:first-child{
   text-overflow:ellipsis!important}
 .feed-tab-ativa .feed-tab-btn{font-weight:700!important}
 .feed-tab-x{flex:none!important;width:auto!important;box-sizing:border-box!important;
-  border:none!important;
+  border:none!important;min-width:22px!important;min-height:22px!important;
   background:none!important;color:inherit!important;
-  padding:0 3px!important;margin:0!important;
+  padding:2px 5px!important;margin:0!important;
   font-size:12px!important;font-weight:700!important;
   line-height:1!important;min-height:0!important;height:auto!important;
   cursor:pointer!important;opacity:.75!important}
