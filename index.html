@@ -6135,7 +6135,12 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      lançamento, botões e filtros continuam sem aparecer;
      com o Alimentar aberto, Selecionar tudo aparece e o
      Excluir só com aba selecionada, como já era. */
-  var APOLLIS_VERSAO = "v405-2026-12-31";
+  /* v406 (pedido dele, item 3 da auditoria): a versão
+     aparece no rodapé do menu Opções, junto de "Apollis
+     Conciliação", lida daqui (window.__apollisVersaoAtual)
+     para nunca dessincronizar do arquivo. Itens 1 e 2 da
+     auditoria sem alteração, como ele decidiu. */
+  var APOLLIS_VERSAO = "v406-2026-12-31";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -10693,7 +10698,11 @@ function cne({reconciliations:e,loading:t,error:a,selectedId:n,onSelect:r,onCrea
       y.jsx("div",{className:"apollis-menu-spacer"}),
     viewMenu==="menu"&&y.jsx("p",{
       className:"apollis-assinatura",
-      children:"Apollis Conciliação"})
+      children:"Apollis Conciliação"+
+        (window.__apollisVersaoAtual
+          ?" • "+String(window.__apollisVersaoAtual)
+            .split("-")[0]
+          :"")})
   ]});
 }
 /* v352: o estado mora no componente do menu (ver
