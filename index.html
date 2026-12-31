@@ -6127,7 +6127,15 @@ main [role="tab"]{min-height:30px!important;padding-top:3px!important;padding-bo
      aparelho não entregar o arquivo, a leitura falhar —
      vira aba Erro com o aviso fixo do A13, nunca
      silêncio nem aba travada esperando. Nada mais muda. */
-  var APOLLIS_VERSAO = "v404-2026-12-30";
+  /* v405 (pedido dele, print da conta vazia): com abas do
+     Alimentar selecionadas, o "Limpar seleção" aparece
+     junto com o Excluir (N), logo depois da seleção, nas
+     quatro áreas e também sem lançamento nenhum. Ele limpa
+     só a seleção das abas e some junto com o Excluir. Sem
+     lançamento, botões e filtros continuam sem aparecer;
+     com o Alimentar aberto, Selecionar tudo aparece e o
+     Excluir só com aba selecionada, como já era. */
+  var APOLLIS_VERSAO = "v405-2026-12-31";
   window.__apollisVersaoAtual = APOLLIS_VERSAO;
   var POS_KEY = "apollis-posicao-v1";
   var UI_KEY = "apollis-ui-state-v1"; /* espelho da versão anterior */
@@ -21979,7 +21987,12 @@ function groupSelectedInterno(area, ctx) {
         var limparSel = linhaInv
           ? Array.from(linhaInv.querySelectorAll("button")).find(
               function (b) {
-                return b.textContent.trim() === "Limpar seleção";
+                /* v405: o Limpar seleção das abas do
+                   Alimentar não é seleção de dia: não
+                   chama o Baixar. */
+                return b.textContent.trim() === "Limpar seleção" &&
+                  !b.classList.contains(
+                    "feed-limpar-selecao-abas");
               })
           : null;
         if (linhaInv && limparSel && !limparSel.disabled)
@@ -21995,7 +22008,10 @@ function groupSelectedInterno(area, ctx) {
         var limparAcess = linhaAcess
           ? Array.from(linhaAcess.querySelectorAll("button")).find(
               function (b) {
-                return b.textContent.trim() === "Limpar seleção";
+                /* v405: idem, o das abas não chama o Baixar. */
+                return b.textContent.trim() === "Limpar seleção" &&
+                  !b.classList.contains(
+                    "feed-limpar-selecao-abas");
               })
           : null;
         if (linhaAcess && limparAcess)
@@ -23620,7 +23636,8 @@ function groupSelectedInterno(area, ctx) {
   function botoesDaArea(areaKey) {
     var b = botoesSelecaoAbas[areaKey];
     if (!b) {
-      b = { selecionarTudo: null, excluir: null, linha: null };
+      b = { selecionarTudo: null, limpar: null,
+        excluir: null, linha: null };
       botoesSelecaoAbas[areaKey] = b;
     }
     return b;
@@ -23636,6 +23653,29 @@ function groupSelectedInterno(area, ctx) {
     btn.textContent = "Selecionar tudo";
     btn.setAttribute("aria-label",
       "Selecionar todas as abas");
+    return btn;
+  }
+  function criarBotaoLimparSelecaoAbas(areaKey) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    /* A classe da área faz a linha encolher igual à
+       seleção de lançamentos, sem empurrar Último, Baixar
+       e filtros para fora; quem limpa continua sendo só
+       a seleção das abas (feed-limpar-selecao-abas). */
+    btn.className = "feed-limpar-selecao-abas " +
+      (areaKey === "invest" ? "limpar-selecao-invest " :
+        areaKey === "acessInvest"
+          ? "limpar-selecao-acess-contamax "
+          : "limpar-selecao-cc ") +
+      "rounded-lg border border-[var(--border)] " +
+      "bg-[var(--surface)] px-3.5 py-2 text-sm font-semibold";
+    btn.dataset.area = areaKey;
+    btn.textContent = "Limpar seleção";
+    btn.setAttribute("aria-label",
+      "Limpar seleção das abas");
+    btn.addEventListener("click", function () {
+      limparSelecaoAbas();
+    });
     return btn;
   }
   function criarBotaoExcluirAbas(areaKey) {
@@ -23664,9 +23704,12 @@ function groupSelectedInterno(area, ctx) {
      o Selecionar tudo valendo para as abas (o da linha;
      sem linha, ou com o da linha apagado porque os
      lançamentos já estão todos selecionados, um igual
-     ao lado) e, havendo aba selecionada, o Excluir (N)
-     logo depois dele. Alimentar fechado, nenhum dos dois
-     fica: a linha volta a ser só dos lançamentos. */
+     ao lado) e, havendo aba selecionada, o Limpar
+     seleção e o Excluir (N) logo depois dele, nessa
+     ordem, igual à linha dos lançamentos. O Limpar
+     seleção das abas limpa só a seleção das abas e some
+     junto com o Excluir. Alimentar fechado, nenhum dos
+     três fica: a linha volta a ser só dos lançamentos. */
   function syncBotoesSelecaoAbas() {
     /* Seleção de área/conta que saiu da tela ou escondeu
        não fica valendo. */
@@ -23700,6 +23743,8 @@ function groupSelectedInterno(area, ctx) {
         if (!aberto) {
           if (b.selecionarTudo && b.selecionarTudo.isConnected)
             b.selecionarTudo.remove();
+          if (b.limpar && b.limpar.isConnected)
+            b.limpar.remove();
           if (b.excluir && b.excluir.isConnected)
             b.excluir.remove();
           if (b.linha && b.linha.isConnected) b.linha.remove();
@@ -23733,6 +23778,8 @@ function groupSelectedInterno(area, ctx) {
         var selecionadas = selecaoAbas.area === areaKey
           ? selecaoAbas.ids.size : 0;
         if (selecionadas > 0) {
+          if (!b.limpar)
+            b.limpar = criarBotaoLimparSelecaoAbas(areaKey);
           if (!b.excluir)
             b.excluir = criarBotaoExcluirAbas(areaKey);
           var texto = "Excluir (" + selecionadas + ")";
@@ -23740,8 +23787,11 @@ function groupSelectedInterno(area, ctx) {
             b.excluir.dataset.texto = texto;
             b.excluir.innerHTML = icon("lixeira", 15) + texto;
           }
-        } else if (b.excluir && b.excluir.isConnected) {
-          b.excluir.remove();
+        } else {
+          if (b.limpar && b.limpar.isConnected)
+            b.limpar.remove();
+          if (b.excluir && b.excluir.isConnected)
+            b.excluir.remove();
         }
         if (linha) {
           if (b.linha && b.linha.isConnected) b.linha.remove();
@@ -23751,13 +23801,16 @@ function groupSelectedInterno(area, ctx) {
             else if (b.selecionarTudo.parentElement !== linha)
               linha.appendChild(b.selecionarTudo);
           }
-          if (selecionadas > 0)
-            porDepoisDe(b.excluir, referencia);
+          if (selecionadas > 0) {
+            porDepoisDe(b.limpar, referencia);
+            porDepoisDe(b.excluir, b.limpar);
+          }
         } else {
           /* Sem lançamento na lista não há linha de filtros:
-             Selecionar tudo e Excluir ficam logo abaixo da
-             faixa de abas, enquanto o Alimentar estiver
-             aberto. */
+             Selecionar tudo fica logo abaixo da faixa de
+             abas, enquanto o Alimentar estiver aberto, e o
+             Limpar seleção e o Excluir (N) entram junto
+             quando há aba selecionada. */
           var wrap = tabsWrapRegistry[areaKey];
           if (!wrap || !wrap.isConnected) return;
           if (!b.linha) {
@@ -23771,9 +23824,10 @@ function groupSelectedInterno(area, ctx) {
           if (b.selecionarTudo &&
               b.selecionarTudo.parentElement !== b.linha)
             b.linha.appendChild(b.selecionarTudo);
-          if (selecionadas > 0 &&
-              b.excluir.parentElement !== b.linha)
-            b.linha.appendChild(b.excluir);
+          if (selecionadas > 0) {
+            porDepoisDe(b.limpar, b.selecionarTudo);
+            porDepoisDe(b.excluir, b.limpar);
+          }
         }
       });
   }
@@ -30989,10 +31043,45 @@ div[data-acess-investimento="true"]>div:first-child{
   box-shadow:inset 0 0 0 2px #fff!important}
 body.feed-arrastando-abas{user-select:none!important}
 .feed-selecao-abas-linha{display:flex!important;
-  flex-wrap:wrap!important;gap:8px!important;
+  flex-wrap:nowrap!important;gap:8px!important;
   margin-top:8px!important}
-.feed-excluir-abas,.feed-selecionar-tudo-abas{
+.feed-excluir-abas,.feed-selecionar-tudo-abas,
+.feed-limpar-selecao-abas{
   flex:none!important;white-space:nowrap!important}
+/* v405: na conta vazia, Selecionar tudo, Limpar seleção e
+   Excluir (N) cabem numa linha só, sem empurrar as opções
+   do Alimentar para baixo. Na linha de filtros, o Limpar
+   seleção das abas entra na ordem da área (depois do
+   Selecionar tudo, junto do Excluir), sem mudar o lugar
+   do Último, do Baixar nem dos botões dos lançamentos:
+   no Santander ContaMax a ordem da linha é por posição
+   (nth-of-type), por isso a classe repetida para vencer
+   aquela regra só nos botões das abas. */
+.feed-selecao-abas-linha>button{
+  flex:0 1 auto!important;min-width:0!important;
+  font-size:13px!important;
+  padding-left:8px!important;padding-right:8px!important}
+body main :is(section[aria-label="Área SANTANDER"],
+    section[aria-label="Área ACESS"])
+  .linha-filtros>button.feed-limpar-selecao-abas{
+  order:3!important;border-radius:999px!important;
+  padding:4px 12px!important;font-size:12px!important}
+body main div[data-acess-investimento="true"]
+  .acoes-acess-contamax>button.feed-selecionar-tudo-abas{
+  order:2!important}
+body main div[data-acess-investimento="true"]
+  .acoes-acess-contamax>button.feed-limpar-selecao-abas{
+  order:3!important}
+body main section[aria-label="Área CONTAMAX"]
+  .linha-filtros:not(.acoes-acess-contamax)>button.feed-selecionar-tudo-abas.feed-selecionar-tudo-abas.feed-selecionar-tudo-abas{order:2!important}
+body main section[aria-label="Área CONTAMAX"]
+  .linha-filtros:not(.acoes-acess-contamax)>button.feed-limpar-selecao-abas.feed-limpar-selecao-abas.feed-limpar-selecao-abas{order:3!important}
+body main section[aria-label="Área CONTAMAX"]
+  .linha-filtros:not(.acoes-acess-contamax)>button.feed-excluir-abas.feed-excluir-abas.feed-excluir-abas{order:4!important}
+body main section[aria-label="Área CONTAMAX"]
+  .linha-filtros:not(.acoes-acess-contamax):has(>.feed-limpar-selecao-abas)>.limpar-selecao-invest{order:3!important}
+body main section[aria-label="Área CONTAMAX"]
+  .linha-filtros:not(.acoes-acess-contamax):has(>.feed-limpar-selecao-abas)>.excluir-invest{order:4!important}
 .feed-tab-btn{flex:1 1 auto!important;width:auto!important;max-width:100%!important;
   box-sizing:border-box!important;text-align:left!important;
   border:none!important;background:none!important;
